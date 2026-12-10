@@ -31,3 +31,9 @@ asset lines by actual class ancestry; direct parent records are leaves. One
 chart instance switches donut/bar/treemap and drill path; chart clicks and the
 accessible list share state. Signed contributions disable proportional views.
 No changes to wealth calculation or linked replacement rules.
+
+UX03 uses a single expanded navigation group with a separate chevron, shared
+between desktop sidebar and mobile drawer. [QuickBalances](../../apps/web/src/components/QuickBalances.tsx)
+uses the existing Money formatter, responsive grid, review state and explicit
+save. Blank entries mean unchanged; zero is explicit. Masking unmounts entry
+points. No per-keystroke writes. Linked holdings are edited in portfolio tools.

@@ -1,7 +1,7 @@
 import { useContext, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Accordion, Alert, Button, Divider, Group, Paper, Select, SimpleGrid, Stack, Text, Title } from "@mantine/core";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Money, MoneyPrivacy } from "@wealth/ui";
 import { paise } from "@wealth/domain";
 import { cashFlowMonth } from "@wealth/engine";
@@ -9,6 +9,7 @@ import { db } from "../db";
 import { overview, today, wealthData } from "../wealth";
 import { HistoryChart } from "../components/Charts";
 import { AllocationExplorer } from "../components/AllocationExplorer";
+import { QuickBalancesButton } from "../components/QuickBalances";
 import { WealthProvenance } from "../components/WealthProvenance";
 
 type Target = "registry"|"backup"|"history"|"portfolio"|"financial_planning"|"explore";
@@ -93,7 +94,7 @@ function VisibleHome({onNavigate,onStart}:Props) {
       <Group justify="space-between" align="start">
         <div className="home-row"><Text fw={650}>{partial||stale?"Review your recorded balances":chartable&&largest&&largest.share>=.5? "Most of your recorded assets are in one category":"Keep your financial picture current"}</Text>
           <Text size="sm" c="dimmed">{partial||stale?"Some amounts need attention before you rely on the total.":chartable&&largest&&largest.share>=.5?(names.get(largest.classKey)??largest.classKey)+" represents "+(largest.share*100).toFixed(0)+"% of counted asset value.":"Update estimates when your balances change."}</Text></div>
-        <Button variant="light" leftSection={<Plus size={16}/>} onClick={()=>onNavigate("registry")}>Review money</Button>
+        <Group gap="xs"><QuickBalancesButton/><Button variant="subtle" onClick={()=>onNavigate("registry")}>Review records</Button></Group>
       </Group>
     </Paper>}
     {n.allocation.length>0&&<AllocationExplorer key={selected} data={data} result={n}/>}

@@ -20,7 +20,8 @@ independent runtime, financial, data, security and visual checks.
 | M07B–M09 | Frozen opportunity backlog. |
 | UX02A | Focused onboarding and atomic starting balances; CI 48652350417 passed all gates. Device performance and novice observation remain open. |
 | UX02B | Consumer home and four primary destinations; CI 48654260075 passed. |
-| UX02C | Direct grouped navigation and interactive reconciled allocation charts authored; runtime verification pending. |
+| UX02C | Interactive charts authored; CI 48656532266 passed typecheck/lint/docs/unit/build, 13/14 browser tests. Asset drawer timing regression corrected, rerun pending. |
+| UX03 | Accordion navigation, batch balance update/review, individual quick edit and restricted same-class refinement authored; verification pending. |
 
 ## Open release risks
 
@@ -52,3 +53,5 @@ UX02A CI 48650687608: install/typecheck/lint/docs/unit/build passed; Chromium 9/
 UX02B mission: [Home and navigation](missions/UX02B_CONSUMER_HOME.md). Uses canonical counted balances, one adaptive next step, combined allocation and detail, actual monthly records only, real captures only, and four primary destinations with child screens loaded on demand. No new schema/dependencies or financial engine. Existing workflow tests use normal grouped navigation; new home regressions authored. Runtime verification pending. UX02C remains next only after review.
 
 UX02C starts from verified UX02B commit fe9f647, CI 48654260075. Direct desktop child links and mobile All pages menu avoid mandatory hub navigation, while preserving four primary groups and privacy restrictions. One allocation component offers donut, bars, treemap and a shared hierarchy of actual counted asset lines with drill-up breadcrumbs. No new engine, schema or dependency. Independent hierarchy/link/ownership tests and browser chart/menu tests authored. See [UX02C mission](missions/UX02C_VISUAL_WEALTH.md). Heatmaps remain deferred until reliable comparable data. Latest gates and screenshot inspection pending.
+
+UX03: [mission](missions/UX03_EFFORTLESS_BALANCES.md). Active/last used menu group opens, others collapse; chevron changes visibility without navigation. Home and registry share a reviewed atomic balance editor. Assets append dated marks, debts update latest records with optimistic versions, linked assets blocked. Same-class aggregate refinement restricted to eligible quick-setup records without ownership, transactions or links; exact sum required; original id/marks retained with disclosed historical-label limitation. Excel shortcut reuses existing preview importer; broker-specific formats remain pending redacted samples. No new schema or dependencies. Latest CI pending; prior UX02C e2e 13/14, failing test reopened drawer before close, now waits for form to disappear.

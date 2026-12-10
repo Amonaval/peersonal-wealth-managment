@@ -5,6 +5,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { parseRupeesString, type Asset, type Liability, type Liquidity, type LiabilityKind, type ValuationKind, type Paise } from "@wealth/domain";
 import { Card, Field, Money } from "@wealth/ui";
 import { db, repos } from "../db";
+import { QuickBalancesButton } from "../components/QuickBalances";
 import { today, wealthData } from "../wealth";
 
 function amount(raw: FormDataEntryValue | null, required = true): Paise | null {
@@ -26,7 +27,7 @@ function dateOf(f: FormData, key = "asOf") {
 const kinds: [LiabilityKind,string][] = [["home_loan","Home loan"],["vehicle_loan","Vehicle loan"],["personal_loan","Personal loan"],["credit_card","Credit card"],["education_loan","Education loan"],["other","Other"]];
 const moneyInput = (v?: Paise | null) => v == null ? "" : String(v/100);
 
-export function Registry() {
+export function Registry({onImport}:{onImport?:()=>void}={}) {
   const data = useLiveQuery(wealthData);
   const [assetOpen,setAssetOpen]=useState(false);
   const [liabilityOpen,setLiabilityOpen]=useState(false);
@@ -108,7 +109,7 @@ export function Registry() {
     },"Custom category created.");
   }
   return <>
-    <Group justify="space-between" mb="sm"><h2>Assets &amp; liabilities</h2><Group gap="xs"><Button variant="default" onClick={()=>{setLiabilityEdit(null);setError("");setLiabilityOpen(true);}}>Add liability</Button><Button leftSection={<Plus size={16}/>} onClick={()=>{setAssetEdit(null);setError("");setAssetOpen(true);}}>Add asset</Button></Group></Group>
+    <Group justify="space-between" mb="sm"><h2>Assets &amp; liabilities</h2><Group gap="xs"><QuickBalancesButton variant="light"/>{onImport&&<Button variant="subtle" onClick={onImport}>Import Excel</Button>}<Button variant="default" onClick={()=>{setLiabilityEdit(null);setError("");setLiabilityOpen(true);}}>Add liability</Button><Button leftSection={<Plus size={16}/>} onClick={()=>{setAssetEdit(null);setError("");setAssetOpen(true);}}>Add asset</Button></Group></Group>
     <p className="muted">Use positive balances. Updating a valuation records a new dated observation; it does not erase history.</p>
     {msg && <p role="status">{msg}</p>}{error && <p role="alert" style={{color:"var(--danger)"}}>{error}</p>}
     <Drawer opened={assetOpen} onClose={()=>{if(!busy){setAssetOpen(false);setAssetEdit(null);}}} position="right" size="lg" title={assetEdit?"Edit asset":"Add asset"}><p className="muted">Record the asset details and its dated valuation.</p>{error&&<Alert color="red" mb="md">{error}</Alert>}
@@ -132,7 +133,7 @@ export function Registry() {
         {data.assets.filter(a=>(archived || !a.deletedAt) && (!category || a.classKey===category) && (a.name+" "+a.tags.join(" ")).toLowerCase().includes(search.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name)).map(a=>{
           const linked=data.portfolio.links.some(l=>!l.deletedAt&&l.assetId===a.id);
           const v=latest(a.id);
-          return <tr key={a.id}><td>{a.name}{a.deletedAt ? " (archived)" : ""}</td><td>{data.classes.find(c=>c.key===a.classKey)?.name ?? a.classKey}</td><td>{linked ? "Ledger linked" : v ? <Money value={v.value}/> : "Unvalued"}</td><td>{linked ? "See Portfolio intelligence" : v ? v.asOf+" ("+v.kind+")" : "—"}</td><td><div className="form-actions">{!a.deletedAt && <button className="btn secondary" disabled={busy} onClick={()=>{setAssetEdit(a);setError("");setAssetOpen(true);}} aria-label={"Edit "+a.name}>Edit</button>}<button className="btn secondary" onClick={()=>setHistoryId(a.id)} aria-label={"Valuations for "+a.name}>Valuations</button><button disabled={busy} className="btn secondary" onClick={()=>void run(async()=>{if(a.deletedAt) await repos.assets.restore(a.id);else {await repos.assets.remove(a.id);if(assetEdit?.id===a.id)setAssetEdit(null);}},a.deletedAt?"Asset restored.":"Asset archived; history retained.")} aria-label={(a.deletedAt?"Restore ":"Archive ")+a.name}>{a.deletedAt?"Restore":"Archive"}</button></div></td></tr>;
+          return <tr key={a.id}><td>{a.name}{a.deletedAt ? " (archived)" : ""}</td><td>{data.classes.find(c=>c.key===a.classKey)?.name ?? a.classKey}</td><td>{linked ? "Ledger linked" : v ? <Money value={v.value}/> : "Unvalued"}</td><td>{linked ? "See Portfolio intelligence" : v ? v.asOf+" ("+v.kind+")" : "—"}</td><td><div className="form-actions">{!a.deletedAt&&!linked&&<QuickBalancesButton label={"Update balance for "+a.name} singleKey={"asset:"+a.id} variant="subtle"/>}{!a.deletedAt && <button className="btn secondary" disabled={busy} onClick={()=>{setAssetEdit(a);setError("");setAssetOpen(true);}} aria-label={"Edit "+a.name}>Edit</button>}<button className="btn secondary" onClick={()=>setHistoryId(a.id)} aria-label={"Valuations for "+a.name}>Valuations</button><button disabled={busy} className="btn secondary" onClick={()=>void run(async()=>{if(a.deletedAt) await repos.assets.restore(a.id);else {await repos.assets.remove(a.id);if(assetEdit?.id===a.id)setAssetEdit(null);}},a.deletedAt?"Asset restored.":"Asset archived; history retained.")} aria-label={(a.deletedAt?"Restore ":"Archive ")+a.name}>{a.deletedAt?"Restore":"Archive"}</button></div></td></tr>;
         })}
       </tbody></table></div>
       {data.assets.length===0 && <p className="muted">No assets yet.</p>}
@@ -148,7 +149,7 @@ export function Registry() {
         <div className="form-actions"><button className="btn" disabled={busy}>{liabilityEdit?"Save liability":"Add liability"}</button>{liabilityEdit && <button type="button" className="btn secondary" onClick={()=>{setLiabilityEdit(null);setLiabilityOpen(false);}}>Cancel edit</button>}</div>
       </form>
     </Drawer>
-    <Card title="Liabilities"><div className="table-scroll"><table><thead><tr><th>Name</th><th>Type</th><th>Outstanding</th><th>As of</th><th>Actions</th></tr></thead><tbody>{data.liabilities.filter(l=>archived||!l.deletedAt).map(l=><tr key={l.id}><td>{l.name}{l.deletedAt?" (archived)":""}</td><td>{kinds.find(([k])=>k===l.kind)?.[1]}</td><td><Money value={l.outstanding}/></td><td>{l.asOf}</td><td><div className="form-actions">{!l.deletedAt && <button className="btn secondary" disabled={busy} onClick={()=>{setLiabilityEdit(l);setError("");setLiabilityOpen(true);}} aria-label={"Edit "+l.name}>Edit</button>}<button className="btn secondary" disabled={busy} onClick={()=>void run(async()=>{if(l.deletedAt)await repos.liabilities.restore(l.id);else {await repos.liabilities.remove(l.id);if(liabilityEdit?.id===l.id)setLiabilityEdit(null);}},l.deletedAt?"Liability restored.":"Liability archived.")} aria-label={(l.deletedAt?"Restore ":"Archive ")+l.name}>{l.deletedAt?"Restore":"Archive"}</button></div></td></tr>)}</tbody></table></div>
+    <Card title="Liabilities"><div className="table-scroll"><table><thead><tr><th>Name</th><th>Type</th><th>Outstanding</th><th>As of</th><th>Actions</th></tr></thead><tbody>{data.liabilities.filter(l=>archived||!l.deletedAt).map(l=><tr key={l.id}><td>{l.name}{l.deletedAt?" (archived)":""}</td><td>{kinds.find(([k])=>k===l.kind)?.[1]}</td><td><Money value={l.outstanding}/></td><td>{l.asOf}</td><td><div className="form-actions">{!l.deletedAt&&<QuickBalancesButton label={"Update balance for "+l.name} singleKey={"liability:"+l.id} variant="subtle"/>}{!l.deletedAt && <button className="btn secondary" disabled={busy} onClick={()=>{setLiabilityEdit(l);setError("");setLiabilityOpen(true);}} aria-label={"Edit "+l.name}>Edit</button>}<button className="btn secondary" disabled={busy} onClick={()=>void run(async()=>{if(l.deletedAt)await repos.liabilities.restore(l.id);else {await repos.liabilities.remove(l.id);if(liabilityEdit?.id===l.id)setLiabilityEdit(null);}},l.deletedAt?"Liability restored.":"Liability archived.")} aria-label={(l.deletedAt?"Restore ":"Archive ")+l.name}>{l.deletedAt?"Restore":"Archive"}</button></div></td></tr>)}</tbody></table></div>
     </Card>
   </>;
 }

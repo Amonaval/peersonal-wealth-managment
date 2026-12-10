@@ -14,6 +14,9 @@ details, not through mandatory setup or a separate product.
 - Minimize interaction count as well as visual complexity. Group existing child
   destinations in a directly selectable desktop sidebar and mobile All pages
   menu. Keep four primary groups, not four mandatory intermediate pages.
+- Only one submenu expands at a time; opening a child selects its group. A
+  separate chevron opens/closes without changing the current page. Avoid hover-
+  only or double-click behaviors; use keyboard and touch-friendly controls.
 - No compulsory sign-in, import, portfolio, financial jargon or multi-step tutorial.
 - A new user can try an isolated example immediately or enter their own amounts.
   Never seed example balances into real data. Label all illustrative results.
@@ -116,9 +119,10 @@ table parity, masking, small viewport and no fabricated history. Review actual
 screenshots and device performance. No new financial engines or primary destinations. Direct grouped menu shortcuts
 are the approved refinement; mobile retains four bottom destinations.
 
-## UX03 — Reduce ongoing effort (third iteration)
-Quick edit of recorded balance, simple spreadsheet entry and one actual
-holdings importer after redacted sample files arrive. Preview and reconcile
+## UX03 — Reduce ongoing effort (active)
+Quick edit of recorded balance, spreadsheet-like bulk entry, explicit review,
+and one actual holdings importer after redacted sample files arrive. Existing
+Excel preview remains accessible directly from the registry. Preview and reconcile
 before applying; aggregate refinement replaces the represented balance, never
 silently adds it. No synthetic cost basis or trade history. Existing import
 and backup safeguards remain mandatory. No more adapters without demand.

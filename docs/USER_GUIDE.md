@@ -47,3 +47,16 @@ before choosing **Reload to update**.
 On Overview, choose View calculation beneath Net worth. Included shows effective recorded balances, dates, sources, ownership and contributions; Excluded shows why a subject did not enter the total. Portfolio reconciliation shows replaced manual observations and unlinked positions (whole-position amounts, not profile shares). Review portfolio links opens the existing mapping screen. Do not add a manual aggregate that already represents these holdings. Hide balances removes the detail view. See [synthetic walkthrough](examples/m07a-validation.md).
 
 M07A review hardening: the calculation drawer distinguishes pre-acquisition observations and ledger-derived closed-position zero, provides same-class household overlap hints without automatic deductions, and inspects unlinked positions on demand when no links are active. Runtime verification remains pending; see the M07A mission record.
+
+## UX03 — Update money with less effort
+From Home or Assets & liabilities choose Update balances. Enter only changed
+amounts, leaving other fields blank. Review before/after amounts and confirm.
+Use the per-record Update balance action for a single asset or loan. Asset
+observations append to history; loans use latest-state balances. If another
+edit occurred since opening, reopen and review. Linked investments must be
+updated through portfolio prices. For eligible starting aggregates choose Split
+starting balance; names and positive amounts must add up exactly to the old
+total. First part retains original record/history (older marks describe the old
+aggregate). Other parts start today. No trades or cost basis are inferred.
+Import Excel from registry opens the existing preview workflow. Use the sidebar
+chevrons to show one menu group without leaving your screen.

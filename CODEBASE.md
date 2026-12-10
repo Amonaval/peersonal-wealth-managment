@@ -30,6 +30,7 @@ ledger and read-only scenario planners. INR is the supported currency.
 | M07A | Contribution evidence, explicit link reconciliation and Overview calculation drawer |
 | UX02A/B | Focused onboarding and consumer home; CI verified |
 | UX02C | Direct grouped navigation and reconciled interactive allocation explorer; runtime verification pending |
+| UX03 | Accordion navigation, reviewed balance updates and restricted same-class aggregate split; runtime verification pending |
 
 See the [roadmap](docs/ROADMAP.md) for active UX priorities and frozen opportunities. Market
 feeds, cloud sync and comprehensive statutory data are deferred.
@@ -162,3 +163,8 @@ UX02C entry points: [allocation hierarchy](apps/web/src/allocationTree.ts),
 [allocation explorer](apps/web/src/components/AllocationExplorer.tsx), and
 [App shell](apps/web/src/App.tsx). UI grouping uses counted lines, not another
 financial calculation. See [mission](docs/missions/UX02C_VISUAL_WEALTH.md).
+
+UX03: [QuickBalances](apps/web/src/components/QuickBalances.tsx) is shared by
+Home and registry; [balanceUpdates](apps/web/src/balanceUpdates.ts) validates
+review baselines and writes atomically through existing repositories. See
+[mission](docs/missions/UX03_EFFORTLESS_BALANCES.md).
