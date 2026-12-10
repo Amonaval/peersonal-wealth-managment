@@ -61,7 +61,7 @@ test("populated workspace renders across sections, themes and a narrow viewport"
     ["Ownership", "Local ownership profiles", ""],
     ["Backup & export", "Complete backup (JSON)", ""],
     ["Settings", "Settings", ""],
-    ["Guide & What's new", "What's new — QA02", ""],
+    ["Guide & What's new", "Getting started", ""],
   ]) {
     await nav(screen!).click();
     await expect(page.getByRole("heading", { name: heading!, exact: true })).toBeVisible();
