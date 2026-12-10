@@ -69,3 +69,8 @@ Format: ID · decision · alternatives · rationale · consequences. Status: ✅
 - Manual dated prices only. Explicit one-to-one manual asset/ledger link replaces valuation, not asset identity or ownership. Missing link values excluded, no silent manual fallback. Historical snapshots remain immutable.
 - Household XIRR excludes internal transfers and suppresses opening-lot, stale-price, missing-price cases; ambiguous roots not displayed as unique returns. No CAGR/TWRR or benchmark fabricated without required data.
 - Closing statement quantity observations are independent evidence, not transaction adjustments. Report discrepancy without guessing cause.
+
+## UX01 decisions
+- Mantine 8 and modular ECharts 5, Lucide icons; light default with explicit persistent appearance toggle. No remote fonts or runtime CDNs. Native form controls remain in legacy forms during migration.
+- Existing registry workflows move into contextual drawers. All chart values use existing financial calculations; history uses captured snapshots only. No invented history for imported spreadsheets.
+- User approved dependency manifest commit with lockfile regeneration locally. Frozen CI unchanged. Do not claim release readiness before regeneration and tests.

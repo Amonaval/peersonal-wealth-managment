@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("edit asset, append valuation, snapshot, archive and restore", async ({page}) => {
   await page.goto("/");
   await page.getByRole("button",{name:"Assets & liabilities"}).click();
+  await page.getByRole("button",{name:"Add asset",exact:true}).click();
   const add=page.getByRole("form",{name:"Add asset"});
   await add.getByLabel("Asset name").fill("Synthetic asset");
   await add.getByLabel("Current value").fill("100000");
@@ -21,6 +22,7 @@ test("edit asset, append valuation, snapshot, archive and restore", async ({page
   const v=page.getByRole("form",{name:"Record valuation"});
   await v.getByLabel("Value (₹)").fill("125000");
   await v.getByRole("button",{name:"Record valuation"}).click();
+  await page.getByRole("button",{name:"Close history"}).click();
   await expect(page.getByText("Valuation recorded; earlier values are retained.")).toBeVisible();
   await page.getByRole("button",{name:"Overview"}).click();
   await expect(page.getByTestId("net-worth")).toHaveText("₹1,25,000");

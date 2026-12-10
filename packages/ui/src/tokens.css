@@ -21,8 +21,7 @@
   --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+:root[data-mantine-color-scheme="dark"] {
     --bg: #0c1626;
     --surface: #132036;
     --surface-2: #19294a;
@@ -35,7 +34,6 @@
     --warn-soft: #3a2c10;
     --danger: #ff8a80;
     color-scheme: dark;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
@@ -86,3 +84,32 @@ td.num, th.num { text-align: right; }
 .form-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
 @media(max-width:900px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:640px){.detail-grid{grid-template-columns:1fr;}.metric-grid{gap:8px;}.card{padding:12px;}.nav{gap:4px;}.tab{padding:7px 10px;}.allocation-toggle{flex-wrap:wrap;}}
+
+:root {--bg:#f5f7fa;--surface:#fff;--surface-2:#f0f4f8;--border:#e0e6ee;--text:#142b4b;--text-muted:#66768a;--accent:#234d9b;--accent-soft:#eaf0fc;--radius:12px;--shadow:none;--font:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;}
+:root[data-mantine-color-scheme="dark"]{--bg:#111827;--surface:#182334;--surface-2:#233149;--border:#344157;--text:#e7edf6;--text-muted:#a8b6ca;--accent:#89b4fa;--accent-soft:#223a60;}
+body{background:var(--bg);color:var(--text);font-family:var(--font);}
+.workspace-header,.workspace-nav{background:var(--surface);border-color:var(--border);}
+.workspace-main{background:var(--bg);}
+.workspace-content{max-width:1500px;margin:auto;min-width:0;}
+.brand-mark{width:34px;height:34px;display:grid;place-items:center;background:#234d9b;border-radius:9px;color:white;flex-shrink:0;}
+.brand-word{letter-spacing:-1.2px;color:var(--text);}.brand-word span{color:var(--accent);}
+.local-status{display:flex;align-items:center;gap:5px;}
+.nav-label{font-size:10px;font-weight:700;letter-spacing:1.25px;color:var(--text-muted);padding:8px 10px;}
+.workspace-link{border-radius:8px;font-size:13px;font-weight:500;color:var(--text-muted);min-height:42px;text-align:left;}
+.workspace-link[data-active]{background:var(--accent-soft);color:var(--accent);font-weight:650;}
+.sidebar-bottom{margin-top:auto;display:flex;gap:10px;align-items:center;padding:14px 8px;border-top:1px solid var(--border);font-size:12px;color:var(--text-muted);}
+.card{background:var(--surface);border:1px solid var(--border);box-shadow:none;padding:20px;border-radius:12px;min-width:0;}
+.card h2{font-size:16px;font-weight:650;letter-spacing:-.25px;margin-bottom:14px;color:var(--text);}
+.workspace-content>h2,.app-header h2{font-size:clamp(24px,3vw,32px);letter-spacing:-1px;font-weight:650;margin-bottom:6px;}
+.metric-grid{gap:14px;}.metric-grid .card{min-height:132px;}.metric-grid .card h2{font-size:12px;color:var(--text-muted);font-weight:600;}.metric-grid .big{font-size:clamp(19px,2.2vw,28px);letter-spacing:-.8px;}
+.dashboard-metrics .card:first-child{border-top:3px solid #315d9f;}
+.dashboard-charts{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;}
+.empty-state{min-height:180px;display:grid;place-items:center;text-align:center;color:var(--text-muted);padding:20px;}
+.field{gap:6px;}.field .muted{font-size:12px;font-weight:550;}
+.field input,.field select,.field textarea{border:1px solid var(--border);border-radius:7px;min-height:38px;padding:8px 11px;background:var(--surface);}
+.btn{font-weight:550;font-size:13px;min-height:36px;}.btn.secondary{border-color:var(--border);color:var(--text);}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;background:var(--surface-2);color:var(--text-muted);font-weight:650;}
+td{font-size:13px;}th,td{padding:12px 10px;}tbody tr:hover{background:var(--surface-2);}
+.allocation-row{padding:12px 0;}.allocation-toggle{font-size:13px;font-weight:550;}
+@media(max-width:850px){.dashboard-charts,.detail-grid{grid-template-columns:1fr;}.card{padding:16px;}}
+@media(max-width:480px){.brand-word{font-size:19px;}.brand-mark{display:none;}.metric-grid .big{font-size:17px;}.metric-grid .card{padding:12px;min-height:112px;}.workspace-header .mantine-Group-root{gap:6px;}.workspace-header .mantine-Button-label{font-size:11px;}}

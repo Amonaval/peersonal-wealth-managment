@@ -6,7 +6,8 @@
 | M01 trusted wealth foundation | Implemented subset; runtime gates pending; see mission document for remaining scope |
 | M02 investment ledger/import | Implemented subset; runtime gates pending |
 | M03 portfolio intelligence/reconciliation | Implemented subset; QA pending |
-| Quality gate 1 | Next: independent Codex audit M00–M03 |
+| UX01 premium experience | Source delivered; lockfile and runtime verification pending |
+| Quality gate 1 | Next: independent Codex audit M00–M03 + UX01 |
 
 ## Risks
 - P0: financial integrity — validate all calculation and import regression cases on a real runtime.
@@ -22,3 +23,5 @@ No public launch until statutory/reference data, licensing, privacy and legal ga
 M02: ledger and wealth registry intentionally separate pending reconciliation; actual broker adapters and full restore replay validation outstanding. See missions/M02_INVESTMENT_LEDGER.md.
 
 M02 CI passed install/typecheck, failed lint (five findings fixed in M03); subsequent checks skipped. M03 runtime results pending. Portfolio links require explicit mapping and no overlapping manual records. See missions/M03_PORTFOLIO_INTELLIGENCE.md.
+
+UX01: dependency manifests changed; lockfile intentionally pending local regeneration with user approval. Frozen CI will fail until updated. M03 bonus-lot missing sequence fixed; no full QA closure claimed.

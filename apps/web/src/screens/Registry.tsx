@@ -1,3 +1,5 @@
+import { Button, Drawer, Group, Alert } from "@mantine/core";
+import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { parseRupeesString, type Asset, type Liability, type Liquidity, type LiabilityKind, type ValuationKind, type Paise } from "@wealth/domain";
@@ -26,6 +28,8 @@ const moneyInput = (v?: Paise | null) => v == null ? "" : String(v/100);
 
 export function Registry() {
   const data = useLiveQuery(wealthData);
+  const [assetOpen,setAssetOpen]=useState(false);
+  const [liabilityOpen,setLiabilityOpen]=useState(false);
   const [assetEdit, setAssetEdit] = useState<Asset | null>(null);
   const [liabilityEdit, setLiabilityEdit] = useState<Liability | null>(null);
   const [historyId, setHistoryId] = useState("");
@@ -64,7 +68,7 @@ export function Registry() {
           await repos.valuations.create({assetId:a.id,value:v,asOf,kind:"manual",source});
         }
       });
-      setAssetEdit(null);form.reset();
+      setAssetEdit(null);setAssetOpen(false);form.reset();
     },assetEdit ? "Asset updated." : "Asset and valuation saved.");
   }
   async function saveLiability(e: FormEvent<HTMLFormElement>) {
@@ -76,7 +80,7 @@ export function Registry() {
       const fields={name:nameOf(f),kind:String(f.get("kind")) as LiabilityKind,outstanding:amount(f.get("outstanding"))!,asOf:dateOf(f),annualRatePct:rate,source:nameOf(f,"source"),notes:String(f.get("notes")??"").trim()||null};
       if(liabilityEdit) await repos.liabilities.update(liabilityEdit.id,fields,liabilityEdit.version);
       else await repos.liabilities.create(fields);
-      setLiabilityEdit(null);form.reset();
+      setLiabilityEdit(null);setLiabilityOpen(false);form.reset();
     },"Liability saved.");
   }
   async function addValuation(e: FormEvent<HTMLFormElement>) {
@@ -100,10 +104,10 @@ export function Registry() {
     },"Custom category created.");
   }
   return <>
-    <h2>Assets &amp; liabilities</h2>
+    <Group justify="space-between" mb="sm"><h2>Assets &amp; liabilities</h2><Group gap="xs"><Button variant="default" onClick={()=>{setLiabilityEdit(null);setError("");setLiabilityOpen(true);}}>Add liability</Button><Button leftSection={<Plus size={16}/>} onClick={()=>{setAssetEdit(null);setError("");setAssetOpen(true);}}>Add asset</Button></Group></Group>
     <p className="muted">Use positive balances. Updating a valuation records a new dated observation; it does not erase history.</p>
     {msg && <p role="status">{msg}</p>}{error && <p role="alert" style={{color:"var(--danger)"}}>{error}</p>}
-    <Card title={assetEdit ? "Edit asset" : "Add asset"}>
+    <Drawer opened={assetOpen} onClose={()=>{if(!busy){setAssetOpen(false);setAssetEdit(null);}}} position="right" size="lg" title={assetEdit?"Edit asset":"Add asset"}><p className="muted">Record the asset details and its dated valuation.</p>{error&&<Alert color="red" mb="md">{error}</Alert>}
       <form key={assetEdit?.id ?? "new"} aria-label={assetEdit ? "Edit asset" : "Add asset"} onSubmit={saveAsset}>
         <div className="form-grid">
           <Field label="Name"><input required name="name" aria-label="Asset name" defaultValue={assetEdit?.name}/></Field>
@@ -115,31 +119,32 @@ export function Registry() {
           <Field label="Notes"><input name="notes" defaultValue={assetEdit?.notes ?? ""}/></Field>
           {!assetEdit && <><Field label="Current value (₹)"><input required name="value" inputMode="decimal" aria-label="Current value"/></Field><Field label="Valued on"><input required name="asOf" type="date" max={today()} defaultValue={today()} aria-label="Valuation date"/></Field><Field label="Source"><input required name="source" defaultValue="user"/></Field></>}
         </div>
-        <div className="form-actions"><button disabled={busy} className="btn" type="submit">{assetEdit ? "Save asset" : "Add asset"}</button>{assetEdit && <button type="button" className="btn secondary" onClick={()=>setAssetEdit(null)}>Cancel edit</button>}</div>
+        <div className="form-actions"><button disabled={busy} className="btn" type="submit">{assetEdit ? "Save asset" : "Add asset"}</button>{assetEdit && <button type="button" className="btn secondary" onClick={()=>{setAssetEdit(null);setAssetOpen(false);}}>Cancel edit</button>}</div>
       </form>
-    </Card>
+    </Drawer>
     <Card title="Asset registry">
       <div className="row"><Field label="Search assets"><input value={search} onChange={e=>setSearch(e.target.value)} /></Field><Field label="Filter class"><select value={category} onChange={e=>setCategory(e.target.value)}><option value="">All categories</option>{classes.map(c=><option key={c.key} value={c.key}>{c.name}</option>)}</select></Field><label><input type="checkbox" checked={archived} onChange={e=>setArchived(e.target.checked)}/> Show archived</label></div>
       <div className="table-scroll"><table><thead><tr><th>Name</th><th>Class</th><th>Value</th><th>As of</th><th>Actions</th></tr></thead><tbody>
         {data.assets.filter(a=>(archived || !a.deletedAt) && (!category || a.classKey===category) && (a.name+" "+a.tags.join(" ")).toLowerCase().includes(search.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name)).map(a=>{
           const linked=data.portfolio.links.some(l=>!l.deletedAt&&l.assetId===a.id);
           const v=latest(a.id);
-          return <tr key={a.id}><td>{a.name}{a.deletedAt ? " (archived)" : ""}</td><td>{data.classes.find(c=>c.key===a.classKey)?.name ?? a.classKey}</td><td>{linked ? "Ledger linked" : v ? <Money value={v.value}/> : "Unvalued"}</td><td>{linked ? "See Portfolio intelligence" : v ? v.asOf+" ("+v.kind+")" : "—"}</td><td><div className="form-actions">{!a.deletedAt && <button className="btn secondary" disabled={busy} onClick={()=>setAssetEdit(a)} aria-label={"Edit "+a.name}>Edit</button>}<button className="btn secondary" onClick={()=>setHistoryId(a.id)} aria-label={"Valuations for "+a.name}>Valuations</button><button disabled={busy} className="btn secondary" onClick={()=>void run(async()=>{if(a.deletedAt) await repos.assets.restore(a.id);else {await repos.assets.remove(a.id);if(assetEdit?.id===a.id)setAssetEdit(null);}},a.deletedAt?"Asset restored.":"Asset archived; history retained.")} aria-label={(a.deletedAt?"Restore ":"Archive ")+a.name}>{a.deletedAt?"Restore":"Archive"}</button></div></td></tr>;
+          return <tr key={a.id}><td>{a.name}{a.deletedAt ? " (archived)" : ""}</td><td>{data.classes.find(c=>c.key===a.classKey)?.name ?? a.classKey}</td><td>{linked ? "Ledger linked" : v ? <Money value={v.value}/> : "Unvalued"}</td><td>{linked ? "See Portfolio intelligence" : v ? v.asOf+" ("+v.kind+")" : "—"}</td><td><div className="form-actions">{!a.deletedAt && <button className="btn secondary" disabled={busy} onClick={()=>{setAssetEdit(a);setError("");setAssetOpen(true);}} aria-label={"Edit "+a.name}>Edit</button>}<button className="btn secondary" onClick={()=>setHistoryId(a.id)} aria-label={"Valuations for "+a.name}>Valuations</button><button disabled={busy} className="btn secondary" onClick={()=>void run(async()=>{if(a.deletedAt) await repos.assets.restore(a.id);else {await repos.assets.remove(a.id);if(assetEdit?.id===a.id)setAssetEdit(null);}},a.deletedAt?"Asset restored.":"Asset archived; history retained.")} aria-label={(a.deletedAt?"Restore ":"Archive ")+a.name}>{a.deletedAt?"Restore":"Archive"}</button></div></td></tr>;
         })}
       </tbody></table></div>
       {data.assets.length===0 && <p className="muted">No assets yet.</p>}
     </Card>
-    {historyId && <Card title={"Valuation history — "+(data.assets.find(a=>a.id===historyId)?.name??"Asset")}>
+    <Drawer opened={!!historyId} onClose={()=>{if(!busy)setHistoryId("");}} position="right" size="xl" title={"Valuation history — "+(data.assets.find(a=>a.id===historyId)?.name??"Asset")}>{error&&<Alert color="red" mb="md">{error}</Alert>}
       {data.assets.some(a=>a.id===historyId && !a.deletedAt) && <form key={historyId} onSubmit={addValuation} aria-label="Record valuation" className="form-grid"><Field label="Value (₹)"><input name="value" required inputMode="decimal"/></Field><Field label="Date"><input name="asOf" type="date" required max={today()} defaultValue={today()}/></Field><Field label="Kind"><select name="kind"><option value="manual">Manual</option><option value="estimated">Estimated</option><option value="market">Observed market price</option></select></Field><Field label="Source"><input name="source" required defaultValue="user"/></Field><button className="btn" disabled={busy}>Record valuation</button></form>}
       <div className="table-scroll"><table><thead><tr><th>Date</th><th>Value</th><th>Kind</th><th>Source</th></tr></thead><tbody>{history.map(v=><tr key={v.id}><td>{v.asOf}</td><td><Money value={v.value}/></td><td>{v.kind}</td><td>{v.source}</td></tr>)}</tbody></table></div><button className="btn secondary" onClick={()=>setHistoryId("")}>Close history</button>
-    </Card>}
+    </Drawer>
     <Card title="Custom categories"><form className="row" onSubmit={addClass}><Field label="Category name"><input name="name" required/></Field><button className="btn" disabled={busy}>Add category</button></form></Card>
-    <Card title={liabilityEdit?"Edit liability":"Add liability"}>
+    <Drawer opened={liabilityOpen} onClose={()=>{if(!busy){setLiabilityOpen(false);setLiabilityEdit(null);}}} position="right" size="lg" title={liabilityEdit?"Edit liability":"Add liability"}>{error&&<Alert color="red" mb="md">{error}</Alert>}
       <form key={liabilityEdit?.id??"new"} aria-label={liabilityEdit?"Edit liability":"Add liability"} onSubmit={saveLiability}>
         <div className="form-grid"><Field label="Name"><input name="name" required aria-label="Liability name" defaultValue={liabilityEdit?.name}/></Field><Field label="Type"><select name="kind" defaultValue={liabilityEdit?.kind??"other"}>{kinds.map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></Field><Field label="Outstanding (₹)"><input name="outstanding" required inputMode="decimal" aria-label="Outstanding amount" defaultValue={moneyInput(liabilityEdit?.outstanding)}/></Field><Field label="As of"><input name="asOf" required type="date" max={today()} aria-label="Liability date" defaultValue={liabilityEdit?.asOf??today()}/></Field><Field label="Annual interest (%)"><input name="rate" type="number" min="0" max="100" step="any" defaultValue={liabilityEdit?.annualRatePct??""}/></Field><Field label="Source"><input name="source" required defaultValue={liabilityEdit?.source??"user"}/></Field><Field label="Notes"><input name="notes" defaultValue={liabilityEdit?.notes??""}/></Field></div>
-        <div className="form-actions"><button className="btn" disabled={busy}>{liabilityEdit?"Save liability":"Add liability"}</button>{liabilityEdit && <button type="button" className="btn secondary" onClick={()=>setLiabilityEdit(null)}>Cancel edit</button>}</div>
+        <div className="form-actions"><button className="btn" disabled={busy}>{liabilityEdit?"Save liability":"Add liability"}</button>{liabilityEdit && <button type="button" className="btn secondary" onClick={()=>{setLiabilityEdit(null);setLiabilityOpen(false);}}>Cancel edit</button>}</div>
       </form>
-      <div className="table-scroll"><table><thead><tr><th>Name</th><th>Type</th><th>Outstanding</th><th>As of</th><th>Actions</th></tr></thead><tbody>{data.liabilities.filter(l=>archived||!l.deletedAt).map(l=><tr key={l.id}><td>{l.name}{l.deletedAt?" (archived)":""}</td><td>{kinds.find(([k])=>k===l.kind)?.[1]}</td><td><Money value={l.outstanding}/></td><td>{l.asOf}</td><td><div className="form-actions">{!l.deletedAt && <button className="btn secondary" disabled={busy} onClick={()=>setLiabilityEdit(l)} aria-label={"Edit "+l.name}>Edit</button>}<button className="btn secondary" disabled={busy} onClick={()=>void run(async()=>{if(l.deletedAt)await repos.liabilities.restore(l.id);else {await repos.liabilities.remove(l.id);if(liabilityEdit?.id===l.id)setLiabilityEdit(null);}},l.deletedAt?"Liability restored.":"Liability archived.")} aria-label={(l.deletedAt?"Restore ":"Archive ")+l.name}>{l.deletedAt?"Restore":"Archive"}</button></div></td></tr>)}</tbody></table></div>
+    </Drawer>
+    <Card title="Liabilities"><div className="table-scroll"><table><thead><tr><th>Name</th><th>Type</th><th>Outstanding</th><th>As of</th><th>Actions</th></tr></thead><tbody>{data.liabilities.filter(l=>archived||!l.deletedAt).map(l=><tr key={l.id}><td>{l.name}{l.deletedAt?" (archived)":""}</td><td>{kinds.find(([k])=>k===l.kind)?.[1]}</td><td><Money value={l.outstanding}/></td><td>{l.asOf}</td><td><div className="form-actions">{!l.deletedAt && <button className="btn secondary" disabled={busy} onClick={()=>{setLiabilityEdit(l);setError("");setLiabilityOpen(true);}} aria-label={"Edit "+l.name}>Edit</button>}<button className="btn secondary" disabled={busy} onClick={()=>void run(async()=>{if(l.deletedAt)await repos.liabilities.restore(l.id);else {await repos.liabilities.remove(l.id);if(liabilityEdit?.id===l.id)setLiabilityEdit(null);}},l.deletedAt?"Liability restored.":"Liability archived.")} aria-label={(l.deletedAt?"Restore ":"Archive ")+l.name}>{l.deletedAt?"Restore":"Archive"}</button></div></td></tr>)}</tbody></table></div>
     </Card>
   </>;
 }

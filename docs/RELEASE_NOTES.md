@@ -8,3 +8,6 @@ Accounts, instruments, append-only events, FIFO acquisition and disposal lots, c
 
 ## M03 — Portfolio intelligence (runtime verification pending)
 Manual price observations, market values, gain analysis, household XIRR, exposure and concentration, statement quantity comparison and explicit wealth dashboard linking. Schema v3 and backup migration; M02 lint findings corrected. See mission document for deferred functionality and first quality gate.
+
+## UX01 — Premium experience (validation pending)
+Mantine shell, cards, alerts and progress, light default, appearance switch, ECharts allocation/history/concentration, registry drawers, empty-state actions. Known M03 bonus-lot sequence compilation error corrected. Dependency lockfile intentionally pending local install; no QA closure claimed.

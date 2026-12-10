@@ -16,6 +16,7 @@ test("works with the network disabled after first load (PWA offline + persistenc
   await expect(page.getByRole("heading", { name: "Wealth OS" })).toBeVisible();
 
   await page.getByRole("button", { name: "Assets & liabilities" }).click();
+  await page.getByRole("button",{name:"Add asset",exact:true}).click();
   const form = page.getByRole("form", { name: "Add asset" });
   await form.getByLabel("Asset name").fill("Test FD");
   await form.getByLabel("Current value").fill("1,23,456.78");

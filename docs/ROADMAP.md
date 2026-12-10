@@ -23,6 +23,9 @@ M02 implementation subset delivered; see `missions/M02_INVESTMENT_LEDGER.md` for
 - **Dependencies:** M01 data model; reference data for holding-period/tax thresholds (verified values required). **Acceptance:** seeded errors (missing/duplicate/quantity/corporate-action) are all reported; sold positions remain in history; transfers don't create gains; golden tests for lots/XIRR/TWRR.
 - **Known limitation:** coverage limited to the adapters built. **Deferred:** CAS PDF, many brokers, live prices.
 
+## UX01 — Premium product experience
+Mantine light-first shell and shared primitives, responsive sidebar, ECharts, registry drawers, dashboard onboarding. Source delivered; dependency lockfile, screenshots and runtime gates pending. Complete QA01 before deep intelligence.
+
 ## P2 — Deep intelligence (M04–M09, order flexible)
 Real estate (3 lenses + scenarios) · Gold/precious metals · Retirement & protection hub · Tax intelligence (versioned rules) · Goals & obligations · Rebalancing (4 scopes) · FIRE / phased retirement + Monte Carlo · Decision simulator · Wealth attribution · Decision/thesis journal.
 - **Dependencies:** reference data verified for each domain; goal allocation model; engine catalogue entries with golden tests per feature before UI.

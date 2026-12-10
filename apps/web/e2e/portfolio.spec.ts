@@ -27,7 +27,8 @@ test("manual price, reconciliation and explicit dashboard link",async({page})=>{
  await page.getByRole("button",{name:"Record statement balance"}).click();
  await expect(page.getByText(/Mismatch — review/)).toBeVisible();
  await page.getByRole("button",{name:"Assets & liabilities"}).click();
- const add=page.getByRole("form",{name:"Add asset"});
+ await page.getByRole("button",{name:"Add asset",exact:true}).click();
+  const add=page.getByRole("form",{name:"Add asset"});
  await add.getByLabel("Asset name").fill("Manual test equity");
  await add.getByLabel("Asset class").selectOption("equity");
  await add.getByLabel("Current value").fill("900");

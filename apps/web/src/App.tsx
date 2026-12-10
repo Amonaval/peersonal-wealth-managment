@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { AppShell,Burger,Group,Button,NavLink,Text,Title,Stack,ActionIcon,useMantineColorScheme,Tooltip } from "@mantine/core";
+import { LayoutDashboard,Wallet,ChartNoAxesCombined,ChartPie,History as HistoryIcon,Users,Database,BookOpen,Sun,Moon,ShieldCheck,Eye,EyeOff } from "lucide-react";
 import { MoneyPrivacy } from "@wealth/ui";
 import { Registry } from "./screens/Registry";
 import { Backup } from "./screens/Backup";
@@ -7,36 +9,24 @@ import { History } from "./screens/History";
 import { Portfolio } from "./screens/Portfolio";
 import { Investments } from "./screens/Investments";
 import { Ownerships } from "./screens/Ownerships";
-
-type Tab = "overview" | "registry" | "history" | "ownership" | "backup" | "guide" | "investments" | "portfolio";
-const tabs: [Tab, string][] = [["overview", "Overview"], ["registry", "Assets & liabilities"], ["investments", "Investments"], ["portfolio", "Portfolio intelligence"], ["history", "Wealth history"], ["ownership", "Ownership"], ["backup", "Backup & export"], ["guide", "Guide & What's new"]];
-
-export function App() {
-  const [tab, setTab] = useState<Tab>("overview");
-  const [privateMode, setPrivateMode] = useState(false);
-  return (
-    <div className="app">
-      <header className="app-header">
-        <div><h1>Wealth OS</h1><p className="muted">Your wealth. Your device. Your decisions.</p></div>
-        <button className="btn secondary" aria-pressed={privateMode} onClick={() => {setPrivateMode(!privateMode); if (!privateMode) setTab("overview");}}>{privateMode ? "Show balances" : "Hide balances"}</button>
-      </header>
-      <nav className="nav" aria-label="Sections">
-        {tabs.map(([k, label]) => <button key={k} className="tab" disabled={privateMode && (k === "registry" || k === "backup" || k === "ownership" || k === "investments" || k === "portfolio")} aria-current={tab === k ? "page" : undefined} onClick={() => setTab(k)}>{label}</button>)}
-      </nav>
-      <MoneyPrivacy.Provider value={privateMode}>
-        <main>
-          {privateMode && <p role="status" className="muted">Balance masking is on. This is not an app lock; names and percentages may remain visible.</p>}
-          {tab === "overview" && <Overview />}
-          {tab === "registry" && <Registry />}
-          {tab === "investments" && <Investments />}
-          {tab === "portfolio" && <Portfolio />}
-          {tab === "history" && <History />}
-          {tab === "ownership" && <Ownerships />}
-          {tab === "backup" && <Backup />}
-          {tab === "guide" && <section className="card"><h2>Getting started</h2><ol><li>Add your assets and outstanding liabilities.</li><li>Update valuations using their actual dates and sources.</li><li>Record a wealth snapshot to preserve today's balances.</li><li>Export a JSON backup and store it securely outside your browser.</li></ol><h2>What's new — M03</h2><p>Investment accounts, instruments, transaction ledger, FIFO acquisition lots, transfers and mapped CSV/XLSX imports. Manual prices, realised/unrealised gains, holding reconciliation and explicit dashboard links are now available in Portfolio intelligence. Unlinked investment positions remain separate.</p><p className="muted">This release uses manual prices. No market feeds, bank connections or personalised investment advice.</p></section>}
-        </main>
-      </MoneyPrivacy.Provider>
-      <footer className="disclaimer">Local record-keeping and educational analysis. Not investment, tax or legal advice. Values depend on your recorded balances. Back up regularly.</footer>
-    </div>
-  );
+type Tab="overview"|"registry"|"investments"|"portfolio"|"history"|"ownership"|"backup"|"guide";
+const nav=[{key:"overview",label:"Overview",Icon:LayoutDashboard},{key:"registry",label:"Assets & liabilities",Icon:Wallet},{key:"investments",label:"Investments",Icon:ChartNoAxesCombined},{key:"portfolio",label:"Portfolio intelligence",Icon:ChartPie},{key:"history",label:"Wealth history",Icon:HistoryIcon},{key:"ownership",label:"Ownership",Icon:Users},{key:"backup",label:"Backup & export",Icon:Database},{key:"guide",label:"Guide & What's new",Icon:BookOpen}] as const;
+export function App(){
+ const [tab,setTab]=useState<Tab>("overview"),[opened,setOpened]=useState(false),[privateMode,setPrivateMode]=useState(false);
+ const {colorScheme,toggleColorScheme}=useMantineColorScheme();
+ const go=(t:Tab)=>{if(privateMode&&!["overview","history","guide"].includes(t))return;setTab(t);setOpened(false);};
+ const navItem=(n:typeof nav[number])=><NavLink key={n.key} component="button" type="button" label={n.label} leftSection={<n.Icon size={18} strokeWidth={1.65}/>} active={tab===n.key} aria-current={tab===n.key?"page":undefined} disabled={privateMode&&!["overview","history","guide"].includes(n.key)} onClick={()=>go(n.key)} className="workspace-link"/>;
+ return <AppShell header={{height:64}} navbar={{width:248,breakpoint:"sm",collapsed:{mobile:!opened}}} padding={{base:"md",lg:"xl"}}>
+ <AppShell.Header className="workspace-header"><Group h="100%" px="lg" justify="space-between" wrap="nowrap">
+ <Group gap="sm" wrap="nowrap"><Burger opened={opened} onClick={()=>setOpened(v=>!v)} hiddenFrom="sm" size="sm" aria-label="Toggle navigation"/><div className="brand-mark"><ChartNoAxesCombined size={22}/></div><Title order={1} size="h3" className="brand-word" aria-label="Wealth OS">wealth<span>.</span></Title><Text visibleFrom="md" size="sm" c="dimmed" ml="md">Workspace / {nav.find(n=>n.key===tab)?.label}</Text></Group>
+ <Group gap="xs" wrap="nowrap"><Text visibleFrom="md" size="xs" c="teal" className="local-status"><ShieldCheck size={14}/> Private & local</Text><Button variant="subtle" size="compact-sm" leftSection={privateMode?<Eye size={16}/>:<EyeOff size={16}/>} aria-pressed={privateMode} onClick={()=>{setPrivateMode(v=>!v);if(!privateMode){setTab("overview");setOpened(false);}}}>{privateMode?"Show balances":"Hide balances"}</Button><Tooltip label="Switch appearance"><ActionIcon variant="subtle" size="lg" aria-label="Switch appearance" onClick={()=>toggleColorScheme()}>{colorScheme==="dark"?<Sun size={19}/>:<Moon size={19}/>}</ActionIcon></Tooltip></Group>
+ </Group></AppShell.Header>
+ <AppShell.Navbar p="md" className="workspace-nav"><Stack gap={5}><Text className="nav-label">WORKSPACE</Text>{nav.slice(0,5).map(navItem)}<Text className="nav-label" mt="xl">MANAGE</Text>{nav.slice(5).map(navItem)}</Stack><div className="sidebar-bottom"><ShieldCheck size={18}/><div><strong>Local workspace</strong><Text size="xs" c="dimmed">Your data stays on this device</Text></div></div></AppShell.Navbar>
+ <MoneyPrivacy.Provider value={privateMode}><AppShell.Main className="workspace-main"><div className="workspace-content">
+ {privateMode&&<p role="status" className="muted">Balance masking is on. This is not an app lock.</p>}
+ {tab==="overview"&&<Overview onNavigate={go}/>}
+ {tab==="registry"&&<Registry/>}{tab==="investments"&&<Investments/>}{tab==="portfolio"&&<Portfolio/>}{tab==="history"&&<History/>}{tab==="ownership"&&<Ownerships/>}{tab==="backup"&&<Backup/>}
+ {tab==="guide"&&<section className="card"><h2>Getting started</h2><p>Import a synthetic Excel profile in Backup & export, or add your own assets. Record prices and transactions in Investments and Portfolio intelligence. Capture dated wealth snapshots, and export JSON backups regularly.</p><h2>What's new — UX01</h2><p>Light-first design, Mantine workspace shell, ECharts allocation, history and portfolio visualisations. Existing local financial workflows are preserved.</p></section>}
+ <footer className="disclaimer">Local record-keeping and educational analysis. Not investment, tax or legal advice. Back up regularly.</footer>
+ </div></AppShell.Main></MoneyPrivacy.Provider></AppShell>;
 }

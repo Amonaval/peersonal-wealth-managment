@@ -87,7 +87,7 @@ export function replayInvestment(events: InvestmentEvent[]): LedgerResult {
           const n=e.ratioNumerator??0,d=e.ratioDenominator??0;
           if(!validInt(n)||!validInt(d)||!n||!d||!p.units||e.units||e.gross||e.charges)throw new Error("Invalid corporate action ratio or fields.");
           if(e.kind==="split")for(const l of p.lots)l.units=scaleUnits(l.units,n,d);
-          else p.lots.push({eventId:e.id,acquired:e.date,units:scaleUnits(p.units,n,d),cost:paise(0)});
+          else p.lots.push({eventId:e.id,acquired:e.date,sequence:e.sequence,units:scaleUnits(p.units,n,d),cost:paise(0)});
           break;
         }
         case "dividend": if(e.units||e.charges)throw new Error("Dividend requires zero units and charges.");p.dividends=paise(p.dividends+e.gross);break;
