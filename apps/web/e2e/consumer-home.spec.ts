@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
 import { navigate, openGroup } from "./navigation";
 
 test("modest household sees one coherent picture and four destinations",async({page})=>{
@@ -20,7 +22,9 @@ test("modest household sees one coherent picture and four destinations",async({p
   await expect(nav.getByRole("button",{name:"Home"})).toHaveAttribute("aria-current","page");
   await expect(page.getByRole("img",{name:"Recorded net worth over time"})).toHaveCount(0);
   await expect(page.getByRole("heading",{name:"Money this month"})).toHaveCount(0);
-  await expect(page.getByRole("img",{name:"Asset allocation by recorded value"})).toBeVisible();
+  await expect(page.getByRole("img",{name:"Asset allocation by recorded value"}).locator("canvas").first()).toBeVisible();
+  const screenshots=process.env.QA02_SCREENSHOTS;
+  if(screenshots){await mkdir(screenshots,{recursive:true});await page.screenshot({path:join(screenshots,"consumer-home-modest-mobile.png"),animations:"disabled",fullPage:true});}
   await page.getByRole("button",{name:/Fixed deposits.*₹1,00,000/}).click();
   await expect(page.getByText(/Fixed deposits:.*₹1,00,000/)).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -50,4 +54,25 @@ test("an empty home shows missing data rather than an invented zero",async({page
   await expect(page.getByRole("button",{name:"Quick setup"})).toBeVisible();
   await expect(page.locator("canvas")).toHaveCount(0);
   await expect(page.getByRole("heading",{name:"Your wealth journey"})).toHaveCount(0);
+});
+
+test("loan-only and explicit zero are valid recorded balances",async({page})=>{
+  await page.goto("/");
+  await page.getByRole("button",{name:"Understand my money"}).click();
+  await page.getByLabel("Outstanding loans (₹)").fill("25000");
+  await page.getByRole("button",{name:"Save my starting balances"}).click();
+  await page.getByRole("button",{name:"Confirm and save"}).click();
+  await expect(page.getByTestId("net-worth")).toHaveText("-₹25,000");
+  await expect(page.getByRole("img",{name:"Asset allocation by recorded value"})).toHaveCount(0);
+  await navigate(page,"Assets & liabilities");
+  await page.getByRole("button",{name:"Add asset",exact:true}).click();
+  const form=page.getByRole("form",{name:"Add asset"});
+  await form.getByLabel("Asset name").fill("Empty savings");
+  await form.getByLabel("Asset class").selectOption("cash");
+  await form.getByLabel("Current value").fill("0");
+  await form.getByRole("button",{name:"Add asset"}).click();
+  await expect(page.getByRole("cell",{name:"Empty savings",exact:true})).toBeVisible();
+  await navigate(page,"Overview");
+  await expect(page.getByRole("region",{name:"Financial summary"}).getByText("₹0",{exact:true})).toHaveCount(2);
+  await expect(page.getByTestId("net-worth")).toHaveText("-₹25,000");
 });

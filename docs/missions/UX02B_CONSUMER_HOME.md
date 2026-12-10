@@ -4,7 +4,8 @@
 After focused setup, see one complete recorded financial picture rather than
 a menu of financial modules. Home shows net worth, owned/owed amounts, bank
 cash, one contextual next action, allocation with expandable actual records,
-recorded current-month flows when available and genuine dated history. No
+recorded current-month flows when available (explicitly labelled monthly plan
+fallback when actuals are absent) and genuine dated history. No
 charts for absent data. Unknown is not zero; cash flow is not a return or
 additional balance. Advanced liquidity/quality details are on demand.
 
@@ -20,8 +21,9 @@ dependency; retain PWA precaching and existing engines.
 UX02A baseline commit 6e0e1ab, CI 48652350417 passed. UX02B authored
 regressions exercise first setup -> 1.5L assets minus 30k debt = 1.2L net,
 50k bank balance, four destinations, class details, missing history, masking
-and empty home. Existing browser journeys now select actual hub paths.
-Runtime gates and screenshots pending; no measured startup or novice
+empty home, negative net worth and explicit zero. Existing browser journeys now select actual hub paths.
+CI screenshot artifact includes synthetic modest mobile Home and existing
+populated desktop/mobile cases when executed. Runtime gates and screenshots pending; no measured startup or novice
 completion claims. Review on mobile/desktop before merging.
 
 ## Deliberately deferred

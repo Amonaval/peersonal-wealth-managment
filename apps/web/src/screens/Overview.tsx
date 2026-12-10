@@ -45,8 +45,16 @@ function VisibleHome({onNavigate,onStart}:Props) {
   const cashValue=Number.isSafeInteger(Number(cash))?paise(Number(cash)):null;
   let monthly:ReturnType<typeof cashFlowMonth>|null=null;
   let monthlyError=false;
+  let monthlyOutgo:typeof n.netWorth|null=null;
   if(!selected&&flows) {
-    try {const result=cashFlowMonth(flows.filter(r=>r.date<=date),date.slice(0,7),"actual");if(result.rows.some(r=>r.kind!=="transfer"))monthly=result;}
+    try {
+      const actual=cashFlowMonth(flows.filter(r=>r.date<=date),date.slice(0,7),"actual");
+      const result=actual.rows.some(r=>r.kind!=="transfer")?actual:cashFlowMonth(flows,date.slice(0,7),"monthly_plan");
+      if(result.rows.some(r=>r.kind!=="transfer")){
+        monthlyOutgo=result.rows.some(r=>["expense","tax","debt_payment"].includes(r.kind))?paise(Number(BigInt(result.expense)+BigInt(result.tax)+BigInt(result.debt))):null;
+        monthly=result;
+      }
+    }
     catch {monthlyError=true;}
   }
   const history=!selected?data.snapshots.filter(s=>s.date<=date):[];
@@ -59,7 +67,7 @@ function VisibleHome({onNavigate,onStart}:Props) {
   </div>;
   return <Stack gap="lg">
     <div className="app-header" style={{marginBottom:0}}><div><Title order={2}>Wealth overview</Title><Text size="sm" c="dimmed">Your recorded financial picture · {date}</Text></div>
-      {data.profiles.length>1&&<Select aria-label="Economic ownership" value={selected||"all"} onChange={v=>{setProfileId(v==="all"||!v?"":v);setExpanded("");}}
+      {(data.profiles.length>1||data.ownerships.some(o=>!o.deletedAt))&&<Select aria-label="Economic ownership" value={selected||"all"} onChange={v=>{setProfileId(v==="all"||!v?"":v);setExpanded("");}}
         data={[{value:"all",label:"All household records"},...data.profiles.map(p=>({value:p.id,label:p.name}))]}/>}
     </div>
     <section className="home-hero" aria-label="Financial summary">
@@ -83,8 +91,8 @@ function VisibleHome({onNavigate,onStart}:Props) {
       </Stack>
     </Paper>:<Paper withBorder p="md" radius="lg">
       <Group justify="space-between" align="start">
-        <div className="home-row"><Text fw={650}>{partial||stale?"Review your recorded balances":largest&&largest.share>=.5? "Most of your recorded assets are in one category":"Keep your financial picture current"}</Text>
-          <Text size="sm" c="dimmed">{partial||stale?"Some amounts need attention before you rely on the total.":largest&&largest.share>=.5?(names.get(largest.classKey)??largest.classKey)+" represents "+(largest.share*100).toFixed(0)+"% of counted asset value.":"Update estimates when your balances change."}</Text></div>
+        <div className="home-row"><Text fw={650}>{partial||stale?"Review your recorded balances":chartable&&largest&&largest.share>=.5? "Most of your recorded assets are in one category":"Keep your financial picture current"}</Text>
+          <Text size="sm" c="dimmed">{partial||stale?"Some amounts need attention before you rely on the total.":chartable&&largest&&largest.share>=.5?(names.get(largest.classKey)??largest.classKey)+" represents "+(largest.share*100).toFixed(0)+"% of counted asset value.":"Update estimates when your balances change."}</Text></div>
         <Button variant="light" leftSection={<Plus size={16}/>} onClick={()=>onNavigate("registry")}>Review money</Button>
       </Group>
     </Paper>}
@@ -102,11 +110,11 @@ function VisibleHome({onNavigate,onStart}:Props) {
       </div>
     </Paper>}
     {monthly&&<Paper withBorder p="lg" radius="lg">
-      <Title order={3} size="h4">Money this month</Title><Text size="sm" c="dimmed" mb="md">Recorded transactions for {date.slice(0,7)}. This is not a complete budget unless all entries are recorded.</Text>
+      <Title order={3} size="h4">{monthly.mode==="actual"?"Money this month":"Your monthly plan"}</Title><Text size="sm" c="dimmed" mb="md">{monthly.mode==="actual"?"Recorded transactions for ":"Budget assumptions for "}{date.slice(0,7)}. {monthly.mode==="actual"?"Amounts may be incomplete.":"No actual transactions are recorded for this month; these are not actual balances."}</Text>
       <SimpleGrid cols={{base:2,md:3}}>
         {stat("Income",monthly.rows.some(r=>r.kind==="income")?monthly.income:null)}
-        {stat("Spending, tax & loan payments",monthly.rows.some(r=>["expense","tax","debt_payment"].includes(r.kind))?paise(monthly.expense+monthly.tax+monthly.debt):null)}
-        {stat("Recorded cash movement",monthly.cashSurplus,"Includes recorded investing and withdrawals")}
+        {stat("Spending, tax & loan payments",monthlyOutgo)}
+        {stat(monthly.mode==="actual"?"Recorded cash movement":"Planned cash movement",monthly.cashSurplus,"Includes investing and withdrawals in this view")}
       </SimpleGrid>
       <Button variant="subtle" mt="sm" onClick={()=>onNavigate("financial_planning")}>View income and spending</Button>
     </Paper>}
