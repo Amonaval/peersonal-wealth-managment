@@ -42,3 +42,6 @@ Settings offers **Both**, **Sliders** and **Numbers**. In Sliders, use **Enter e
 value** when needed. Arrow keys adjust a focused slider. Numeric entries outside
 its practical bounds remain editable. Save in-progress work or export scenarios
 before choosing **Reload to update**.
+
+## M07A — View calculation
+On Overview, choose View calculation beneath Net worth. Included shows effective recorded balances, dates, sources, ownership and contributions; Excluded shows why a subject did not enter the total. Portfolio reconciliation shows replaced manual observations and unlinked positions (whole-position amounts, not profile shares). Review portfolio links opens the existing mapping screen. Do not add a manual aggregate that already represents these holdings. Hide balances removes the detail view. See [synthetic walkthrough](examples/m07a-validation.md).

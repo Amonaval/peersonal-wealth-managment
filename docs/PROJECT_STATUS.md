@@ -16,7 +16,8 @@ independent runtime, financial, data, security and visual checks.
 | M05 | Implemented actual/plan cash flow, custom tax, protection, local input preferences. No official tax rules or automatic actuals |
 | M06 | Implemented phased planner, locked assets, obligations, corpus, stress and seeded simulation. Annual timing and single accessible return distribution |
 | QA02 | Runtime and data remediation, independent scenario checks, browser validation and knowledge synchronization |
-| M07–M09 | Planned. See [roadmap](ROADMAP.md) |
+| M07A | Source and regression cases delivered; runtime gates and screenshots pending. See [mission](missions/M07A_FINANCIAL_PROVENANCE.md) |
+| M07B–M09 | Planned. See [roadmap](ROADMAP.md) |
 
 ## Open release risks
 
@@ -26,3 +27,5 @@ independent runtime, financial, data, security and visual checks.
 - Historical debt, ownership, allocation links and full automatic attribution are limited.
 - Scenario projections depend on assumptions. No official statutory values or calibrated return probabilities are supplied.
 - A moderate legacy Node-side dependency advisory remains tracked in the audit.
+
+- M07A cannot establish whether separate manual aggregate assets represent the same underlying holdings; user review remains required. Runtime and large-ledger performance validation are pending.

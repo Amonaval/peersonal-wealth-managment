@@ -43,6 +43,17 @@ test("manual price, reconciliation and explicit dashboard link",async({page})=>{
  await expect(page.getByText(/Manual asset linked/)).toBeVisible();
  await page.getByRole("button",{name:"Overview",exact:true}).click();
  await expect(page.getByTestId("net-worth")).toHaveText("₹1,200");
+ await page.getByRole("button",{name:"View calculation"}).click();
+ const drawer=page.getByRole("dialog",{name:"Net worth calculation"});
+ await expect(drawer.getByText("Manual valuation not used:")).toContainText("₹900");
+ await expect(drawer.getByText(/Ledger: 10 units/)).toContainText("₹1,200");
+ await expect(drawer.getByText(/Asset contribution:/)).toContainText("₹1,200");
+ await drawer.getByRole("button",{name:"Review portfolio links"}).click();
+ await page.getByRole("button",{name:"Overview",exact:true}).click();
+ await page.getByRole("button",{name:"Hide balances"}).click();
+ await expect(page.getByRole("button",{name:"View calculation"})).toHaveCount(0);
+ await expect(page.getByText("Manual test equity")).toHaveCount(0);
+ await page.getByRole("button",{name:"Show balances"}).click();
  await page.getByRole("button",{name:"Wealth history",exact:true}).click();
  await page.getByRole("button",{name:"Capture today's snapshot"}).click();
  await expect(page.getByRole("button",{name:"Today's snapshot saved"})).toBeDisabled();

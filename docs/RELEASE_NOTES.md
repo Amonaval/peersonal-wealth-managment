@@ -1,5 +1,9 @@
 # Release notes
 
+## M07A — Financial provenance (runtime acceptance pending)
+
+Overview adds an explainable net-worth calculation drawer. Linked manual marks and unlinked positions are visible separately; ambiguous active links fail closed. No change to storage format or dependencies. See [mission evidence](missions/M07A_FINANCIAL_PROVENANCE.md).
+
 ## QA02 — Independent engineering audit
 
 Rebuilt the pinned lockfile, patched elevated dependency findings, validated historical stores and strengthened backup and workbook validation. Financial changes cover exact decimal rounding, class ancestry, joint ownership, dated XIRR, underwater property, loan overflow and retirement corpus guards. Balance masking hides detailed data and analytics. Offline updates offer a reload after work is saved. See [QA02 evidence](audits/QA02_ENGINEERING_AUDIT.md).

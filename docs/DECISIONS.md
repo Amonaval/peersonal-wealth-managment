@@ -108,3 +108,8 @@ Format: ID · decision · alternatives · rationale · consequences. Status: ✅
 - Load ECharts on demand and wait for an explicit reload before applying a PWA update.
 - Require knowledge synchronization on material changes, with relative source links checked in CI.
 - Preserve targeted dependency overrides. Document the remaining legacy Node archiver advisory in the [QA02 report](audits/QA02_ENGINEERING_AUDIT.md).
+
+## M07A decisions
+- Emit evidence in the canonical wealth calculation, not a second financial engine. Keep provenance transient; no new schema or dependency.
+- Ambiguous active link mappings fail closed. Do not infer overlap from names, amounts or asset classes. Whole-position evidence is separate from economic-share contributions.
+- Unlinked position review is informational; failed ledger replay blocks capture only when active links require it. Masking removes the drawer.

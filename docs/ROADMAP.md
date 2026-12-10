@@ -38,7 +38,10 @@ Source delivered: actual vs monthly-plan records, budget comparison and trend, m
 ## M06 — Retirement and phased financial independence
 Two cohesive commits: M06A pure annual engine and M06B Mantine/ECharts planner. Multi-stage income, spending and debt, accessible/locked capital, future obligations, exact-plan required corpus, reserve, earliest final-stage scan, sequence stress, seeded lognormal risk, generic retirement instruments, comparison and scenario file round-trip. QA02 reproduced the 1,030 corpus boundary cases and added an independent 512-case oracle. See missions/M06_RETIREMENT.md.
 
-## P2 — Remaining deep intelligence (M07–M09, order flexible)
+## M07A — Financial provenance
+Overview calculation evidence, linked/manual replacement and unlinked position review. Source delivered; runtime acceptance pending. See [mission](missions/M07A_FINANCIAL_PROVENANCE.md). Scenario-specific evidence, automatic aggregate matching and goal allocation remain separate.
+
+## P2 — Remaining deep intelligence (M07B–M09, order flexible)
 Extensions to delivered real estate and metals · Verified retirement/protection and tax rules · Goals & obligations · Rebalancing (4 scopes) · Enhanced retirement withdrawal strategies · Decision simulator · Wealth attribution · Decision/thesis journal.
 - **Dependencies:** reference data verified for each domain; goal allocation model; engine catalogue entries with golden tests per feature before UI.
 - **Acceptance (each):** documented formulas; scenario sliders/assumptions editable and shown; unverified rules disclosed; no merged "single score" for real-estate lenses.

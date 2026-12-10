@@ -26,6 +26,7 @@ ledger and read-only scenario planners. INR is the supported currency.
 | M05 | Actual cash flow, monthly plans, custom marginal tax, policies and protection estimates |
 | M06 | Phased FIRE, deferred capital, obligations, reserves, corpus inversion, stress and seeded risk |
 | QA02 | Dependency, runtime, financial, persistence, import, browser and documentation audit |
+| M07A | Contribution evidence, explicit link reconciliation and Overview calculation drawer; runtime gates pending |
 
 See the [roadmap](docs/ROADMAP.md) for M07–M09 and later directions. Market
 feeds, cloud sync and comprehensive statutory data are deferred.

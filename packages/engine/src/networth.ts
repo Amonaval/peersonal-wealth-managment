@@ -42,7 +42,25 @@ export interface AssetLine {
   stale: boolean;
 }
 
+export type ContributionStatus = "included" | "archived" | "future" | "excluded_class" | "missing_class" | "missing_value" | "unassigned" | "zero_share";
+
+/** Read-only evidence from the very branches that calculate wealth. Debt contributions are positive amounts to subtract. */
+export interface WealthContribution {
+  subjectId: string;
+  subjectType: "asset" | "liability";
+  status: ContributionStatus;
+  recorded: Paise | null;
+  contribution: Paise;
+  asOf?: IsoDate;
+  source?: string;
+  sourceId?: string;
+  kind?: Valuation["kind"];
+  ownershipBps?: number;
+  stale?: boolean;
+}
+
 export interface NetWorthResult {
+  contributions: WealthContribution[];
   asOf: IsoDate;
   totalAssets: Paise;
   totalLiabilities: Paise;
@@ -92,18 +110,25 @@ function classify(key: string, classes: Map<string, AssetClassDef>) {
   return { status: "missing" } as const;
 }
 
-export function netWorth(input: NetWorthInput): NetWorthResult {
-  const { asOf, ownerships, profileId } = input;
-  const role = input.role ?? "economic";
-  const staleDays = input.staleDays ?? 90;
-  const classMap = new Map(input.classes.map((c) => [c.key, c]));
+/** The canonical latest eligible observation, shared with the provenance view. */
+export function latestValuations(valuations: Valuation[], asOf: IsoDate) {
   const latest = new Map<string, Valuation>();
-  for (const v of input.valuations) {
+  for (const v of valuations) {
     if (v.deletedAt || v.asOf > asOf) continue;
     const cur = latest.get(v.assetId);
     if (!cur || v.asOf > cur.asOf || (v.asOf === cur.asOf && (v.updatedAt > cur.updatedAt || (v.updatedAt === cur.updatedAt && (v.version > cur.version || (v.version === cur.version && v.id > cur.id)))))) latest.set(v.assetId, v);
   }
 
+  return latest;
+}
+
+export function netWorth(input: NetWorthInput): NetWorthResult {
+  const { asOf, ownerships, profileId } = input;
+  const role = input.role ?? "economic";
+  const staleDays = input.staleDays ?? 90;
+  const classMap = new Map(input.classes.map((c) => [c.key, c]));
+  const latest = latestValuations(input.valuations, asOf);
+  const contributions: WealthContribution[] = [];
   const lines: AssetLine[] = [];
   const unvalued: string[] = [];
   const stale: string[] = [];
@@ -112,18 +137,23 @@ export function netWorth(input: NetWorthInput): NetWorthResult {
   let totalAssets = 0;
 
   for (const a of input.assets) {
-    if (a.deletedAt || (a.acquisitionDate && a.acquisitionDate>asOf)) continue;
-    const cls = classify(a.classKey, classMap);
-    if (cls.status === "excluded") continue;
-    if (cls.status === "missing") { unvalued.push(a.id); continue; }
-    const s = share(ownerships, a.id, "asset", profileId, role);
-    if (s === null) {
-      unowned.push(a.id);
-      continue;
-    }
-    if (s === 0) continue;
     const v = latest.get(a.id);
-    if (!v || (a.acquisitionDate && v.asOf<a.acquisitionDate)) {
+    const evidence: WealthContribution = {
+      subjectId: a.id, subjectType: "asset", status: "missing_value",
+      recorded: v?.value ?? null, contribution: paise(0),
+      asOf: v?.asOf, source: v?.source, sourceId: v?.id, kind: v?.kind,
+    };
+    contributions.push(evidence);
+    if (a.deletedAt) { evidence.status = "archived"; continue; }
+    if (a.acquisitionDate && a.acquisitionDate > asOf) { evidence.status = "future"; continue; }
+    const cls = classify(a.classKey, classMap);
+    if (cls.status === "excluded") { evidence.status = "excluded_class"; continue; }
+    if (cls.status === "missing") { evidence.status = "missing_class"; unvalued.push(a.id); continue; }
+    const s = share(ownerships, a.id, "asset", profileId, role);
+    if (s === null) { evidence.status = "unassigned"; unowned.push(a.id); continue; }
+    evidence.ownershipBps = s;
+    if (s === 0) { evidence.status = "zero_share"; continue; }
+    if (!v || (a.acquisitionDate && v.asOf < a.acquisitionDate)) {
       unvalued.push(a.id);
       continue;
     }
@@ -132,24 +162,38 @@ export function netWorth(input: NetWorthInput): NetWorthResult {
     if (isStale) stale.push(a.id);
     totalAssets += value;
     lines.push({ assetId: a.id, classKey: a.classKey, rootClassKey: cls.root, value, valuationAsOf: v.asOf, stale: isStale });
+    evidence.status = "included";
+    evidence.contribution = value;
+    evidence.stale = isStale;
   }
 
   let totalLiabilities = 0;
   for (const l of input.liabilities) {
-    if (l.deletedAt || l.asOf > asOf) continue;
+    const evidence: WealthContribution = {
+      subjectId: l.id, subjectType: "liability", status: "missing_value",
+      recorded: l.outstanding, contribution: paise(0), asOf: l.asOf,
+      source: l.source, sourceId: l.id,
+    };
+    contributions.push(evidence);
+    if (l.deletedAt) { evidence.status = "archived"; continue; }
+    if (l.asOf > asOf) { evidence.status = "future"; continue; }
     const s = share(ownerships, l.id, "liability", profileId, role);
-    if (s === null) {
-      unowned.push(l.id);
-      continue;
-    }
-    if (s === 0) continue;
-    if (daysBetween(l.asOf, asOf) > staleDays) staleLiabilities.push(l.id);
-    totalLiabilities += scaleShare(l.outstanding, s);
+    if (s === null) { evidence.status = "unassigned"; unowned.push(l.id); continue; }
+    evidence.ownershipBps = s;
+    if (s === 0) { evidence.status = "zero_share"; continue; }
+    const isStale = daysBetween(l.asOf, asOf) > staleDays;
+    if (isStale) staleLiabilities.push(l.id);
+    const value = scaleShare(l.outstanding, s);
+    totalLiabilities += value;
+    evidence.status = "included";
+    evidence.contribution = value;
+    evidence.stale = isStale;
   }
 
   const counted = lines.length;
   return {
     asOf,
+    contributions,
     totalAssets: paise(totalAssets),
     totalLiabilities: paise(totalLiabilities),
     netWorth: paise(totalAssets - totalLiabilities),

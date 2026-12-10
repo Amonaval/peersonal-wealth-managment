@@ -20,3 +20,5 @@ See [UX01](../missions/UX01_PREMIUM_EXPERIENCE.md), [QA02](../audits/QA02_ENGINE
 and [user guide](../USER_GUIDE.md). Prefer Mantine for new controls, preserve
 labels and keyboard focus, and review populated narrow layouts. Full AT and
 cross-browser accessibility testing remains open.
+
+M07A uses a Mantine Drawer and existing Money formatting for Overview calculation evidence. Masking removes the entry point and drawer from the rendered tree; populated responsive and keyboard validation remains pending.

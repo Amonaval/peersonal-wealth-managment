@@ -26,3 +26,5 @@ See [golden portfolio example](../examples/portfolio-validation.md),
 [M02](../missions/M02_INVESTMENT_LEDGER.md) and [M03](../missions/M03_PORTFOLIO_INTELLIGENCE.md).
 Pending work includes historical link versions, cash balances, broker adapters,
 benchmarks, look-through and verified tax policy. Preserve valuation provenance.
+
+M07A: [netWorth](../../packages/engine/src/networth.ts) emits contribution evidence from its existing inclusion branches; [resolveWealthLinks](../../packages/engine/src/wealth-links.ts) preserves manual replacement and fails closed on conflicting active mappings. [WealthProvenance](../../apps/web/src/components/WealthProvenance.tsx) renders that read model from Overview, with whole-position reconciliation and separate profile contributions. See [M07A](../missions/M07A_FINANCIAL_PROVENANCE.md).

@@ -24,9 +24,7 @@ export async function wealthData() {
 }
 
 export function overview(data: Awaited<ReturnType<typeof wealthData>>, asOf: string, profileId?: string) {
-  let linked: ReturnType<typeof linkedValuations>;
-  try { linked = linkedValuations(data.portfolio, asOf); }
-  catch(e) { const ids = new Set(data.portfolio.links.filter(l=>!l.deletedAt).map(l=>l.assetId)); linked = { valuations: data.valuations.filter(v=>!ids.has(v.assetId)), issues: ["Ledger replay failed; linked balances excluded: "+(e as Error).message] }; }
+  const linked = linkedValuations(data.portfolio, asOf);
   const nw = netWorth({ ...data, valuations: linked.valuations, asOf, profileId });
   const byLiquidity = { liquid: paise(0), semi_liquid: paise(0), illiquid: paise(0) };
   const byAsset = new Map(data.assets.map(a => [a.id, a]));
@@ -34,7 +32,7 @@ export function overview(data: Awaited<ReturnType<typeof wealthData>>, asOf: str
     const l = byAsset.get(line.assetId)!.liquidity;
     byLiquidity[l] = paise(byLiquidity[l] + line.value);
   }
-  return { ...nw, portfolioIssues: linked.issues, byLiquidity, allocation: allocation(nw.lines, { rollUp: true }) };
+  return { ...nw, portfolioIssues: linked.issues, linkEvidence: linked.links, unlinkedPositions: linked.unlinked, portfolioReviewUnavailable: linked.reviewUnavailable, byLiquidity, allocation: allocation(nw.lines, { rollUp: true }) };
 }
 
 /** A point-in-time household capture, never a reconstruction from today's balances. One capture per calendar day. */

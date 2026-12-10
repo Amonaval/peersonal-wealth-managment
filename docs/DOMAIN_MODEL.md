@@ -48,3 +48,5 @@ InvestmentAccount references Profile; Instrument has a unique user key and optio
 
 ## M03
 InvestmentPrice references Instrument; HoldingObservation references account/instrument; PortfolioLink has unique assetId and unique account/instrument pair (including tombstones). Links retain manual asset identity and replace valuation at query time. Prices, observations and links are included in backup.
+
+M07A contribution and link evidence are transient read models, not new persisted records. Source IDs refer to selected observations or synthetic ledger marks; snapshots retain their existing aggregate schema. Dexie and backup formats remain v4.

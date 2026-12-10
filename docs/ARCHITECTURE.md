@@ -63,3 +63,6 @@ Adds investmentPrices, holdingObservations, portfolioLinks. Non-destructive migr
 
 ## M05 additive schema v4
 Dexie v4 adds cashFlowRecords (id,date,mode,kind) and protectionPolicies (id,kind,endDate), without rewriting prior tables. Both included in BACKUP_TABLES and JSON migration v3→v4, shape and business validation before restore. Scenario control preference is nonfinancial localStorage; actual vs plan records are distinct and do not feed net-worth computation automatically.
+
+## M07A read model
+Pure netWorth emits contribution evidence alongside totals. Pure resolveWealthLinks supplies effective marks and replacement evidence to the existing web overview composition. Snapshot and scenario consumers keep the same calculation path; the Overview drawer does not independently sum balances.
