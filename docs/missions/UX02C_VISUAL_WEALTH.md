@@ -25,3 +25,7 @@ Browser tests exercise direct sidebar, mobile drawer, canvas click, keyboard
 list drill, switch views, back, privacy, narrow width and screenshots.
 Prior UX02B CI passed run 48654260075. New checks and actual screenshot
 inspection pending; no claim of measured startup performance or novice testing.
+
+Initial CI 48656315195 passed install and typecheck, then lint caught the
+missing TreemapChart registration. Registered it and adjusted canvas test
+coordinates away from the slice boundary. Remaining gates require rerun.

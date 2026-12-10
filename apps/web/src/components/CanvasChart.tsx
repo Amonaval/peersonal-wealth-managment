@@ -6,7 +6,7 @@ import { GridComponent, TooltipComponent, LegendComponent, AriaComponent } from 
 import { CanvasRenderer } from "echarts/renderers";
 import type { EChartsCoreOption, EChartsType } from "echarts/core";
 
-echarts.use([PieChart, LineChart, BarChart, GridComponent, TooltipComponent, LegendComponent, AriaComponent, CanvasRenderer]);
+echarts.use([PieChart, LineChart, BarChart, TreemapChart, GridComponent, TooltipComponent, LegendComponent, AriaComponent, CanvasRenderer]);
 const palette = ["#315d9f", "#5d8ab9", "#258b86", "#c39a51", "#8879ab", "#a0afbd", "#b77982", "#668b68"];
 
 export default function CanvasChart({ option, label, height, onItemClick }: { option: EChartsCoreOption; label: string; height: number; onItemClick?: (id:string)=>void }) {

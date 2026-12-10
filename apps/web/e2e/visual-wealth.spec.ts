@@ -27,7 +27,7 @@ test("direct desktop menu and hierarchical chart exploration reconcile",async({p
   await expect(donut).toBeVisible();
   const bounds=await donut.boundingBox();
   if(!bounds)throw new Error("Donut canvas unavailable");
-  await donut.click({position:{x:bounds.width/2,y:bounds.height/2-Math.min(bounds.width,bounds.height)*.33}});
+  await donut.click({position:{x:bounds.width/2+Math.min(bounds.width,bounds.height)*.24,y:bounds.height/2-Math.min(bounds.width,bounds.height)*.23}});
   await expect(page.getByRole("button",{name:"Back one asset level"})).toBeVisible();
   await expect(page.getByTestId("allocation-total")).toHaveText("₹9,00,000");
   await expect(page.getByText(/Parent property:.*₹2,00,000/)).toBeVisible();
