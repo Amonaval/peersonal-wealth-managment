@@ -5,6 +5,7 @@ import { Plus, Upload } from "lucide-react";
 import { AllocationChart, HistoryChart } from "../components/Charts";
 import { Banner, Card, Money, ShareBar, MoneyPrivacy } from "@wealth/ui";
 import { overview, today, wealthData } from "../wealth";
+import { FirstValue } from "./FirstValue";
 import { WealthProvenance } from "../components/WealthProvenance";
 
 export function Overview({onNavigate}:{onNavigate:(tab:"registry"|"backup"|"history"|"portfolio")=>void}) {
@@ -13,6 +14,7 @@ export function Overview({onNavigate}:{onNavigate:(tab:"registry"|"backup"|"hist
   const [profileId, setProfileId] = useState("");
   const [expanded, setExpanded] = useState("");
   const [calculation, setCalculation] = useState(false);
+  const [skipWelcome, setSkipWelcome] = useState(false);
   useEffect(()=>{if(masked)setCalculation(false);},[masked]);
   if (!data) return <p>Loading…</p>;
   if (masked) return <><h2>Wealth overview</h2><Card title="Net worth"><div className="big" data-testid="net-worth"><span aria-label="Balance hidden">••••</span></div></Card></>;
@@ -26,6 +28,7 @@ export function Overview({onNavigate}:{onNavigate:(tab:"registry"|"backup"|"hist
   const c = n.completeness;
   const names = new Map(data.classes.map(a => [a.key, a.name]));
   return <>
+    {!skipWelcome && data.assets.length===0 && data.liabilities.length===0 && data.snapshots.length===0 && data.portfolio.accounts.length===0 && <FirstValue classes={data.classes} onExit={()=>setSkipWelcome(true)}/>}
     <div className="app-header"><div><h2>Wealth overview</h2><p className="muted">Recorded balances as of {n.asOf}</p></div>
       <Group gap="sm"><Select aria-label="Economic ownership" value={profileId || "all"} onChange={v=>{setProfileId(v==="all"||!v?"":v);setExpanded("");}} data={[{value:"all",label:"All household records"},...data.profiles.map(p=>({value:p.id,label:p.name}))]}/><Button leftSection={<Plus size={17}/>} disabled={masked} onClick={()=>onNavigate("registry")}>Add asset</Button></Group>
     </div>

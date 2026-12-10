@@ -18,7 +18,7 @@ independent runtime, financial, data, security and visual checks.
 | QA02 | Runtime and data remediation, independent scenario checks, browser validation and knowledge synchronization |
 | M07A | Source and regression cases delivered; runtime gates and screenshots pending. See [mission](missions/M07A_FINANCIAL_PROVENANCE.md) |
 | M07B–M09 | Frozen opportunity backlog. |
-| UX02A | Planned: first value and novice onboarding; see [consumer-first direction](CONSUMER_FIRST.md). |
+| UX02A | Started: read-only guided preview and isolated example; persistence, full welcome shell, performance and runtime acceptance pending. |
 
 ## Open release risks
 
@@ -40,3 +40,5 @@ on bb74c5e passed frozen install, typecheck, lint, docs, unit tests and build;
 heading. Commit 0a3fc73 changes the assertion to stable Getting started;
 rerun required, security audit previously skipped. Main merge is gated on
 successful checks and review. UX02A is planned, not implemented.
+
+Baseline CI 48645870720 passed all gates (8 browser cases and high severity audit). PR #1 merged into main at 772f076; UX02A branched from that revision. First slice intentionally leaves existing overview/navigation accessible and preview read-only; no financial records are written. Full welcome layout, explicit atomic save, novice usability and device performance remain open. New test authored; CI pending.

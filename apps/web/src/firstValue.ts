@@ -1,0 +1,37 @@
+import { parseRupeesString, type Asset, type AssetClassDef, type Liability, type Valuation, type RecordMeta, type Paise, type Liquidity } from "@wealth/domain";
+import { netWorth } from "@wealth/engine";
+
+export const fields = [
+  { key: "cash", name: "Bank savings", liquidity: "liquid" },
+  { key: "fixed_deposit", name: "Fixed deposits", liquidity: "semi_liquid" },
+  { key: "real_estate.residential", name: "Home value", liquidity: "illiquid" },
+  { key: "epf", name: "Employee provident fund (EPF)", liquidity: "illiquid" },
+  { key: "equity", name: "Stocks", liquidity: "semi_liquid" },
+  { key: "mutual_fund", name: "Mutual funds", liquidity: "semi_liquid" },
+  { key: "gold", name: "Gold", liquidity: "semi_liquid" },
+  { key: "other", name: "Other assets", liquidity: "illiquid" },
+] as const satisfies readonly { key: string; name: string; liquidity: Liquidity }[];
+
+export type Amounts = Record<string, string>;
+export function readAmount(raw: string | undefined): Paise | null {
+  const p = parseRupeesString(raw ?? "");
+  return p !== null && p >= 0 ? p : null;
+}
+
+export function preview(amounts: Amounts, classes: AssetClassDef[], date: string) {
+  const meta = (id: string): RecordMeta => ({ id, version: 1, createdAt: date+"T00:00:00Z", updatedAt: date+"T00:00:00Z" });
+  const assets: Asset[] = [];
+  const valuations: Valuation[] = [];
+  const liabilities: Liability[] = [];
+  for (const field of fields) {
+    const value = readAmount(amounts[field.key]);
+    if (value === null) continue;
+    if (!classes.some(c=>c.key===field.key && !c.deletedAt && c.countsTowardsNetWorth)) throw new Error("This category is unavailable. Use the detailed workspace.");
+    assets.push({ ...meta(field.key), name: field.name, classKey: field.key, currency: "INR", liquidity: field.liquidity, tags: [] });
+    valuations.push({ ...meta("value-"+field.key), assetId: field.key, value, asOf: date, kind: "estimated", source: "quick setup" });
+  }
+  const debt = readAmount(amounts.debt);
+  if (debt !== null) liabilities.push({ ...meta("debt"), name: "Outstanding loans", kind: "other", outstanding: debt, asOf: date, source: "quick setup estimate" });
+  const result = netWorth({ assets, valuations, liabilities, classes, asOf: date });
+  return { result, assets, valuations, liabilities };
+}
