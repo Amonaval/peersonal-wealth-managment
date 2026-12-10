@@ -11,3 +11,6 @@ For each mission: implementation, tests, validation results, user guide, demo/pl
 
 ## Safety
 No fabricated market data, tax rules or performance history. Never treat disclaimers as compliance. Reject stale import writes; preserve dated valuations and backups. No cloud calls with user data without explicit consent. Do not introduce dependencies unnecessarily.
+
+## Design-system-first requirement
+Before implementing any new product UI, select a mature, accessible component library and establish its theme, application shell, common interaction patterns and realistic demo states. Use a mature chart library for analytical products. Wealth OS standard: Mantine and Apache ECharts. No parallel design systems or unnecessary scratch-built primitives. Validate the actual populated desktop/mobile experience; do not claim visual quality from source alone.

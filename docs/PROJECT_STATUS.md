@@ -7,7 +7,7 @@
 | M02 investment ledger/import | Implemented subset; runtime gates pending |
 | M03 portfolio intelligence/reconciliation | Implemented subset; QA pending |
 | UX01 premium experience | Source delivered; lockfile and runtime verification pending |
-| Quality gate 1 | Next: independent Codex audit M00–M03 + UX01 |
+| QA01 foundation hardening | Source delivered; independent execution still pending |
 
 ## Risks
 - P0: financial integrity — validate all calculation and import regression cases on a real runtime.
@@ -25,3 +25,5 @@ M02: ledger and wealth registry intentionally separate pending reconciliation; a
 M02 CI passed install/typecheck, failed lint (five findings fixed in M03); subsequent checks skipped. M03 runtime results pending. Portfolio links require explicit mapping and no overlapping manual records. See missions/M03_PORTFOLIO_INTELLIGENCE.md.
 
 UX01: dependency manifests changed; lockfile intentionally pending local regeneration with user approval. Frozen CI will fail until updated. M03 bonus-lot missing sequence fixed; no full QA closure claimed.
+
+QA01: external XLSX normalization fallback, projected ownership/reference validation on apply, restore ledger replay, exact quantity parsing and net-worth guards. User reported successful local UX01 startup and Excel Save As workaround. Remote lockfile remains stale; regenerate after this batch. No verified full QA closure.

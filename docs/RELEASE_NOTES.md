@@ -11,3 +11,6 @@ Manual price observations, market values, gain analysis, household XIRR, exposur
 
 ## UX01 — Premium experience (validation pending)
 Mantine shell, cards, alerts and progress, light default, appearance switch, ECharts allocation/history/concentration, registry drawers, empty-state actions. Known M03 bonus-lot sequence compilation error corrected. Dependency lockfile intentionally pending local install; no QA closure claimed.
+
+## QA01 — Foundation hardening (runtime verification pending)
+Targeted XLSX compatibility retry, clearer import errors, atomic projected-state guards, backup ledger replay, precise quantity parsing and net-worth date/class/ownership guards. Regression cases authored. Lockfile regeneration still required.

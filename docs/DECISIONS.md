@@ -74,3 +74,9 @@ Format: ID · decision · alternatives · rationale · consequences. Status: ✅
 - Mantine 8 and modular ECharts 5, Lucide icons; light default with explicit persistent appearance toggle. No remote fonts or runtime CDNs. Native form controls remain in legacy forms during migration.
 - Existing registry workflows move into contextual drawers. All chart values use existing financial calculations; history uses captured snapshots only. No invented history for imported spreadsheets.
 - User approved dependency manifest commit with lockfile regeneration locally. Frozen CI unchanged. Do not claim release readiness before regeneration and tests.
+
+## QA01 decisions
+- Design system first: choose and establish a mature component library, chart library if needed, shell, theme, reusable patterns and populated demo data before UI feature work. Avoid reinventing commodity components. Mantine/ECharts remain Wealth OS standards.
+- Preserve ExcelJS; retry only recognized SpreadsheetML namespace variants on a copy using JSZip, already present transitively. Reject unsupported parsing errors with actionable guidance. Do not modify uploaded bytes.
+- Projected import ownership and references must remain valid within one transaction; invalid projections roll back, even if individual rows passed preview. Backup inspection must replay the investment ledger before replacement.
+- Missing/archived classes and invalid profile ownership are excluded and flagged instead of silently counted. Acquisition date bounds apply to historical asset values.

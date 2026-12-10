@@ -66,6 +66,8 @@ function share(rows: Ownership[] | undefined, subjectId: string, subjectType: "a
   if (!profileId) return 1;
   const mine = (rows ?? []).filter((o) => !o.deletedAt && o.subjectId === subjectId && o.subjectType === subjectType);
   if (mine.length === 0) return null;
+  const keys = ["legalBps","economicBps","taxBps"] as const;
+  if (new Set(mine.map(o=>o.profileId)).size!==mine.length || keys.some(k=>mine.some(o=>!Number.isSafeInteger(o[k])||o[k]<0||o[k]>10000)||mine.reduce((s,o)=>s+o[k],0)!==10000)) return null;
   const key = role === "legal" ? "legalBps" : role === "tax" ? "taxBps" : "economicBps";
   return mine.filter((o) => o.profileId === profileId).reduce((s, o) => s + o[key], 0) / 10000;
 }
@@ -89,8 +91,10 @@ export function netWorth(input: NetWorthInput): NetWorthResult {
   let totalAssets = 0;
 
   for (const a of input.assets) {
-    if (a.deletedAt) continue;
-    if (classMap.get(a.classKey)?.countsTowardsNetWorth === false) continue;
+    if (a.deletedAt || (a.acquisitionDate && a.acquisitionDate>asOf)) continue;
+    const cls=classMap.get(a.classKey);
+    if (cls?.countsTowardsNetWorth === false) continue;
+    if (!cls || cls.deletedAt) { unvalued.push(a.id); continue; }
     const s = share(ownerships, a.id, "asset", profileId, role);
     if (s === null) {
       unowned.push(a.id);
@@ -98,7 +102,7 @@ export function netWorth(input: NetWorthInput): NetWorthResult {
     }
     if (s === 0) continue;
     const v = latest.get(a.id);
-    if (!v) {
+    if (!v || (a.acquisitionDate && v.asOf<a.acquisitionDate)) {
       unvalued.push(a.id);
       continue;
     }

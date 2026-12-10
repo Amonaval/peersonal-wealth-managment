@@ -35,7 +35,8 @@ export interface InvestmentEvent extends RecordMeta {
 export function parseUnits(raw: string): number {
   const m = /^(\d+)(?:\.(\d{1,6}))?$/.exec(raw.trim());
   if (!m) throw new Error("Quantity requires up to six decimal places.");
-  const n = Number(m[1])*UNIT_SCALE + Number((m[2]??"").padEnd(6,"0"));
+  const exact=BigInt(m[1]!)*BigInt(UNIT_SCALE)+BigInt((m[2]??"").padEnd(6,"0"));
+  const n=Number(exact);
   if (!Number.isSafeInteger(n)) throw new Error("Quantity outside supported range.");
   return n;
 }

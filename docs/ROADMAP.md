@@ -26,6 +26,9 @@ M02 implementation subset delivered; see `missions/M02_INVESTMENT_LEDGER.md` for
 ## UX01 — Premium product experience
 Mantine light-first shell and shared primitives, responsive sidebar, ECharts, registry drawers, dashboard onboarding. Source delivered; dependency lockfile, screenshots and runtime gates pending. Complete QA01 before deep intelligence.
 
+## QA01 — Foundation hardening
+Source-level fixes for external XLSX compatibility, transactional reference/ownership validation, backup replay, date/class/ownership guards, and regression coverage. Independent execution and audit remain required before declaring a verified baseline.
+
 ## P2 — Deep intelligence (M04–M09, order flexible)
 Real estate (3 lenses + scenarios) · Gold/precious metals · Retirement & protection hub · Tax intelligence (versioned rules) · Goals & obligations · Rebalancing (4 scopes) · FIRE / phased retirement + Monte Carlo · Decision simulator · Wealth attribution · Decision/thesis journal.
 - **Dependencies:** reference data verified for each domain; goal allocation model; engine catalogue entries with golden tests per feature before UI.

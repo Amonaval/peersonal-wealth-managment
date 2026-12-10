@@ -53,6 +53,7 @@ export function Backup() {
   }
 
   async function excelPreview(file: File) {
+    setPreview(null);
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
       const { previewExcelImport, wasFileImported } = await loadIo();
@@ -60,6 +61,7 @@ export function Backup() {
       setPreview({ p, name: file.name, dup: await wasFileImported(db, p.fileHash) });
       setMsg(null);
     } catch (e) {
+      console.warn("Excel import failed", e);
       setMsg(`Import failed: ${(e as Error).message}`);
     }
   }

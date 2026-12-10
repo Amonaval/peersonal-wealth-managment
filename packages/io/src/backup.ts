@@ -1,3 +1,5 @@
+import { replayInvestment } from "@wealth/engine";
+import type { InvestmentEvent } from "@wealth/domain";
 import { z } from "zod";
 import { BACKUP_TABLES, type BackupTable } from "@wealth/domain";
 import { DB_SCHEMA_VERSION, type WealthDb } from "@wealth/data";
@@ -107,6 +109,8 @@ export async function inspectBackup(json: string): Promise<{ envelope: BackupEnv
     if(!accountIds.has(e.accountId)||!instrumentIds.has(e.instrumentId)||eventKeys.has(key)||(e.kind==="transfer"&&(!e.targetAccountId||!accountIds.has(e.targetAccountId)||accountIds.get(e.targetAccountId)?.profileId!==accountIds.get(e.accountId)?.profileId)))throw new BackupError("invalid_format","Invalid investment event reference or duplicate.");
     eventKeys.add(key);
   }
+  try { replayInvestment(full.investmentEvents as InvestmentEvent[]); }
+  catch(e) { throw new BackupError("invalid_format", "Investment ledger replay failed: "+(e as Error).message); }
   const dateShape=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(d=>Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d);
   const priceShape=RecordShape.extend({instrumentId:z.string(),date:dateShape,price:nonnegative,source:z.string().min(1)});
   const observationShape=RecordShape.extend({accountId:z.string(),instrumentId:z.string(),date:dateShape,units:nonnegative,source:z.string().min(1)});

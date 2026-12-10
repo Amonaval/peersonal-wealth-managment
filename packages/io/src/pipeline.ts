@@ -137,6 +137,20 @@ export async function applyImport(db: WealthDb, preview: ImportPreview, fileName
         updated++;
       }
     }
+    // Validate the committed projection inside the same transaction; any failure rolls back all writes.
+    const classes=await db.assetClasses.toArray(), assets=await db.assets.toArray(), liabilities=await db.liabilities.toArray(), profiles=await db.profiles.toArray(), valuations=await db.valuations.toArray(), ownerships=await db.ownerships.toArray();
+    const classKeys=new Set(classes.filter(c=>!c.deletedAt).map(c=>c.key));
+    const assetIds=new Set(assets.map(a=>a.id)), liabilityIds=new Set(liabilities.map(l=>l.id)), profileIds=new Set(profiles.map(p=>p.id));
+    for(const a of assets)if(!a.deletedAt&&!classKeys.has(a.classKey))throw new Error("Import would leave an asset with an unknown or archived class: "+a.name);
+    for(const v of valuations)if(!v.deletedAt&&!assetIds.has(v.assetId))throw new Error("Import would leave an orphan valuation: "+v.id);
+    const groups=new Map<string,typeof ownerships>();
+    for(const o of ownerships)if(!o.deletedAt){
+      if(!profileIds.has(o.profileId)||!(o.subjectType==="asset"?assetIds:liabilityIds).has(o.subjectId))throw new Error("Import would leave orphan ownership: "+o.id);
+      const key=JSON.stringify([o.subjectType,o.subjectId]);const group=groups.get(key)??[];group.push(o);groups.set(key,group);
+    }
+    for(const group of groups.values()){
+      if(new Set(group.map(o=>o.profileId)).size!==group.length||(["legalBps","economicBps","taxBps"] as const).some(k=>group.reduce((s,o)=>s+o[k],0)!==10000))throw new Error("Import would leave incomplete or duplicate ownership shares for "+group[0]!.subjectId);
+    }
     const skipped = preview.counts.conflict + preview.counts.invalid;
     await db.importBatches.add({
       id: batchId, version: 1, createdAt: ts, updatedAt: ts, deletedAt: null,

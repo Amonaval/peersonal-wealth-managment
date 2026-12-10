@@ -1,4 +1,4 @@
-import ExcelJS from "exceljs";
+import { loadWorkbook } from "./workbook";
 import { parseCsv, toCsv } from "./csv";
 import { parseUnits, parseRupeesString, paise, isInvestmentDate, type InvestmentEventKind } from "@wealth/domain";
 import type { EventDraft } from "@wealth/data";
@@ -11,7 +11,7 @@ export function investmentTemplate(){return toCsv([ [...INVESTMENT_HEADERS],["de
 export async function readInvestmentFile(fileName:string,bytes:Uint8Array):Promise<string[][]>{
   if(fileName.toLowerCase().endsWith(".csv"))return parseCsv(new TextDecoder().decode(bytes));
   if(!fileName.toLowerCase().endsWith(".xlsx"))throw new Error("Choose CSV or XLSX.");
-  const wb=new ExcelJS.Workbook();await wb.xlsx.load(bytes as unknown as ArrayBuffer);
+  const wb=await loadWorkbook(bytes);
   const sheet=wb.worksheets[0];if(!sheet)throw new Error("Workbook has no sheets.");
   const rows:string[][]=[];
   sheet.eachRow({includeEmpty:false},row=>{

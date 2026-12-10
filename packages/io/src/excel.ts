@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { loadWorkbook } from "./workbook";
 import { BACKUP_TABLES } from "@wealth/domain";
 import { DB_SCHEMA_VERSION, type WealthDb } from "@wealth/data";
 import { SHEETS } from "./sheets";
@@ -62,20 +63,20 @@ function cellToString(v: ExcelJS.CellValue): string {
 }
 
 export async function readExcel(bytes: Uint8Array): Promise<{ sheets: SheetRows; templateVersion: number }> {
-  const wb = new ExcelJS.Workbook();
-  await wb.xlsx.load(bytes as unknown as ArrayBuffer);
+  const wb = await loadWorkbook(bytes);
   const readme = wb.getWorksheet("README");
   let templateVersion = 0;
   readme?.eachRow((row) => {
     if (cellToString(row.getCell(1).value) === "templateVersion") templateVersion = Number(cellToString(row.getCell(2).value));
   });
-  if (!readme || !templateVersion) throw new Error("Not a Wealth OS Excel export (README/templateVersion missing).");
+  if (!readme || !Number.isSafeInteger(templateVersion) || templateVersion<1) throw new Error("Not a Wealth OS Excel export (README/templateVersion missing).");
   if (templateVersion > EXCEL_TEMPLATE_VERSION) throw new Error(`Excel template ${templateVersion} is newer than this app supports (${EXCEL_TEMPLATE_VERSION}).`);
   const sheets: SheetRows = {};
   for (const spec of SHEETS) {
     const ws = wb.getWorksheet(spec.sheet);
     if (!ws) continue;
     const header = (ws.getRow(1).values as ExcelJS.CellValue[]).slice(1).map(cellToString);
+    if (new Set(header).size!==header.length || !header.length || header.some(h=>!h)) throw new Error(`Invalid or duplicate headers in ${spec.sheet}.`);
     const rows: Record<string, string>[] = [];
     for (let r = 2; r <= ws.rowCount; r++) {
       const vals = (ws.getRow(r).values as ExcelJS.CellValue[]).slice(1);
