@@ -7,3 +7,4 @@ export * from "./investment";
 export * from "./portfolio";
 export * from "./asset-intelligence";
 export * from "./planning";
+export * from "./retirement";
