@@ -1,0 +1,154 @@
+import {
+  roundPaise,
+  type Asset,
+  type AssetClassDef,
+  type IsoDate,
+  type Liability,
+  type Ownership,
+  type Paise,
+  type Valuation,
+} from "@wealth/domain";
+
+/**
+ * Net worth and allocation as of a date.
+ *
+ * Asset value = latest non-deleted valuation with asOf ≤ date. Assets with NO valuation are excluded from
+ * totals and reported in `completeness.unvalued` — never silently estimated as zero or cost.
+ * Valuations older than `staleDays` (default 90) are counted in `completeness.stale`.
+ * Liabilities: counted when their `asOf` ≤ date (latest-state model; history lives in snapshots).
+ * Asset classes with countsTowardsNetWorth=false (e.g. insurance cover) are excluded from totals.
+ * Ownership view: pass `profileId` + `role` to scale each item by that profile's share (bps/10000, rounded
+ *   per item); items with no ownership rows are excluded from a profile view and listed in `unowned`.
+ * Output units: paise. Rounding: per-item share rounded half away from zero, then summed.
+ */
+export interface NetWorthInput {
+  asOf: IsoDate;
+  assets: Asset[];
+  valuations: Valuation[];
+  liabilities: Liability[];
+  classes: AssetClassDef[];
+  ownerships?: Ownership[];
+  profileId?: string;
+  role?: "legal" | "economic" | "tax";
+  staleDays?: number;
+}
+
+export interface AssetLine {
+  assetId: string;
+  classKey: string;
+  value: Paise;
+  valuationAsOf: IsoDate;
+  stale: boolean;
+}
+
+export interface NetWorthResult {
+  asOf: IsoDate;
+  totalAssets: Paise;
+  totalLiabilities: Paise;
+  netWorth: Paise;
+  lines: AssetLine[];
+  completeness: {
+    assetsCounted: number;
+    unvalued: string[];
+    stale: string[];
+    unowned: string[];
+    /** valued / (valued + unvalued), 1 when there are no assets */
+    ratio: number;
+  };
+}
+
+function daysBetween(a: IsoDate, b: IsoDate): number {
+  return (Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000;
+}
+
+function share(rows: Ownership[] | undefined, subjectId: string, profileId: string | undefined, role: "legal" | "economic" | "tax"): number | null {
+  if (!profileId) return 1;
+  const mine = (rows ?? []).filter((o) => !o.deletedAt && o.subjectId === subjectId);
+  if (mine.length === 0) return null;
+  const key = role === "legal" ? "legalBps" : role === "tax" ? "taxBps" : "economicBps";
+  return mine.filter((o) => o.profileId === profileId).reduce((s, o) => s + o[key], 0) / 10000;
+}
+
+export function netWorth(input: NetWorthInput): NetWorthResult {
+  const { asOf, ownerships, profileId } = input;
+  const role = input.role ?? "economic";
+  const staleDays = input.staleDays ?? 90;
+  const classMap = new Map(input.classes.map((c) => [c.key, c]));
+  const latest = new Map<string, Valuation>();
+  for (const v of input.valuations) {
+    if (v.deletedAt || v.asOf > asOf) continue;
+    const cur = latest.get(v.assetId);
+    if (!cur || v.asOf > cur.asOf || (v.asOf === cur.asOf && v.version > cur.version)) latest.set(v.assetId, v);
+  }
+
+  const lines: AssetLine[] = [];
+  const unvalued: string[] = [];
+  const stale: string[] = [];
+  const unowned: string[] = [];
+  let totalAssets = 0;
+
+  for (const a of input.assets) {
+    if (a.deletedAt) continue;
+    if (classMap.get(a.classKey)?.countsTowardsNetWorth === false) continue;
+    const s = share(ownerships, a.id, profileId, role);
+    if (s === null) {
+      unowned.push(a.id);
+      continue;
+    }
+    if (s === 0) continue;
+    const v = latest.get(a.id);
+    if (!v) {
+      unvalued.push(a.id);
+      continue;
+    }
+    const value = roundPaise(v.value * s);
+    const isStale = daysBetween(v.asOf, asOf) > staleDays;
+    if (isStale) stale.push(a.id);
+    totalAssets += value;
+    lines.push({ assetId: a.id, classKey: a.classKey, value, valuationAsOf: v.asOf, stale: isStale });
+  }
+
+  let totalLiabilities = 0;
+  for (const l of input.liabilities) {
+    if (l.deletedAt || l.asOf > asOf) continue;
+    const s = share(ownerships, l.id, profileId, role);
+    if (s === null) {
+      unowned.push(l.id);
+      continue;
+    }
+    totalLiabilities += roundPaise(l.outstanding * s);
+  }
+
+  const counted = lines.length;
+  return {
+    asOf,
+    totalAssets: totalAssets as Paise,
+    totalLiabilities: totalLiabilities as Paise,
+    netWorth: (totalAssets - totalLiabilities) as Paise,
+    lines,
+    completeness: { assetsCounted: counted, unvalued, stale, unowned, ratio: counted + unvalued.length === 0 ? 1 : counted / (counted + unvalued.length) },
+  };
+}
+
+export interface AllocationRow {
+  classKey: string;
+  value: Paise;
+  /** fraction of total assets (0..1) */
+  share: number;
+}
+
+/**
+ * Allocation by asset class. `rollUp: true` aggregates children (e.g. "gold.jewellery") into the top-level key.
+ * Negative or zero totals yield share 0 for every row (undefined denominator is not guessed).
+ */
+export function allocation(lines: AssetLine[], opts: { rollUp?: boolean } = {}): AllocationRow[] {
+  const sums = new Map<string, number>();
+  for (const l of lines) {
+    const key = opts.rollUp ? l.classKey.split(".")[0]! : l.classKey;
+    sums.set(key, (sums.get(key) ?? 0) + l.value);
+  }
+  const total = [...sums.values()].reduce((a, b) => a + b, 0);
+  return [...sums.entries()]
+    .map(([classKey, value]) => ({ classKey, value: value as Paise, share: total > 0 ? value / total : 0 }))
+    .sort((a, b) => b.value - a.value || a.classKey.localeCompare(b.classKey));
+}

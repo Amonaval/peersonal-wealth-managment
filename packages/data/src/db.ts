@@ -1,0 +1,32 @@
+import Dexie, { type Table } from "dexie";
+import type { TableRecordMap } from "@wealth/domain";
+
+/** Current Dexie schema version. Bump together with a migration in `migrations.ts` and docs/ARCHITECTURE.md. */
+export const DB_SCHEMA_VERSION = 1;
+
+export class WealthDb extends Dexie {
+  profiles!: Table<TableRecordMap["profiles"], string>;
+  assetClasses!: Table<TableRecordMap["assetClasses"], string>;
+  assets!: Table<TableRecordMap["assets"], string>;
+  valuations!: Table<TableRecordMap["valuations"], string>;
+  liabilities!: Table<TableRecordMap["liabilities"], string>;
+  ownerships!: Table<TableRecordMap["ownerships"], string>;
+  transactions!: Table<TableRecordMap["transactions"], string>;
+  importBatches!: Table<TableRecordMap["importBatches"], string>;
+  snapshots!: Table<TableRecordMap["snapshots"], string>;
+
+  constructor(name = "wealth-os") {
+    super(name);
+    this.version(1).stores({
+      profiles: "id, relation",
+      assetClasses: "id, &key, parentKey",
+      assets: "id, classKey, deletedAt",
+      valuations: "id, assetId, asOf, [assetId+asOf]",
+      liabilities: "id, kind, deletedAt",
+      ownerships: "id, subjectId, profileId, [subjectType+subjectId]",
+      transactions: "id, assetId, date, importBatchId",
+      importBatches: "id, fileHash",
+      snapshots: "id, &date",
+    });
+  }
+}

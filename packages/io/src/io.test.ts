@@ -1,0 +1,175 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { paise } from "@wealth/domain";
+import { WealthDb, createRepos, seedDefaults, type Clock } from "@wealth/data";
+import { BackupError, applyImport, createBackup, csvToObjects, exportExcel, inspectBackup, parseCsv, previewCsvImport, previewExcelImport, restoreBackup, toCsv } from "./index";
+
+let n = 0;
+const t = { v: Date.parse("2026-04-01T00:00:00Z") };
+const clock: Clock = { now: () => new Date((t.v += 1000)) };
+
+async function freshDb(): Promise<WealthDb> {
+  const db = new WealthDb(`io-${++n}`);
+  await db.open();
+  return db;
+}
+
+async function populate(db: WealthDb) {
+  await seedDefaults(db, clock);
+  const r = createRepos(db, clock);
+  const me = (await r.profiles.list())[0]!;
+  const a1 = await r.assets.create({ name: "Infosys, 900 sh", classKey: "equity", currency: "INR", liquidity: "liquid", acquisitionDate: "2025-04-04", acquisitionCost: paise(59_400_000), tags: ["core", "it"], notes: 'Has "quotes", commas' });
+  const a2 = await r.assets.create({ name: "Flat", classKey: "real_estate.residential", currency: "INR", liquidity: "illiquid", tags: [] });
+  const dead = await r.assets.create({ name: "Sold car", classKey: "other", currency: "INR", liquidity: "semi_liquid", tags: [] });
+  await r.assets.remove(dead.id);
+  await r.valuations.create({ assetId: a1.id, value: paise(61_234_567), asOf: "2026-03-31", kind: "market", source: "user" });
+  await r.valuations.create({ assetId: a2.id, value: paise(850_000_000), asOf: "2026-03-01", kind: "estimated", source: "broker quote" });
+  await r.liabilities.create({ name: "Home loan", kind: "home_loan", outstanding: paise(400_000_000), asOf: "2026-03-31", annualRatePct: 8.5, source: "bank statement" });
+  await r.ownerships.create({ subjectType: "asset", subjectId: a2.id, profileId: me.id, legalBps: 10000, economicBps: 10000, taxBps: 10000 });
+  return { a1, a2, me };
+}
+
+async function dump(db: WealthDb) {
+  const out: Record<string, unknown[]> = {};
+  for (const tname of ["profiles", "assetClasses", "assets", "valuations", "liabilities", "ownerships", "transactions", "importBatches", "snapshots"]) {
+    out[tname] = (await db.table(tname).toArray()).sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  }
+  return out;
+}
+
+describe("JSON backup/restore", () => {
+  let db: WealthDb;
+  beforeEach(async () => {
+    db = await freshDb();
+    await populate(db);
+  });
+
+  it("round-trips losslessly (including tombstones) into an empty database", async () => {
+    const env = await createBackup(db, new Date("2026-04-02T00:00:00Z"));
+    const target = await freshDb();
+    const summary = await restoreBackup(target, JSON.stringify(env));
+    expect(summary.counts.assets).toBe(3);
+    expect(await dump(target)).toEqual(await dump(db));
+  });
+
+  it("restore replaces existing data", async () => {
+    const env = await createBackup(db);
+    const other = await freshDb();
+    await seedDefaults(other, clock);
+    await createRepos(other, clock).assets.create({ name: "junk", classKey: "cash", currency: "INR", liquidity: "liquid", tags: [] });
+    await restoreBackup(other, JSON.stringify(env));
+    expect(await dump(other)).toEqual(await dump(db));
+  });
+
+  it("rejects tampering, non-backups and newer versions BEFORE writing anything", async () => {
+    const env = await createBackup(db);
+    const tampered = JSON.parse(JSON.stringify(env));
+    tampered.tables.assets[0].name = "HACKED";
+    await expect(inspectBackup(JSON.stringify(tampered))).rejects.toMatchObject({ code: "checksum_mismatch" });
+    await expect(inspectBackup("not json")).rejects.toBeInstanceOf(BackupError);
+    await expect(inspectBackup(JSON.stringify({ hello: 1 }))).rejects.toMatchObject({ code: "invalid_format" });
+    await expect(inspectBackup(JSON.stringify({ ...env, schemaVersion: 99 }))).rejects.toMatchObject({ code: "newer_version" });
+    const target = await freshDb();
+    await expect(restoreBackup(target, JSON.stringify(tampered))).rejects.toBeInstanceOf(BackupError);
+    expect(await target.assets.count()).toBe(0);
+  });
+
+  it("is deterministic: same data → same checksum", async () => {
+    const a = await createBackup(db, new Date("2026-01-01T00:00:00Z"));
+    const b = await createBackup(db, new Date("2027-01-01T00:00:00Z"));
+    expect(a.checksum).toBe(b.checksum);
+  });
+});
+
+describe("Excel export/import", () => {
+  it("round-trip: export → import into the same DB is a complete no-op (idempotent)", async () => {
+    const db = await freshDb();
+    await populate(db);
+    const bytes = await exportExcel(db);
+    const preview = await previewExcelImport(db, bytes);
+    expect(preview.counts).toEqual({ new: 0, changed: 0, unchanged: preview.outcomes.length, conflict: 0, invalid: 0 });
+    expect(preview.outcomes.length).toBeGreaterThan(30);
+  });
+
+  it("round-trip into an empty DB reproduces every business field", async () => {
+    const db = await freshDb();
+    const { a1 } = await populate(db);
+    const bytes = await exportExcel(db);
+    const target = await freshDb();
+    const preview = await previewExcelImport(target, bytes);
+    expect(preview.counts.invalid).toBe(0);
+    const res = await applyImport(target, preview, "x.xlsx", clock);
+    expect(res.created).toBe(preview.outcomes.length);
+    // Excel is not lossless: undefined and null are equivalent "empty" cells; timestamps/versions are regenerated;
+    // tombstones are compared by presence only.
+    const canon = (rows: Record<string, unknown>[]) =>
+      rows
+        .map((r) => {
+          const { createdAt: _c, updatedAt: _u, version: _v, deletedAt, ...rest } = r;
+          const kept = Object.entries(rest).filter(([, v]) => v !== null && v !== undefined);
+          return { ...Object.fromEntries(kept), deleted: !!deletedAt } as unknown as Record<string, unknown> & { id: string };
+        })
+        .sort((x, y) => x.id.localeCompare(y.id));
+    for (const tname of ["profiles", "assetClasses", "assets", "valuations", "liabilities", "ownerships"]) {
+      expect(canon(await target.table(tname).toArray())).toEqual(canon(await db.table(tname).toArray()));
+    }
+    expect((await target.assets.get(a1.id))?.notes).toBe('Has "quotes", commas');
+    // second import of the same file: everything unchanged
+    const again = await previewExcelImport(target, bytes);
+    expect(again.counts.new + again.counts.changed + again.counts.conflict + again.counts.invalid).toBe(0);
+  });
+
+  it("detects edits (changed), stale versions (conflict), invalid rows and new rows", async () => {
+    const db = await freshDb();
+    const { a1 } = await populate(db);
+    // Build edited sheet rows via CSV path: Assets sheet only
+    const csv = toCsv([
+      ["id", "version", "name", "classKey", "liquidity", "acquisitionDate", "acquisitionCost", "taxClass", "tags", "notes", "deleted"],
+      [a1.id, "1", "Infosys (renamed)", "equity", "liquid", "2025-04-04", "594000", "", "core;it", 'Has "quotes", commas', ""],
+      ["", "", "New gold coin", "gold.coins_bars", "liquid", "", "", "", "", "", ""],
+      ["", "", "Bad class", "does.not.exist", "liquid", "", "", "", "", "", ""],
+      ["", "", "Bad amount", "cash", "liquid", "", "12.345", "", "", "", ""],
+    ]);
+    const preview = await previewCsvImport(db, "Assets", csv);
+    const by = (name: string) => preview.outcomes.find((o) => o.fields?.name === name || o.message?.includes(name) || o.rowNumber === 0);
+    expect(preview.outcomes.map((o) => o.status)).toEqual(["changed", "new", "invalid", "invalid"]);
+    expect(preview.outcomes[2]!.message).toMatch(/classKey/);
+    expect(preview.outcomes[3]!.message).toMatch(/max 2 decimals/);
+    void by;
+    const res = await applyImport(db, preview, "assets.csv", clock);
+    expect(res).toMatchObject({ created: 1, updated: 1, skipped: 2 });
+    expect((await db.assets.get(a1.id))?.name).toBe("Infosys (renamed)");
+    expect((await db.assets.get(a1.id))?.version).toBe(2);
+    // same edit again with the old version → conflict, not applied
+    const stale = await previewCsvImport(db, "Assets", toCsv([
+      ["id", "version", "name", "classKey", "liquidity"],
+      [a1.id, "1", "Stale edit", "equity", "liquid"],
+    ]));
+    expect(stale.outcomes[0]!.status).toBe("conflict");
+    const batches = await db.importBatches.toArray();
+    expect(batches[0]!.log.length).toBe(2);
+  });
+
+  it("rejects non-Wealth-OS workbooks", async () => {
+    const db = await freshDb();
+    const ExcelJS = (await import("exceljs")).default;
+    const wb = new ExcelJS.Workbook();
+    wb.addWorksheet("Sheet1").addRow(["hi"]);
+    const bytes = new Uint8Array((await wb.xlsx.writeBuffer()) as ArrayBuffer);
+    await expect(previewExcelImport(db, bytes)).rejects.toThrow(/README/);
+  });
+});
+
+describe("CSV", () => {
+  it("parses quotes, embedded newlines, CRLF, BOM", () => {
+    const rows = parseCsv('﻿a,b\r\n"x,1","he said ""hi"""\r\n"multi\nline",z');
+    expect(rows).toEqual([["a", "b"], ["x,1", 'he said "hi"'], ["multi\nline", "z"]]);
+  });
+  it("serialise → parse is identity", () => {
+    const data = [["a", "b"], ["1,2", 'q"uote'], ["line\nbreak", ""]];
+    expect(parseCsv(toCsv(data))).toEqual(data);
+  });
+  it("applies column mapping", () => {
+    expect(csvToObjects([["Stock", "Qty"], ["INFY", "900"]], { Stock: "name" })).toEqual([{ name: "INFY", Qty: "900" }]);
+  });
+  it("throws on unterminated quotes", () => expect(() => parseCsv('a,"b')).toThrow());
+});

@@ -1,0 +1,35 @@
+# Roadmap
+
+No calendar estimates (none are justified yet). Order is by dependency, value and risk. A foundational capability is never postponed just because its UI comes later: the data model supports ledger, ownership, lots and imports from P0.
+
+Legend: ✅ done & verified · 🔄 in progress · ⏳ planned.
+
+## P0 — Foundations (M00) ✅ (see `missions/M00_FOUNDATIONS.md` for verified results)
+Objective: robust base that supports the whole vision. Scope: monorepo, tokens/UI primitives, domain types, engine skeleton, Dexie v1 + migration pattern, JSON backup/restore, Excel/CSV framework with preview/idempotent apply, reference-data framework, PWA/offline shell, test infra.
+Deferred: charts, onboarding, snapshots generation, ownership UI, encrypted backups.
+
+## P1 — Usable wealth foundation (M01)
+- **Objective:** a person can record and understand their wealth offline.
+- **Scope:** onboarding + sample data; edit/archive/undo for assets & liabilities; custom asset classes UI; valuation history UI; net-worth dashboard with ECharts; allocation views; snapshot generator + trend; manual transactions; basic income/expense/cash-flow; data-quality indicators everywhere; independent health dimensions (no aggregate).
+- **Dependencies:** M00. **Deliverables:** screens above. **Acceptance:** all flows work with network disabled; snapshot totals equal `netWorth` for the date; every dashboard number has an explainer (inputs, source, date, estimated flag).
+- **Tests:** engine golden tests for snapshots/health dimensions; component tests; Playwright offline flows; a11y checks.
+- **Limitations:** manual valuations; no market prices. **Deferred:** imports of investment files.
+
+## P1/P2 — Investment accuracy (M02–M03)
+- **M02 Ledger & import:** accounts, instruments, transactions, tax lots (FIFO default), corporate actions (split/bonus/merger/rights/dividend), transfer detection; generic CSV/XLSX mapping UI; first equity + MF adapters (formats from real user samples).
+- **M03 Reconciliation & performance:** discrepancy engine + report/resolve UI; realised/unrealised, XIRR/CAGR/TWRR, dividend-adjusted, fees impact, benchmark methodology doc, exposure (cap/sector/industry), MF look-through/overlap where data is licensed/available, attribution.
+- **Dependencies:** M01 data model; reference data for holding-period/tax thresholds (verified values required). **Acceptance:** seeded errors (missing/duplicate/quantity/corporate-action) are all reported; sold positions remain in history; transfers don't create gains; golden tests for lots/XIRR/TWRR.
+- **Known limitation:** coverage limited to the adapters built. **Deferred:** CAS PDF, many brokers, live prices.
+
+## P2 — Deep intelligence (M04–M09, order flexible)
+Real estate (3 lenses + scenarios) · Gold/precious metals · Retirement & protection hub · Tax intelligence (versioned rules) · Goals & obligations · Rebalancing (4 scopes) · FIRE / phased retirement + Monte Carlo · Decision simulator · Wealth attribution · Decision/thesis journal.
+- **Dependencies:** reference data verified for each domain; goal allocation model; engine catalogue entries with golden tests per feature before UI.
+- **Acceptance (each):** documented formulas; scenario sliders/assumptions editable and shown; unverified rules disclosed; no merged "single score" for real-estate lenses.
+- **Deferred within P2:** insurance recommendations (educational/adequacy-inputs only).
+
+## P3 — Advanced platform
+Family collaboration & permissions · optional cloud sync (op-log, RLS, E2EE only with recovery design) · AI explanations (opt-in, BYO key, per-request consent) · market data (after licence review) · Account Aggregator (partner + counsel) · more importers · mobile · international assets/FX.
+- **Gate:** legal/compliance review (SECURITY_PRIVACY_COMPLIANCE §5) before any public launch or any online data processing.
+
+## Cross-cutting every phase
+Docs updated with code; CALCULATION_CATALOGUE entry before a formula ships; DECISIONS.md for new decisions; no feature marked complete without tests passing and results reported.

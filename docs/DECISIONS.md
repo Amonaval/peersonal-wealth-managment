@@ -1,0 +1,54 @@
+# Decisions
+
+Format: ID · decision · alternatives · rationale · consequences. Status: ✅ confirmed (settled), 🟡 assumption (reversible), ⏸ deferred.
+
+## Confirmed
+**D-01 Separate git repo inside `Fin_Proj`** (`git init`; parent `D:\AI_1.0` repo untouched). Alt: use parent repo. Why: parent has unrelated deleted-file state; clean history for this product. Cons: nested repo — parent may show it as untracked.
+
+**D-02 pnpm workspaces monorepo; TS sources consumed directly** (`main: src/index.ts`, no per-package build). Alt: npm/turbo, built packages. Why: fewer moving parts; Vite/Vitest compile TS. Cons: packages not publishable as-is. pnpm 12 requires build-script approval → `allowBuilds: esbuild` in `pnpm-workspace.yaml`.
+
+**D-03 Money = integer paise (branded `number`)**, half-away-from-zero rounding at boundaries. Alt: `bigint`, decimal.js, floats. Why: exact sums, JSON/IndexedDB-friendly, safe to ~₹9×10¹³. Cons: derived analytics (XIRR etc.) are floats and labelled as such.
+
+**D-04 Dexie/IndexedDB is the single local source of truth.** Alt: localStorage (5 MB, sync API), SQLite-wasm. Why: capacity, transactions, indexes, `liveQuery`.
+
+**D-05 Records are versioned with tombstones; conflicts are detected, not overwritten** (`Repo.update(expectedVersion)` → `ConflictError`). Import conflicts are reported, not applied. Why: no last-write-wins for financial data. Cons: UX for resolution is future work.
+
+**D-06 Transactions are append-only; corrections via adjusting entries.** (Types/table now; logic in M02.)
+
+**D-07 JSON = lossless backup (checksummed, versioned, atomic restore); Excel = human-readable, not lossless.** Both tested independently.
+
+**D-08 Pure packages enforced** (ESLint restricted imports + no-DOM tsconfig for domain/engine/reference-data).
+
+**D-09 ExcelJS, lazy-loaded** (dynamic `import("@wealth/io")` on the backup screen). Alt: SheetJS (licence/distribution concerns), CSV only. Cons: ~1 MB chunk, still precached for offline use.
+
+**D-10 Playwright uses the installed Microsoft Edge channel** (`PW_CHANNEL` overridable) to avoid a browser download. Cons: depends on local Edge; CI would use bundled Chromium.
+
+**D-11 No statutory values in code; seed has unverified placeholders only.** See REFERENCE_DATA_GOVERNANCE.
+
+**D-12 No aggregate financial-health score.** Independent dimensions only; an optional aggregate later must expose formula/weights/limits.
+
+**D-13 Rebalancing is user-defined** (no hard-coded 5/25); four allocation scopes; goal allocations are fractions (no double counting).
+
+**D-14 Ownership has separate legal/economic/tax shares (bps).**
+
+## Assumptions (reversible)
+**A-01 Web-first PWA; INR; Indian FY; India-first with `currency` on records.**
+**A-02 Zustand deferred** until cross-screen UI state exists; ECharts chosen but not yet installed.
+**A-03 `importers` folded into `io`** until real adapters exist.
+**A-04 Node ≥ 22 supported;** verified on Node 26.9 (all toolchain installs worked).
+**A-05 Nominal monthly compounding (rate/12)** for SIP/loans; effective-annual variant to be offered later with clear labelling.
+
+## Deferred / blocked
+**⏸ E2EE** until key creation, recovery, device migration and key-loss consequences are designed (ARCHITECTURE).
+**⏸ Cloud sync, AA, market data, AI** — P3, gated by legal/licensing review.
+**⏸ Import adapter formats** — need real sample files from the user; will not guess columns.
+**⏸ Verified reference values** — need sourced entry (blocker for tax-dependent features, not for M00–M01).
+
+## Open risks
+1. Regulatory interpretation of analytic/rebalancing features (counsel needed).
+2. Importer fragility as broker/CAS formats change.
+3. Market-data licensing could limit performance/benchmark features.
+4. Browser storage eviction → mitigated by backups, not eliminated.
+5. Scope growth: protect P1 before P2.
+6. Competitor movement (a India-focused incumbent adding local-first or planning depth).
+7. Bundle size (ExcelJS) on low-end mobile.
