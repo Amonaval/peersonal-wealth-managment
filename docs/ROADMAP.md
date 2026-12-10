@@ -3,7 +3,7 @@
 ## Active direction — consumer first
 [Consumer-first product contract and detailed work plan](CONSUMER_FIRST.md)
 supersedes the expansion sequence below. Priorities: close M07A gates and
-merge stable baseline; close UX02A first value; UX02B home/navigation;
+merge stable baseline (done); UX02A first value (CI green); UX02B home/navigation (source delivered, review pending);
 UX02C interactive dashboard charts and drill-down; UX03 easier updates/import;
 UX04 question-led exploration; novice beta; release review.
 One mission at a time with review. No new financial modules. M07B–M09 and

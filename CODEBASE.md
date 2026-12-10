@@ -60,7 +60,8 @@ and [ESLint](eslint.config.js) enforce strict types and selected pure imports.
 ## Runtime entry points
 
 - [main.tsx](apps/web/src/main.tsx) initializes the local database and mounts Mantine.
-- [App.tsx](apps/web/src/App.tsx) gates first run before mounting the workspace; owns tabs, navigation, appearance, masking and What's New.
+- [App.tsx](apps/web/src/App.tsx) gates first run; owns Home / My Money / Explore / More, contextual destinations, lazy screens, appearance and masking.
+- [Overview.tsx](apps/web/src/screens/Overview.tsx) assembles the consumer home from counted wealth, recorded cash flow and real snapshots; masked home unmounts financial content.
 - [FirstValue.tsx](apps/web/src/screens/FirstValue.tsx) is the focused onboarding screen; [firstRun.ts](apps/web/src/firstRun.ts) checks workspace emptiness and saves confirmed starting balances atomically.
 - [AppUpdate.tsx](apps/web/src/components/AppUpdate.tsx) offers to apply a waiting worker.
 - [db.ts](apps/web/src/db.ts) creates and seeds the singleton database.

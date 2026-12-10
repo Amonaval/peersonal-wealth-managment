@@ -1,10 +1,11 @@
+import { navigate, openGroup } from "./navigation";
 import { expect,test } from "@playwright/test";
 test("retirement scenarios run, compare and remain read-only",async({page})=>{
  await page.goto("/");
  await page.getByRole("button",{name:"Skip for now",exact:true}).click();
  const netWorth=page.getByTestId("net-worth");await expect(netWorth).toBeVisible();
  const before=await netWorth.textContent();
- await page.getByRole("button",{name:"Retirement & FIRE",exact:true}).click();
+ await navigate(page,"Retirement & FIRE");
  await expect(page.getByText("Live scenario summary",{exact:true})).toBeVisible();
  await expect(page.getByRole("heading",{name:"5. Retirement readiness — deterministic plan"})).toBeVisible();
  await page.getByRole("button",{name:"Pin current scenario"}).click();
@@ -14,8 +15,9 @@ test("retirement scenarios run, compare and remain read-only",async({page})=>{
  await expect(page.getByRole("img",{name:"Monte Carlo real corpus percentiles"})).toBeVisible();
  await page.getByRole("tab",{name:"Retirement instruments"}).click();
  await expect(page.getByRole("img",{name:"Retirement instrument accumulation"})).toBeVisible();
- await page.getByRole("button",{name:"Overview",exact:true}).click();
+ await navigate(page,"Overview");
  await expect(netWorth).toHaveText(before??"");
  await page.getByRole("button",{name:"Hide balances"}).click();
+ await openGroup(page,"Explore");
  await expect(page.getByRole("button",{name:"Retirement & FIRE",exact:true})).toBeDisabled();
 });

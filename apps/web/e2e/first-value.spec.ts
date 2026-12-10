@@ -1,3 +1,4 @@
+import { navigate } from "./navigation";
 import { expect, test } from "@playwright/test";
 
 test("focused welcome and isolated example; skipping persists", async ({page})=>{
@@ -16,7 +17,7 @@ test("focused welcome and isolated example; skipping persists", async ({page})=>
   await expect(page.getByTestId("quick-net-worth")).toHaveText("₹0");
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.getByRole("button",{name:"Continue without saving"}).click();
-  await expect(page.getByTestId("net-worth")).toHaveText("₹0");
+  await expect(page.getByTestId("net-worth")).toHaveText("Not recorded");
   await page.reload();
   await expect(page.getByRole("heading",{name:"Wealth overview"})).toBeVisible();
   await page.getByRole("button",{name:"Quick setup",exact:true}).click();
@@ -38,7 +39,7 @@ test("personal starting balances persist without duplicating on reload",async({p
   await page.reload();
   await expect(page.getByTestId("net-worth")).toHaveText("₹1,20,000");
   await expect(page.getByRole("heading",{name:"Make sense of your money."})).toHaveCount(0);
-  await page.getByRole("button",{name:"Assets & liabilities",exact:true}).click();
+  await navigate(page,"Assets & liabilities");
   await expect(page.getByRole("cell",{name:"Bank savings",exact:true})).toHaveCount(1);
   await expect(page.getByRole("row").filter({has:page.getByRole("cell",{name:"Fixed deposits",exact:true})})).toHaveCount(1);
   await expect(page.getByRole("cell",{name:"Outstanding loans",exact:true})).toHaveCount(1);

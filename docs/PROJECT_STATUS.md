@@ -18,7 +18,8 @@ independent runtime, financial, data, security and visual checks.
 | QA02 | Runtime and data remediation, independent scenario checks, browser validation and knowledge synchronization |
 | M07A | Source and regression cases delivered; runtime gates and screenshots pending. See [mission](missions/M07A_FINANCIAL_PROVENANCE.md) |
 | M07B–M09 | Frozen opportunity backlog. |
-| UX02A | Focused first-run shell and explicit atomic starting-balance save authored; CI, screenshots, novice testing and performance pending. |
+| UX02A | Focused onboarding and atomic starting balances; CI 48652350417 passed all gates. Device performance and novice observation remain open. |
+| UX02B | Consumer home and four primary destinations implemented in source; runtime gates pending. |
 
 ## Open release risks
 
@@ -46,3 +47,5 @@ Baseline CI 48645870720 passed all gates (8 browser cases and high severity audi
 First preview CI 48648200631 passed. UX02A follow-up removes onboarding from Overview and unmounts workspace until exit; existing financial/archived records bypass welcome. Skip is local preference and reversible in an empty workspace. Example cannot write. Personal save uses one transaction and rechecks emptiness, records dated estimates, and labels possible incompleteness. Monthly preview remains unsaved by design. Browser cases updated to take the explicit skip path; new focused/isolated/persistence cases authored, not yet executed. No new dependencies or schema. Main unchanged. Mobile screenshots and actual cold-start measurement remain open.
 
 UX02A CI 48650687608: install/typecheck/lint/docs/unit/build passed; Chromium 9/10. Save and reload total assertions passed before a locator matched both the FD name and class cells in one row. Narrowed regression to count matching rows; rerun pending, high-severity audit skipped in failed run. Next three iterations after UX02A closure: UX02B calm comprehensive Home + four destinations, UX02C chart switching and class drill-down, UX03 low-effort balance updates/refinement/import. Heatmap deferred unless comparable data and need exist. See CONSUMER_FIRST.md. No dashboard feature code in this planning change.
+
+UX02B mission: [Home and navigation](missions/UX02B_CONSUMER_HOME.md). Uses canonical counted balances, one adaptive next step, combined allocation and detail, actual monthly records only, real captures only, and four primary destinations with child screens loaded on demand. No new schema/dependencies or financial engine. Existing workflow tests use normal grouped navigation; new home regressions authored. Runtime verification pending. UX02C remains next only after review.
