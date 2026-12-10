@@ -33,3 +33,13 @@ issues before polish. Consolidate findings, then batch technical verification
 and independent Codex review. No public launch until privacy/security,
 backup recovery and deployment review. No claim these activities occurred
 until actual evidence is recorded.
+
+## Depth and repeat value — qualitative follow-up
+After tasks, ask without prompting: What was actually useful? What did you
+understand that you did not before? What would make you return, and when?
+Which step was tedious or unclear? What would you remove? Would this replace
+an existing spreadsheet or habit, and why or why not? Ask for one real
+unmet need rather than a feature wishlist. Separate observed failures from
+suggestions. Do not collect financial amounts, instrument names or personal
+records. Prioritize recurring painful tasks and evidence of value over votes
+for new modules; repeat use is voluntary, not a daily engagement target.

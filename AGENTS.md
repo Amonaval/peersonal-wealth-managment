@@ -17,6 +17,12 @@ plain-language contextual education; advanced tools on demand. Prefer removing
 complexity and reusing engines to adding features. No new financial modules
 without observed need and explicit reprioritization. Protect mobile startup,
 accessibility, privacy, exact financial semantics and offline use.
+Depth means completing a valuable user journey, not exposing more features.
+Favor immediate, meaningful outcomes and voluntary repeat use: clear answers,
+minimal entry and taps, trust, useful context and effortless maintenance.
+Do not pursue engagement through artificial urgency, streaks, notifications or
+financial anxiety. Judge enhancements by user outcomes and observed friction,
+not feature count or session length.
 
 ## Mission-based delivery
 

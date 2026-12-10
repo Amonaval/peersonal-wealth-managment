@@ -34,6 +34,28 @@ details, not through mandatory setup or a separate product.
   reason existing capabilities cannot solve it. Remove/simplify before adding.
 - No new financial modules until beta evidence supports them.
 
+## Depth of value and voluntary return (approved direction)
+Less functionality is not the goal by itself. A small set of complete, genuinely
+useful journeys is the goal. Depth means the user can answer a real question,
+understand why the answer is credible, act on it when appropriate, and return
+later with little effort. Sophistication belongs behind the experience.
+
+Prioritize three recurring outcomes before new modules:
+- Understand: what I own, owe, and can access; what changed and what is unknown.
+- Maintain: update the money I already track without repeating setup or forms.
+- Decide: explore a relevant financial question with editable assumptions and
+  an understandable result; no unsolicited recommendation or prediction.
+
+A meaningful wow moment is personal clarity from existing records, not visual
+complexity. Design for voluntary return when circumstances change (salary,
+expenses, loan balance, valuations, decisions), not daily checking for its own
+sake. Avoid artificial engagement loops, scores, streaks and notifications.
+Before enhancing a journey, identify the exact user need, smallest improvement,
+expected outcome, taps/effort removed, and what can be hidden or removed.
+Review observed first value, comprehension, confidence, update effort and
+willingness to return; do not equate time spent with value. Keep these as
+hypotheses until observed in beta. Preserve privacy and honest data semantics.
+
 ## Primary audience
 1. First salary / modest savings: bank, FD, PF, income, spending, debt; may own no
    investments or home. Wants to know what is left and how to build a cushion.
