@@ -1,4 +1,4 @@
-import { roundPaise, type Paise } from "@wealth/domain";
+import { paise, roundPaise, type Paise } from "@wealth/domain";
 
 /**
  * Loan amortisation (reducing balance, monthly).
@@ -26,8 +26,8 @@ export interface LoanSchedule {
 
 export function loanAmortisation(principal: Paise, annualRatePct: number, months: number): LoanSchedule {
   if (!Number.isInteger(months) || months < 1) throw new RangeError("months must be an integer ≥ 1");
-  if (principal <= 0) throw new RangeError("principal must be > 0");
-  if (annualRatePct < 0) throw new RangeError("rate must be ≥ 0");
+  if (!Number.isSafeInteger(principal) || principal <= 0) throw new RangeError("principal must be > 0");
+  if (!Number.isFinite(annualRatePct) || annualRatePct < 0) throw new RangeError("rate must be ≥ 0");
   const r = annualRatePct / 100 / 12;
   // Algebraically P·r / (1 − (1+r)^−n); expm1/log1p keep it accurate and finite for tiny r.
   const emi = roundPaise(r === 0 ? principal / months : (principal * r) / -Math.expm1(-months * Math.log1p(r)));
@@ -44,10 +44,10 @@ export function loanAmortisation(principal: Paise, annualRatePct: number, months
       payment = bal + interest;
     }
     bal -= princ;
-    totalInterest += interest;
-    totalPaid += payment;
-    rows.push({ month: m, payment: payment as Paise, interest, principal: princ as Paise, balance: bal as Paise });
+    totalInterest = paise(totalInterest + interest);
+    totalPaid = paise(totalPaid + payment);
+    rows.push({ month: m, payment: paise(payment), interest, principal: paise(princ), balance: paise(bal) });
     if (bal === 0) break;
   }
-  return { emi, rows, totalInterest: totalInterest as Paise, totalPaid: totalPaid as Paise };
+  return { emi, rows, totalInterest: paise(totalInterest), totalPaid: paise(totalPaid) };
 }

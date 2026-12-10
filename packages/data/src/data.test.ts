@@ -47,29 +47,40 @@ describe("Repo", () => {
 });
 
 describe("Dexie schema upgrade", () => {
-  it("preserves data when a later version adds a table/index", async () => {
+  const versions: Record<string, string>[] = [
+    { profiles: "id, relation", assetClasses: "id, &key, parentKey", assets: "id, classKey, deletedAt",
+      valuations: "id, assetId, asOf, [assetId+asOf]", liabilities: "id, kind, deletedAt",
+      ownerships: "id, subjectId, profileId, [subjectType+subjectId]", transactions: "id, assetId, date, importBatchId",
+      importBatches: "id, fileHash", snapshots: "id, &date" },
+    { investmentAccounts: "id, profileId", instruments: "id, &key", investmentEvents: "id, accountId, instrumentId, date, &[accountId+externalId]" },
+    { investmentPrices: "id, instrumentId, date", holdingObservations: "id, accountId, instrumentId, date", portfolioLinks: "id, &assetId, &[accountId+instrumentId]" },
+  ];
+  it.each([1, 2, 3])("upgrades a real v%i store to v4 while preserving existing rows and indexes", async from => {
     const name = `upgrade-${++n}`;
-    const v1 = new WealthDb(name);
-    await v1.open();
-    await seedDefaults(v1, clock);
-    const before = await v1.assetClasses.count();
-    v1.close();
-
-    class V2 extends Dexie {
-      constructor() {
-        super(name);
-        this.version(1).stores({ assetClasses: "id, &key, parentKey" });
-        this.version(2).stores({ assetClasses: "id, &key, parentKey", notes: "id" }).upgrade(async (tx) => {
-          await tx.table("assetClasses").toCollection().modify({ migrated: true });
-        });
+    const old = new Dexie(name);
+    versions.slice(0, from).forEach((stores, index) => old.version(index + 1).stores(stores));
+    try {
+      await old.open();
+      const records = new Map<string, unknown>();
+      for (const table of old.tables) {
+        const row = { id: "retained", key: "retained", date: "2026-01-01", assetId: "asset",
+          accountId: "account", instrumentId: "instrument", externalId: "event",
+          version: 2, deletedAt: "2026-02-01T00:00:00.000Z" };
+        await table.add(row);
+        records.set(table.name, row);
       }
-    }
-    const v2 = new V2();
-    await v2.open();
-    const rows = await v2.table("assetClasses").toArray();
-    expect(rows).toHaveLength(before);
-    expect(rows.every((r) => r.migrated === true)).toBe(true);
-    v2.close();
+      old.close();
+      const current = new WealthDb(name);
+      try {
+        await current.open();
+        expect(current.verno).toBe(4);
+        expect(current.tables).toHaveLength(17);
+        for (const [table, row] of records) expect(await current.table(table).toArray()).toEqual([row]);
+        expect(await current.cashFlowRecords.count()).toBe(0);
+        expect(await current.protectionPolicies.count()).toBe(0);
+        expect(await current.investmentEvents.where("[accountId+externalId]").equals(["account", "event"]).count()).toBe(from >= 2 ? 1 : 0);
+      } finally { current.close(); }
+    } finally { await old.delete(); }
   });
 });
 

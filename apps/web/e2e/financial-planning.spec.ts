@@ -11,9 +11,10 @@ test("scenario control preference persists and cash flow records stay out of net
  await expect(page.getByRole("slider",{name:"Illustrative annual return (%) slider"})).toBeVisible();
  await page.getByRole("button",{name:"Financial planning",exact:true}).click();
  await page.getByRole("button",{name:"Add transaction"}).click();
- await page.getByLabel("Name",{exact:true}).fill("Synthetic salary");
- await page.getByLabel("Category",{exact:true}).fill("Employment");
- await page.getByLabel("Amount (₹)",{exact:true}).fill("100000");
+ const drawer = page.getByRole("dialog", {name:"Add cash flow"});
+ await drawer.getByRole("textbox",{name:"Name",exact:true}).fill("Synthetic salary");
+ await drawer.getByRole("textbox",{name:"Category",exact:true}).fill("Employment");
+ await drawer.getByRole("textbox",{name:"Amount (₹)",exact:true}).fill("100000");
  await page.getByRole("button",{name:"Save cash flow"}).click();
  await expect(page.getByRole("cell",{name:"Synthetic salary"})).toBeVisible();
  await page.getByRole("tab",{name:"Tax estimator"}).click();

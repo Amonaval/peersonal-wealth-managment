@@ -8,22 +8,23 @@ export function today(now = new Date()): string {
 }
 
 export async function wealthData() {
-  return db.transaction("r", [db.assets, db.valuations, db.liabilities, db.assetClasses, db.ownerships, db.profiles, db.snapshots, ...portfolioTables], async () => ({
-    portfolio: await portfolioData(),
-    assets: await db.assets.toArray(),
-    valuations: await db.valuations.toArray(),
-    liabilities: await db.liabilities.toArray(),
-    classes: await db.assetClasses.toArray(),
-    ownerships: await db.ownerships.toArray(),
-    profiles: await repos.profiles.list(),
-    snapshots: (await repos.snapshots.list()).sort((a, b) => a.date.localeCompare(b.date)),
-  }));
+  return db.transaction("r", [db.assets, db.valuations, db.liabilities, db.assetClasses, db.ownerships, db.profiles, db.snapshots, ...portfolioTables], async () => {
+    const portfolio = await portfolioData();
+    return {
+      portfolio,
+      assets: portfolio.assets,
+      valuations: portfolio.valuations,
+      liabilities: await db.liabilities.toArray(),
+      classes: await db.assetClasses.toArray(),
+      ownerships: await db.ownerships.toArray(),
+      profiles: await repos.profiles.list(),
+      snapshots: (await repos.snapshots.list()).sort((a, b) => a.date.localeCompare(b.date)),
+    };
+  });
 }
 
-export function overview(data: Awaited<ReturnType<typeof wealthData>>, asOf: string, profileId?: string) {
-  let linked: ReturnType<typeof linkedValuations>;
-  try { linked = linkedValuations(data.portfolio, asOf); }
-  catch(e) { const ids = new Set(data.portfolio.links.filter(l=>!l.deletedAt).map(l=>l.assetId)); linked = { valuations: data.valuations.filter(v=>!ids.has(v.assetId)), issues: ["Ledger replay failed; linked balances excluded: "+(e as Error).message] }; }
+export function overview(data: Awaited<ReturnType<typeof wealthData>>, asOf: string, profileId?: string, inspect = false) {
+  const linked = linkedValuations(data.portfolio, asOf, inspect);
   const nw = netWorth({ ...data, valuations: linked.valuations, asOf, profileId });
   const byLiquidity = { liquid: paise(0), semi_liquid: paise(0), illiquid: paise(0) };
   const byAsset = new Map(data.assets.map(a => [a.id, a]));
@@ -31,7 +32,7 @@ export function overview(data: Awaited<ReturnType<typeof wealthData>>, asOf: str
     const l = byAsset.get(line.assetId)!.liquidity;
     byLiquidity[l] = paise(byLiquidity[l] + line.value);
   }
-  return { ...nw, portfolioIssues: linked.issues, byLiquidity, allocation: allocation(nw.lines, { rollUp: true }) };
+  return { ...nw, portfolioIssues: linked.issues, linkEvidence: linked.links, unlinkedPositions: linked.unlinked, portfolioReviewUnavailable: linked.reviewUnavailable, byLiquidity, allocation: allocation(nw.lines, { rollUp: true }) };
 }
 
 /** A point-in-time household capture, never a reconstruction from today's balances. One capture per calendar day. */

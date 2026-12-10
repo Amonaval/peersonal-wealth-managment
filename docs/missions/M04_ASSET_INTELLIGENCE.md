@@ -18,3 +18,8 @@ No persisted scenario library, historical scenario editing/import, automatic pro
 
 ## Acceptance
 Run all workspace gates, verify synthetic examples in docs/examples/m04-validation.md, review responsive visual experience, validate no writes to actual net worth after scenario editing and export. Run regression tests for M00–M04.
+
+
+## QA02 follow-up
+
+QA02 executed the scenario tests and browser tabs and added an underwater keep/sell benchmark. [Evidence](../audits/QA02_ENGINEERING_AUDIT.md).

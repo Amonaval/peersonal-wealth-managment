@@ -25,3 +25,15 @@ it("reconciles independent closing quantities on their actual dates",()=>{
  const result=reconcileHoldings([buy,s],[o],"2026-01-01")[0]!;
  expect(result.calculated).toBe(parseUnits("10"));expect(result.difference).toBe(parseUnits("1"));
 });
+
+it("nets exact same-date paise before considering cash-flow sign changes", () => {
+  const events: InvestmentEvent[] = [
+    buy,
+    { ...buy, id: "fee", externalId: "fee", date: "2025-06-01", units: 0, kind: "fee", gross: paise(3), sequence: 1 },
+    { ...buy, id: "d1", externalId: "d1", date: "2025-06-01", units: 0, kind: "dividend", gross: paise(1), sequence: 2 },
+    { ...buy, id: "d2", externalId: "d2", date: "2025-06-01", units: 0, kind: "dividend", gross: paise(2), sequence: 3 },
+  ];
+  const p = portfolioAnalysis(events, [price], [], "2026-01-01");
+  expect(p.flows).toEqual([{ date: buy.date, amount: -1000 }, { date: price.date, amount: 1200 }]);
+  expect(p.irr?.rate).toBeCloseTo(.2, 12);
+});

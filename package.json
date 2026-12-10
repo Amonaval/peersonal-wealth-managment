@@ -10,6 +10,7 @@
     "build": "pnpm --filter @wealth/web build",
     "typecheck": "pnpm -r --no-bail typecheck",
     "lint": "eslint .",
+    "docs:check": "node scripts/check-doc-links.mjs",
     "format": "prettier --write .",
     "test": "vitest run",
     "test:e2e": "playwright test"
@@ -23,6 +24,6 @@
     "prettier": "^3.3.0",
     "typescript": "^5.6.0",
     "typescript-eslint": "^8.0.0",
-    "vitest": "^3.0.0"
+    "vitest": "^4.1.12"
   }
 }

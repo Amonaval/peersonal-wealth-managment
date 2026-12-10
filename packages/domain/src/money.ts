@@ -18,9 +18,19 @@ export function paise(n: number): Paise {
   return n as Paise;
 }
 
-/** Rupees (may have decimals) -> paise, rounded half away from zero. */
+/** Convert a numeric rupee input using its shortest decimal representation. */
 export function fromRupees(rupees: number): Paise {
-  return roundPaise(rupees * 100);
+  if (!Number.isFinite(rupees)) throw new RangeError("Non-finite rupee amount");
+  const [digits, exponent = "0"] = Math.abs(rupees).toString().split("e");
+  const [whole, fraction = ""] = digits!.split(".");
+  const shift = Number(exponent) + 2 - fraction.length;
+  const significant = BigInt(whole! + fraction);
+  const divisor = shift < 0 ? 10n ** BigInt(-shift) : 1n;
+  const magnitude = shift < 0
+    ? (significant + divisor / 2n) / divisor
+    : significant * 10n ** BigInt(shift);
+  const result = paise(Number(magnitude));
+  return rupees < 0 && result !== 0 ? paise(-result) : result;
 }
 
 export function toRupees(p: Paise): number {

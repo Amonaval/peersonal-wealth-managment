@@ -5,3 +5,8 @@ Pure annual model, integer paise, start-of-age cash flows, end-of-year growth. E
 Required accessible corpus uses backward cash-flow inversion with exact paise rounding and safe-money overflow guard, includes specified locked assets/income/goals, optionally reserve floor. Sequence stress places same shock first or last with other returns unchanged. Seeded IID lognormal accessible returns, mean gross factor 1+entered return, log-volatility explicit; inflation and locked returns deterministic; report funding frequency and empirical real-corpus percentiles, not true probability. Generic instrument projections use year-end contributions; no statutory constraints. All assumptions explicit, no market forecasts.
 
 Tests authored: deterministic cash flow, exact depletion, bridge, contributions, inflation, reserve, sequence, reproducibility, validation, instrument accumulation. No dependency changes. Runtime validation pending. M06B adds UI, integration and documentation.
+
+
+## QA02 follow-up
+
+QA02 reran the engine using the workspace gate and added the integer oracle and overflow regression. See M06 and QA02 for current evidence. [Evidence](../audits/QA02_ENGINEERING_AUDIT.md).

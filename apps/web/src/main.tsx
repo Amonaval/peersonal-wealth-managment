@@ -5,9 +5,6 @@ import "@wealth/ui/src/tokens.css";
 import { MantineProvider, createTheme } from "@mantine/core";
 import { App } from "./App";
 import { initDb } from "./db";
-import { registerSW } from "virtual:pwa-register";
-
-registerSW({ immediate: true });
 
 initDb().then(() => {
   createRoot(document.getElementById("root")!).render(

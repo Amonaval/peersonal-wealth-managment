@@ -8,3 +8,4 @@ export * from "./portfolio";
 export * from "./asset-intelligence";
 export * from "./planning";
 export * from "./retirement";
+export * from "./wealth-links";

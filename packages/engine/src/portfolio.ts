@@ -2,9 +2,16 @@ import { paise, UNIT_SCALE, isInvestmentDate, type Paise, type InvestmentEvent, 
 import { replayInvestment } from "./investment";
 import { xirr, type DatedFlow } from "./xirr";
 
-function latestPrice(prices:InvestmentPrice[],instrumentId:string,date:string){
-  return prices.filter(p=>!p.deletedAt&&p.instrumentId===instrumentId&&p.date<=date)
-    .sort((a,b)=>b.date.localeCompare(a.date)||b.updatedAt.localeCompare(a.updatedAt)||b.id.localeCompare(a.id))[0];
+function latestPrices(prices: InvestmentPrice[], date: string) {
+  const result = new Map<string, InvestmentPrice>();
+  for (const price of prices) {
+    if (price.deletedAt || price.date > date) continue;
+    const prior = result.get(price.instrumentId);
+    if (!prior || price.date > prior.date ||
+        (price.date === prior.date && (price.updatedAt > prior.updatedAt ||
+         (price.updatedAt === prior.updatedAt && price.id > prior.id)))) result.set(price.instrumentId, price);
+  }
+  return result;
 }
 export function marketValue(units:number,price:Paise):Paise{
   if(!Number.isSafeInteger(units)||units<0||!Number.isSafeInteger(price)||price<0)throw new Error("Invalid units or price.");
@@ -16,25 +23,32 @@ export function portfolioAnalysis(events:InvestmentEvent[],prices:InvestmentPric
   const ledger=replayInvestment(active);
   const voided=new Set(active.filter(e=>e.kind==="void").map(e=>e.voidsId));
   const effective=active.filter(e=>e.kind!=="void"&&!voided.has(e.id));
+  const marks = latestPrices(prices, date);
+  const instrumentKinds = new Map(instruments.map(instrument => [instrument.id, instrument.kind]));
   const rows=ledger.positions.map(p=>{
-    const price=latestPrice(prices,p.instrumentId,date);
+    const price = marks.get(p.instrumentId);
     const value=p.units===0?paise(0):price?marketValue(p.units,price.price):null;
     const stale=p.units>0&&!!price&&(Date.parse(date)-Date.parse(price.date))/86400000>30;
-    return {...p,price:price??null,value,stale,unrealised:value===null?null:paise(value-p.cost),kind:instruments.find(i=>i.id===p.instrumentId)?.kind??"unknown"};
+    return {...p,price:price??null,value,stale,unrealised:value===null?null:paise(value-p.cost),kind:instrumentKinds.get(p.instrumentId)??"unknown"};
   });
   const sum=(values:number[])=>paise(values.reduce((s,v)=>s+v,0));
   const missing=rows.filter(p=>p.value===null).length;
   const pricedValue=sum(rows.map(p=>p.value??0));
   const realised=sum(rows.map(p=>p.realised)),dividends=sum(rows.map(p=>p.dividends)),fees=sum(rows.map(p=>p.fees));
   const unrealised=missing?null:sum(rows.map(p=>p.unrealised??0));
-  const flows:DatedFlow[]=effective.flatMap(e=>{
-    const amount=e.kind==="buy"||e.kind==="opening"?-e.gross-e.charges:e.kind==="sell"?e.gross-e.charges:e.kind==="dividend"?e.gross:e.kind==="fee"?-e.gross:0;
-    return amount?[{date:e.date,amount:amount/100}]:[];
-  });
-  if(pricedValue>0)flows.push({date,amount:pricedValue/100});
-  const grouped=new Map<string,number>();
-  for(const f of flows)grouped.set(f.date,(grouped.get(f.date)??0)+f.amount);
-  const netFlows=[...grouped].filter(([,amount])=>amount!==0).map(([date,amount])=>({date,amount})).sort((a,b)=>a.date.localeCompare(b.date));
+  // Net cash in paise before converting once per date to the solver's units.
+  const grouped = new Map<string, bigint>();
+  for (const event of effective) {
+    const amount = event.kind === "buy" || event.kind === "opening" ? -event.gross - event.charges
+      : event.kind === "sell" ? event.gross - event.charges
+      : event.kind === "dividend" ? event.gross
+      : event.kind === "fee" ? -event.gross : 0;
+    if (amount) grouped.set(event.date, (grouped.get(event.date) ?? 0n) + BigInt(amount));
+  }
+  if (pricedValue) grouped.set(date, (grouped.get(date) ?? 0n) + BigInt(pricedValue));
+  const netFlows: DatedFlow[] = [...grouped].filter(([, amount]) => amount !== 0n)
+    .map(([date, amount]) => ({ date, amount: paise(Number(amount)) / 100 }))
+    .sort((a, b) => a.date.localeCompare(b.date));
   const opening=effective.some(e=>e.kind==="opening");
   const stale=rows.filter(r=>r.stale).length;
   const irr=!missing&&!stale&&!opening&&netFlows.length>=2?xirr(netFlows):null;

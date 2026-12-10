@@ -1,26 +1,18 @@
-import { useEffect,useRef,useContext } from "react";
+import { lazy, Suspense, useContext } from "react";
 import { MoneyPrivacy } from "@wealth/ui";
-import { useMantineColorScheme } from "@mantine/core";
-import * as echarts from "echarts/core";
-import { PieChart,LineChart,BarChart } from "echarts/charts";
-import { GridComponent,TooltipComponent,LegendComponent,AriaComponent } from "echarts/components";
-import { CanvasRenderer } from "echarts/renderers";
 import type { EChartsCoreOption } from "echarts/core";
-echarts.use([PieChart,LineChart,BarChart,GridComponent,TooltipComponent,LegendComponent,AriaComponent,CanvasRenderer]);
-const palette=["#315d9f","#5d8ab9","#258b86","#c39a51","#8879ab","#a0afbd","#b77982","#668b68"];
-const inr=(v:number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(v);
-export function Chart({option,label,height=260}:{option:EChartsCoreOption;label:string;height?:number}){
- const host=useRef<HTMLDivElement>(null),masked=useContext(MoneyPrivacy);
- const {colorScheme}=useMantineColorScheme();
- useEffect(()=>{
-  if(masked||!host.current)return;
-  const chart=echarts.init(host.current,colorScheme==="dark"?"dark":undefined);
-  chart.setOption({backgroundColor:"transparent",color:palette,animation:false,aria:{enabled:true},...option});
-  const observer=new ResizeObserver(()=>chart.resize());observer.observe(host.current);
-  return()=>{observer.disconnect();chart.dispose();};
- },[option,masked,colorScheme]);
- if(masked)return <p className="muted">Chart hidden in privacy mode.</p>;
- return <div ref={host} style={{height,width:"100%"}} role="img" aria-label={label}/>;
+
+const CanvasChart = lazy(() => import("./CanvasChart"));
+const inr = (value: number) => new Intl.NumberFormat("en-IN", {
+  style: "currency", currency: "INR", maximumFractionDigits: 0,
+}).format(value);
+
+export function Chart({ option, label, height = 260 }: { option: EChartsCoreOption; label: string; height?: number }) {
+  const masked = useContext(MoneyPrivacy);
+  if (masked) return <p className="muted">Chart hidden in privacy mode.</p>;
+  return <Suspense fallback={<p role="status" style={{ minHeight: height }} className="muted">Loading chart…</p>}>
+    <CanvasChart option={option} label={label} height={height}/>
+  </Suspense>;
 }
 export function AllocationChart({items}:{items:{name:string;value:number}[]}){
  if(!items.some(x=>x.value>0))return <p className="empty-state">No valued assets yet.</p>;

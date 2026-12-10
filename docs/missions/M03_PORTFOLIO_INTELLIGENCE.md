@@ -16,3 +16,8 @@ M02 CI run 48531171820: frozen install and workspace typecheck passed; lint fail
 
 ## Deferred
 TWRR, benchmark comparisons, defensible CAGR for nontrivial cash flows, account-level XIRR with transfer valuation, sector/market-cap/MF look-through, cost-basis statement comparison, automated root-cause reconciliation, broker adapters, full backup replay and legacy business validation, price import and live data, historical link-version reconstruction, cash balances from sales, statutory tax calculations. Dashboard linking is explicit, not automatic portfolio consolidation. Existing M01/M02 gaps remain tracked. First Codex quality gate should validate M00–M03 before further major feature development.
+
+
+## QA02 follow-up
+
+QA02 exercised observed holdings, linked replacement and snapshot capture. Same-date cash flow now nets in paise before XIRR and ambiguous results are withheld. [Evidence](../audits/QA02_ENGINEERING_AUDIT.md).

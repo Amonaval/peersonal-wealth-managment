@@ -12,7 +12,7 @@
     "@wealth/domain": "workspace:*",
     "@wealth/data": "workspace:*",
     "exceljs": "^4.4.0",
-    "zod": "^3.23.0",
+    "zod": "^4.6.6",
     "jszip": "3.10.2",
     "@wealth/engine": "workspace:*"
   }

@@ -1,9 +1,10 @@
 import { replayInvestment, validateCashFlow, validatePolicy } from "@wealth/engine";
 import type { InvestmentEvent, CashFlowRecord, ProtectionPolicy } from "@wealth/domain";
 import { z } from "zod";
-import { BACKUP_TABLES, type BackupTable } from "@wealth/domain";
+import { BACKUP_TABLES, isInvestmentDate, type BackupTable, type Ownership } from "@wealth/domain";
 import { DB_SCHEMA_VERSION, type WealthDb } from "@wealth/data";
 import { sha256Hex, stableStringify } from "./hash";
+import { validateRegistry } from "./registry-validation";
 
 /**
  * Complete, lossless, versioned backup (JSON).
@@ -21,13 +22,108 @@ export interface BackupEnvelope {
   checksum: string;
 }
 
-const RecordShape = z.object({ id: z.string().min(1), version: z.number().int().positive(), createdAt: z.string(), updatedAt: z.string() }).passthrough();
+const nonempty = z.string().refine(value => value.trim().length > 0);
+const instant = z.string().refine(value => Number.isFinite(Date.parse(value)));
+const dateShape = z.string().refine(isInvestmentDate);
+const signed = z.number().int();
+const nonnegative = signed.nonnegative();
+const nullableText = z.string().nullish();
+const RecordShape = z.object({
+  id: nonempty, version: signed.positive(), createdAt: instant, updatedAt: instant,
+  deletedAt: instant.nullish(),
+}).passthrough();
+
+const registryShapes = {
+  profiles: RecordShape.extend({ name: nonempty, relation: z.enum(["self", "spouse", "child", "parent", "other"]) }),
+  assetClasses: RecordShape.extend({
+    key: nonempty, name: nonempty, parentKey: nullableText, builtIn: z.boolean(),
+    valuationMethod: z.enum(["market_price", "manual", "accrual", "none"]), countsTowardsNetWorth: z.boolean(),
+  }),
+  assets: RecordShape.extend({
+    name: nonempty, classKey: nonempty, currency: z.literal("INR"),
+    acquisitionDate: dateShape.nullish(), acquisitionCost: nonnegative.nullish(),
+    liquidity: z.enum(["liquid", "semi_liquid", "illiquid"]), taxClass: nullableText,
+    tags: z.array(z.string()), notes: nullableText,
+  }),
+  valuations: RecordShape.extend({
+    assetId: nonempty, value: nonnegative, asOf: dateShape,
+    kind: z.enum(["market", "estimated", "manual", "imported"]), source: nonempty,
+  }),
+  liabilities: RecordShape.extend({
+    name: nonempty, kind: z.enum(["home_loan", "vehicle_loan", "personal_loan", "credit_card", "education_loan", "other"]),
+    outstanding: nonnegative, asOf: dateShape, annualRatePct: z.number().min(0).max(100).nullish(),
+    source: nonempty, notes: nullableText,
+  }),
+  ownerships: RecordShape.extend({
+    subjectType: z.enum(["asset", "liability"]), subjectId: nonempty, profileId: nonempty,
+    legalBps: nonnegative.max(10000), economicBps: nonnegative.max(10000), taxBps: nonnegative.max(10000),
+  }),
+  transactions: RecordShape.extend({
+    assetId: nonempty, accountId: nullableText, date: dateShape, quantity: z.number().nullish(),
+    type: z.enum(["buy", "sell", "transfer_in", "transfer_out", "dividend", "interest", "bonus", "split", "merger", "rights", "fee", "contribution", "withdrawal"]),
+    amount: signed, charges: nonnegative.nullish(), reversesId: nullableText, importBatchId: nullableText, source: nonempty,
+  }),
+  importBatches: RecordShape.extend({
+    adapter: nonempty, adapterVersion: nonempty, fileName: nonempty, fileHash: nonempty,
+    rowCount: nonnegative, acceptedCount: nonnegative, rejectedCount: nonnegative, log: z.array(z.string()),
+  }),
+  snapshots: RecordShape.extend({
+    date: dateShape, netWorth: signed, totalAssets: nonnegative, totalLiabilities: nonnegative,
+    byClass: z.record(nonempty, nonnegative), completeness: z.number().min(0).max(1),
+  }),
+};
+
+function parseRows<T extends z.ZodType>(schema: T, rows: unknown[], table: string): z.output<T>[] {
+  return rows.map((row, index) => {
+    const result = schema.safeParse(row);
+    if (!result.success) {
+      const field = result.error.issues[0]?.path.join(".");
+      throw new BackupError("invalid_format", `Invalid ${table} record ${index + 1}${field ? " (" + field + ")" : ""}.`);
+    }
+    return result.data;
+  });
+}
+
+function validateRegistryTables(full: BackupEnvelope["tables"]) {
+  const classes = parseRows(registryShapes.assetClasses, full.assetClasses, "asset class");
+  const assets = parseRows(registryShapes.assets, full.assets, "asset");
+  const liabilities = parseRows(registryShapes.liabilities, full.liabilities, "liability");
+  const profiles = parseRows(registryShapes.profiles, full.profiles, "profile");
+  const valuations = parseRows(registryShapes.valuations, full.valuations, "valuation");
+  const ownerships: Ownership[] = parseRows(registryShapes.ownerships, full.ownerships, "ownership");
+  const transactions = parseRows(registryShapes.transactions, full.transactions, "transaction");
+  const batches = parseRows(registryShapes.importBatches, full.importBatches, "import batch");
+  const snapshots = parseRows(registryShapes.snapshots, full.snapshots, "snapshot");
+  try { validateRegistry({ classes, assets, liabilities, profiles, valuations, ownerships }); }
+  catch (error) { throw new BackupError("invalid_format", (error as Error).message); }
+
+  const assetIds = new Set(assets.map(row => row.id));
+  const batchIds = new Set(batches.map(row => row.id));
+  const transactionIds = new Set(transactions.map(row => row.id));
+  for (const row of transactions) {
+    if (!assetIds.has(row.assetId) || (row.importBatchId && !batchIds.has(row.importBatchId)) ||
+        (row.reversesId && (row.reversesId === row.id || !transactionIds.has(row.reversesId)))) {
+      throw new BackupError("invalid_format", "Invalid legacy transaction reference.");
+    }
+  }
+  const dates = new Set<string>();
+  for (const row of snapshots) {
+    const allocation = Object.values(row.byClass).reduce((sum, value) => sum + BigInt(value), 0n);
+    if (dates.has(row.date) || allocation !== BigInt(row.totalAssets) ||
+        row.netWorth !== row.totalAssets - row.totalLiabilities) {
+      throw new BackupError("invalid_format", "Invalid or duplicate wealth snapshot.");
+    }
+    dates.add(row.date);
+  }
+  return { profiles, assets };
+}
+
 const EnvelopeShape = z.object({
   format: z.literal(BACKUP_FORMAT),
-  schemaVersion: z.number().int().positive(),
-  createdAt: z.string(),
-  tables: z.record(z.array(RecordShape)),
-  checksum: z.string(),
+  schemaVersion: signed.positive(),
+  createdAt: instant,
+  tables: z.record(z.string(), z.array(z.unknown())),
+  checksum: z.string().regex(/^[a-f0-9]{64}$/),
 });
 
 /** Migration registry: key = fromVersion; function upgrades `tables` to fromVersion + 1. */
@@ -38,11 +134,20 @@ export const BACKUP_MIGRATIONS: Record<number, TablesMigration> = {
   3: tables => ({...tables,cashFlowRecords:[],protectionPolicies:[]}),
 };
 
-export async function createBackup(db: WealthDb, now: Date = new Date()): Promise<BackupEnvelope> {
+async function readTables(db: WealthDb): Promise<BackupEnvelope["tables"]> {
   const tables = {} as Record<BackupTable, unknown[]>;
   await db.transaction("r", BACKUP_TABLES.map((t) => db.table(t)), async () => {
     for (const t of BACKUP_TABLES) tables[t] = (await db.table(t).toArray()).sort((a, b) => String(a.id).localeCompare(String(b.id)));
   });
+  return tables;
+}
+
+export async function readRestoreBaseline(db: WealthDb): Promise<string> {
+  return stableStringify(await readTables(db));
+}
+
+export async function createBackup(db: WealthDb, now: Date = new Date()): Promise<BackupEnvelope> {
+  const tables = await readTables(db);
   return { format: BACKUP_FORMAT, schemaVersion: DB_SCHEMA_VERSION, createdAt: now.toISOString(), tables, checksum: await sha256Hex(stableStringify(tables)) };
 }
 
@@ -59,7 +164,10 @@ export interface BackupSummary {
 }
 
 /** Validate without writing anything (use for a "preview before restore" step). */
+export const MAX_BACKUP_SIZE = 50 * 1024 * 1024;
+
 export async function inspectBackup(json: string): Promise<{ envelope: BackupEnvelope; summary: BackupSummary }> {
+  if (json.length > MAX_BACKUP_SIZE) throw new BackupError("invalid_format", "Backup exceeds the 50 MB restore limit.");
   let raw: unknown;
   try {
     raw = JSON.parse(json);
@@ -68,14 +176,20 @@ export async function inspectBackup(json: string): Promise<{ envelope: BackupEnv
   }
   const parsed = EnvelopeShape.safeParse(raw);
   if (!parsed.success) throw new BackupError("invalid_format", `Not a Wealth OS backup: ${parsed.error.issues[0]?.message ?? "unknown"}`);
-  const env = parsed.data as unknown as BackupEnvelope;
+  const env = parsed.data;
   if ((await sha256Hex(stableStringify(env.tables))) !== env.checksum) {
     throw new BackupError("checksum_mismatch", "Checksum mismatch: the backup is corrupted or was modified.");
   }
   if (env.schemaVersion > DB_SCHEMA_VERSION) {
     throw new BackupError("newer_version", `Backup was made by a newer app version (schema ${env.schemaVersion} > ${DB_SCHEMA_VERSION}). Update the app first.`);
   }
-  let tables = env.tables as Record<string, unknown[]>;
+  const originalTableCount = [0, 9, 12, 15, BACKUP_TABLES.length][env.schemaVersion];
+  const missing = BACKUP_TABLES.slice(0, originalTableCount).find(table => !Object.hasOwn(env.tables, table));
+  if (missing) throw new BackupError("invalid_format", "Missing backup table: " + missing);
+  if (Object.keys(env.tables).length !== originalTableCount) {
+    throw new BackupError("invalid_format", "Tables do not match the declared backup schema.");
+  }
+  let tables = env.tables;
   for (let v = env.schemaVersion; v < DB_SCHEMA_VERSION; v++) {
     const m = BACKUP_MIGRATIONS[v];
     if (!m) throw new BackupError("missing_migration", `No migration from schema ${v}.`);
@@ -87,19 +201,21 @@ export async function inspectBackup(json: string): Promise<{ envelope: BackupEnv
     const rows = tables[t]!;
     const ids = new Set<string>();
     for (const row of rows) {
-      const id = (row as { id: string }).id;
+      const record = RecordShape.safeParse(row);
+      if (!record.success) throw new BackupError("invalid_format", "Invalid metadata in " + t + ".");
+      const id = record.data.id;
       if (ids.has(id)) throw new BackupError("invalid_format", `Duplicate record in ${t}: ${id}`);
       ids.add(id);
     }
     full[t] = rows;
   }
+  const registry = validateRegistryTables(full);
   const accountShape = RecordShape.extend({name:z.string().min(1),provider:z.string().min(1),profileId:z.string().min(1),kind:z.enum(["demat","mutual_fund","other"])});
   const instrumentShape = RecordShape.extend({key:z.string().min(1),name:z.string().min(1),kind:z.enum(["equity","etf","mutual_fund"]),isin:z.string().optional()});
-  const nonnegative=z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
-  const eventShape=RecordShape.extend({accountId:z.string().min(1),instrumentId:z.string().min(1),date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),kind:z.enum(["buy","sell","opening","dividend","fee","split","bonus","transfer","void"]),units:nonnegative,gross:nonnegative,charges:nonnegative,sequence:nonnegative,externalId:z.string().min(1),source:z.string().min(1),targetAccountId:z.string().optional(),ratioNumerator:nonnegative.optional(),ratioDenominator:nonnegative.optional(),voidsId:z.string().optional()});
+  const eventShape=RecordShape.extend({accountId:z.string().min(1),instrumentId:z.string().min(1),date:dateShape,kind:z.enum(["buy","sell","opening","dividend","fee","split","bonus","transfer","void"]),units:nonnegative,gross:nonnegative,charges:nonnegative,sequence:nonnegative,externalId:z.string().min(1),source:z.string().min(1),targetAccountId:z.string().optional(),ratioNumerator:nonnegative.optional(),ratioDenominator:nonnegative.optional(),voidsId:z.string().optional()});
   const accounts=z.array(accountShape).safeParse(full.investmentAccounts), instruments=z.array(instrumentShape).safeParse(full.instruments), events=z.array(eventShape).safeParse(full.investmentEvents);
   if(!accounts.success||!instruments.success||!events.success)throw new BackupError("invalid_format","Invalid investment records.");
-  const profileIds=new Set(full.profiles.map(p=>(p as {id:string}).id));
+  const profileIds = new Set(registry.profiles.map(p => p.id));
   const accountIds=new Map(accounts.data.map(a=>[a.id,a]));
   const instrumentIds=new Set(instruments.data.map(i=>i.id));
   const instrumentKeys=new Set(instruments.data.map(i=>i.key));
@@ -112,13 +228,12 @@ export async function inspectBackup(json: string): Promise<{ envelope: BackupEnv
   }
   try { replayInvestment(full.investmentEvents as InvestmentEvent[]); }
   catch(e) { throw new BackupError("invalid_format", "Investment ledger replay failed: "+(e as Error).message); }
-  const dateShape=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(d=>Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d);
   const priceShape=RecordShape.extend({instrumentId:z.string(),date:dateShape,price:nonnegative,source:z.string().min(1)});
   const observationShape=RecordShape.extend({accountId:z.string(),instrumentId:z.string(),date:dateShape,units:nonnegative,source:z.string().min(1)});
   const linkShape=RecordShape.extend({assetId:z.string(),accountId:z.string(),instrumentId:z.string()});
   const prices=z.array(priceShape).safeParse(full.investmentPrices), observations=z.array(observationShape).safeParse(full.holdingObservations), links=z.array(linkShape).safeParse(full.portfolioLinks);
   if(!prices.success||!observations.success||!links.success)throw new BackupError("invalid_format","Invalid portfolio intelligence records.");
-  const assetIds=new Set(full.assets.map(a=>(a as {id:string}).id));
+  const assetIds = new Set(registry.assets.map(a => a.id));
   const linkAssets=new Set<string>(),linkPositions=new Set<string>();
   if(prices.data.some(p=>!instrumentIds.has(p.instrumentId))||observations.data.some(o=>!instrumentIds.has(o.instrumentId)||!accountIds.has(o.accountId)))throw new BackupError("invalid_format","Invalid portfolio observation reference.");
   for(const l of links.data){const key=JSON.stringify([l.accountId,l.instrumentId]);if(!assetIds.has(l.assetId)||!accountIds.has(l.accountId)||!instrumentIds.has(l.instrumentId)||linkAssets.has(l.assetId)||linkPositions.has(key))throw new BackupError("invalid_format","Invalid or duplicate portfolio link.");linkAssets.add(l.assetId);linkPositions.add(key);}
@@ -132,10 +247,13 @@ export async function inspectBackup(json: string): Promise<{ envelope: BackupEnv
 }
 
 /** Replace ALL local data with the backup, atomically (all-or-nothing). */
-export async function restoreBackup(db: WealthDb, json: string): Promise<BackupSummary> {
+export async function restoreBackup(db: WealthDb, json: string, expectedBaseline?: string): Promise<BackupSummary> {
   const { envelope, summary } = await inspectBackup(json);
   const tableObjs = BACKUP_TABLES.map((t) => db.table(t));
   await db.transaction("rw", tableObjs, async () => {
+    if (expectedBaseline !== undefined && await readRestoreBaseline(db) !== expectedBaseline) {
+      throw new Error("Local records changed during restore review. Open the backup again.");
+    }
     for (const t of BACKUP_TABLES) {
       await db.table(t).clear();
       await db.table(t).bulkAdd(envelope.tables[t]);

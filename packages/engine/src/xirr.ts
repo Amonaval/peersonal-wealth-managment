@@ -1,71 +1,55 @@
-import type { IsoDate } from "@wealth/domain";
+import { isInvestmentDate, type IsoDate } from "@wealth/domain";
 
-/**
- * XIRR — annualised internal rate of return for dated, irregular cash flows.
- *
- * Formula: find r such that  Σ CF_i / (1 + r)^((d_i − d_0) / 365) = 0
- * Inputs : cash flows (amount in rupees as number, date ISO). Investor outflows NEGATIVE, inflows/terminal value POSITIVE.
- * Output : annual rate as a fraction (0.12 = 12%), or null with a reason when undefined.
- * Day count: actual days / 365 (same convention as Excel XIRR). d_0 = earliest date.
- * Solver : bisection on (-0.999999, 1e6]; deterministic and bracket-safe (no Newton divergence).
- * Edge cases: needs ≥1 negative and ≥1 positive flow; all-zero → null; multiple IRRs possible with
- *   sign changes >1 — we return the root found by bisection in the bracket and flag `multipleSignChanges`.
- * Limitation: precision ~1e-10 on the rate; values are floats (analysis only, not a ledger amount).
- */
 export interface DatedFlow {
   date: IsoDate;
   amount: number;
 }
 export interface XirrResult {
   rate: number | null;
-  reason?: "need_both_signs" | "no_root_in_range" | "empty";
+  reason?: "need_both_signs" | "no_root_in_range" | "empty" | "ambiguous" | "invalid_flow";
   multipleSignChanges: boolean;
 }
 
-function dayNumber(d: IsoDate): number {
-  const [y, m, dd] = d.split("-").map(Number) as [number, number, number];
-  return Date.UTC(y, m - 1, dd) / 86_400_000;
-}
-
+/** Annualized dated cash-flow return, ACT/365. Net flows on each date before
+ * counting sign changes. Report no rate when uniqueness is uncertain. */
 export function xirr(flows: DatedFlow[]): XirrResult {
-  const f = flows.filter((x) => x.amount !== 0);
-  if (f.length === 0) return { rate: null, reason: "empty", multipleSignChanges: false };
-  const hasNeg = f.some((x) => x.amount < 0);
-  const hasPos = f.some((x) => x.amount > 0);
-  if (!hasNeg || !hasPos) return { rate: null, reason: "need_both_signs", multipleSignChanges: false };
+  const byDay = new Map<number, number>();
+  for (const { date, amount } of flows) {
+    const day = Date.parse(date) / 86_400_000;
+    const net = (byDay.get(day) ?? 0) + amount;
+    if (!isInvestmentDate(date) || !Number.isFinite(net)) {
+      return { rate: null, reason: "invalid_flow", multipleSignChanges: false };
+    }
+    byDay.set(day, net);
+  }
+  const dated = [...byDay].filter(([, amount]) => amount !== 0).sort(([a], [b]) => a - b);
+  if (!dated.length) return { rate: null, reason: "empty", multipleSignChanges: false };
+  const signs = dated.slice(1).filter(([, amount], i) => Math.sign(dated[i]![1]) !== Math.sign(amount)).length;
+  if (!signs) return { rate: null, reason: "need_both_signs", multipleSignChanges: false };
+  if (signs > 1) return { rate: null, reason: "ambiguous", multipleSignChanges: true };
 
-  const sorted = [...f].sort((a, b) => dayNumber(a.date) - dayNumber(b.date));
-  const d0 = dayNumber(sorted[0]!.date);
-  const t = sorted.map((x) => (dayNumber(x.date) - d0) / 365);
-  let changes = 0;
-  for (let i = 1; i < sorted.length; i++) if (Math.sign(sorted[i]!.amount) !== Math.sign(sorted[i - 1]!.amount)) changes++;
-
-  const npv = (r: number) => {
-    let s = 0;
-    for (let i = 0; i < sorted.length; i++) s += sorted[i]!.amount / Math.pow(1 + r, t[i]!);
-    return s;
+  const firstDay = dated[0]![0];
+  const lastDay = dated.at(-1)![0];
+  const scale = dated.reduce((max, [, amount]) => Math.max(max, Math.abs(amount)), 0);
+  // Solve in log gross return. Re-anchor the discount factors at an endpoint
+  // to keep every exponent nonpositive even for long histories near -100%.
+  const npv = (logGross: number) => {
+    const anchor = logGross < 0 ? lastDay : firstDay;
+    return dated.reduce((sum, [day, amount]) =>
+      sum + (amount / scale) * Math.exp(-logGross * (day - anchor) / 365), 0);
   };
-
-  let lo = -0.999999;
-  let hi = 1e6;
-  let flo = npv(lo);
-  const fhi = npv(hi);
-  if (!Number.isFinite(flo) || !Number.isFinite(fhi) || Math.sign(flo) === Math.sign(fhi)) {
-    return { rate: null, reason: "no_root_in_range", multipleSignChanges: changes > 1 };
-  }
-  for (let i = 0; i < 400; i++) {
+  let lo = Math.log1p(-0.999999);
+  let hi = Math.log1p(1e6);
+  const lowSign = Math.sign(npv(lo));
+  const highSign = Math.sign(npv(hi));
+  if (!lowSign || !highSign) return { rate: Math.expm1(lowSign ? hi : lo), multipleSignChanges: false };
+  if (lowSign === highSign) return { rate: null, reason: "no_root_in_range", multipleSignChanges: false };
+  for (let i = 0; i < 80; i++) {
     const mid = (lo + hi) / 2;
-    const fm = npv(mid);
-    if (fm === 0 || (hi - lo) / 2 < 1e-12) {
-      lo = hi = mid;
-      break;
-    }
-    if (Math.sign(fm) === Math.sign(flo)) {
-      lo = mid;
-      flo = fm;
-    } else {
-      hi = mid;
-    }
+    const sign = Math.sign(npv(mid));
+    if (!sign || mid === lo || mid === hi) return { rate: Math.expm1(mid), multipleSignChanges: false };
+    if (sign === lowSign) lo = mid;
+    else hi = mid;
   }
-  return { rate: (lo + hi) / 2, multipleSignChanges: changes > 1 };
+  return { rate: Math.expm1((lo + hi) / 2), multipleSignChanges: false };
 }

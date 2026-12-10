@@ -19,3 +19,8 @@ Exact staged retirement.ts blob 07f6e3368a272395711825126181c07ffb5e3f83 and mon
 
 ## Limitations
 Annual timing, deterministic inflation, one accessible return process, no multi-asset correlation, realistic tail calibration, mortality, tax rules, exact EPF/PPF/NPS/SSY limits or benefits, annuity conversion, multiple simultaneous locked contribution allocations, flexible spending guardrails, cash bucket withdrawal priority, or account-level withdrawal sequencing. Reserve assessed at checkpoints, not intra-year. Manual earmarking and release assumptions must be reviewed. Minimum target is exact modeled path, not a safe withdrawal recommendation. Scenario state not persisted in database; exported files unencrypted. Independent QA02 should validate entire M00–M06 including earlier import/lockfile/build and accessibility.
+
+
+## QA02 follow-up
+
+QA02 reran the 1,030 corpus boundaries and added a separate integer oracle over 512 phased cases. Corpus outputs now require a representable forward projection. [Evidence](../audits/QA02_ENGINEERING_AUDIT.md).

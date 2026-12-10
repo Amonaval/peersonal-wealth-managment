@@ -55,10 +55,14 @@ export function Registry() {
       const classKey = String(f.get("classKey"));
       const acquisitionDate = f.get("acquisitionDate") ? dateOf(f,"acquisitionDate") : null;
       const fields = {name:nameOf(f), classKey, liquidity:String(f.get("liquidity")) as Liquidity, acquisitionDate, acquisitionCost:amount(f.get("cost"),false), tags:String(f.get("tags")??"").split(",").map(t=>t.trim()).filter(Boolean), notes:String(f.get("notes")??"").trim() || null};
-      await db.transaction("rw", [db.assets,db.valuations,db.assetClasses], async () => {
+      await db.transaction("rw", [db.assets,db.valuations,db.assetClasses,db.portfolioLinks], async () => {
         const cls = await db.assetClasses.where("key").equals(classKey).first();
         if (!cls || cls.deletedAt || !cls.countsTowardsNetWorth) throw new Error("Choose an active investment asset class.");
-        if (assetEdit) await repos.assets.update(assetEdit.id, fields, assetEdit.version);
+        if (assetEdit) {
+          const link = await db.portfolioLinks.where("assetId").equals(assetEdit.id).first();
+          if (link && !link.deletedAt && classKey !== assetEdit.classKey) throw new Error("Unlink the portfolio position before changing the asset class.");
+          await repos.assets.update(assetEdit.id, fields, assetEdit.version);
+        }
         else {
           const v = amount(f.get("value"))!;
           const asOf = dateOf(f);
