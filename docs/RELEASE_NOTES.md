@@ -17,3 +17,6 @@ Targeted XLSX compatibility retry, clearer import errors, atomic projected-state
 
 ## M04 — Asset intelligence (runtime verification pending)
 Mantine/ECharts scenario workspace: rental purchase, buy vs rent, keep vs sell, prepay vs invest, gold/silver vehicle comparison, cumulative and payout deposits. Equal-budget projections, property sensitivity and separate lifestyle/risk lenses, user-entered assumptions, read-only property/loan prefill, JSON scenario exports and engine regression coverage. No dependencies/schema changes, no verified tax rates, no writes to actual net worth.
+
+## M05 — Financial planning and scenario UX (runtime verification pending)
+Configurable slider/numeric/both inputs, monthly actual cash flow and separate recurring budget records, trends/category charts, marginal tax scenario calculator, insurance register and protection/reserve gaps. Additive v4 migration, full JSON backup, regression tests. No automatic tax rules, auto-posting or wealth mutation.

@@ -59,3 +59,6 @@ Dexie v2 adds investmentAccounts, instruments, investmentEvents with unique acco
 
 ## M03 schema v3
 Adds investmentPrices, holdingObservations, portfolioLinks. Non-destructive migration; v2 backup migration adds empty tables. Portfolio analysis pure engine; web derives linked valuations inside wealth read transaction; snapshot capture reads the same tables. Link lifecycle reserves original pair to prevent accidental reassignment.
+
+## M05 additive schema v4
+Dexie v4 adds cashFlowRecords (id,date,mode,kind) and protectionPolicies (id,kind,endDate), without rewriting prior tables. Both included in BACKUP_TABLES and JSON migration v3→v4, shape and business validation before restore. Scenario control preference is nonfinancial localStorage; actual vs plan records are distinct and do not feed net-worth computation automatically.

@@ -1,6 +1,6 @@
 # Wealth OS
 
-India-first, privacy-first, local-first personal wealth operating system. See `docs/PRODUCT_PLAN.md` to start; decisions in `docs/DECISIONS.md`; current mission `docs/missions/M04_ASSET_INTELLIGENCE.md`.
+India-first, privacy-first, local-first personal wealth operating system. See `docs/PRODUCT_PLAN.md` to start; decisions in `docs/DECISIONS.md`; current mission `docs/missions/M05_FINANCIAL_PLANNING.md`.
 
 ```
 pnpm install --no-frozen-lockfile # UX01/QA01 dependency migration only; commit regenerated lockfile after validation

@@ -86,3 +86,10 @@ Format: ID · decision · alternatives · rationale · consequences. Status: ✅
 - Equal-budget comparisons use same initial resources and maximum nonnegative monthly outlay; unused budget grows at an explicit net alternative rate. No simulated borrowing at investment rates. Three property lenses remain separate.
 - No statutory rates without verified reference data. User-entered effective gain/interest/rental taxes are illustrative, not tax liability estimates. Property and loan projections assume fixed rates; no refinance, prepayment charge or floating reset.
 - Metals compare entry markup, annual drag, exit costs, gain tax and simplified annual cash coupon; no issue-specific SGB terms or bond YTM. Fixed deposits use nominal rates, periodic after-tax compounding, non-reinvested payouts and terminal purchasing power.
+
+## M05 decisions
+- Scenario assumptions use reusable Mantine slider + exact input, default Both, locally persisted UI preference (Settings). Slider ranges are practical exploration ranges, not financial validity limits. Preserve exact entry outside the range. Dense tabular edits and actual financial records retain exact input.
+- Actual dated cash flows and recurring monthly plans are distinct records; no automatic posting, net-worth adjustment or ledger duplication. Plans cover inclusive start/end months. EMI is a cash outflow, not all consumption; investment purchases and withdrawals separate. Missing transactions do not establish zero actual activity.
+- Tax calculator uses user-authored marginal bands and explicit surcharge/cess; example schedule is fictional. No statutory tax advice, automatic regime comparison or unverified rule embedded. Tax assumptions are session state.
+- Policy coverage is not wealth; applicable coverage and earmarked assets entered explicitly to avoid double counting. Simple undiscounted protection gaps, no combined score.
+- Schema v4 adds two tables; backup migration adds empty tables to v3, validation includes planning records; Excel remains registry-only.

@@ -32,7 +32,10 @@ Source-level fixes for external XLSX compatibility, transactional reference/owne
 ## M04 — Asset intelligence
 Read-only scenario lab delivered in source: rental purchase vs investing, home buy vs rent, keep vs sell, prepayment vs investing, gold/silver vehicles and fixed-rate deposits. Three separate property lenses, sensitivity, explicit assumption inputs, exports and regression tests. Runtime verification pending. See missions/M04_ASSET_INTELLIGENCE.md.
 
-## P2 — Remaining deep intelligence (M05–M09, order flexible)
+## M05 — Cash flow, tax assumptions and protection
+Source delivered: actual vs monthly-plan records, budget comparison and trend, marginal tax estimator with user-authored bands, policy register and independent coverage/reserve gaps. Mantine slider/number/both preference used across M04/M05 scenario inputs. Schema v4, backup migrations and regression tests. Runtime verification pending.
+
+## P2 — Remaining deep intelligence (M06–M09, order flexible)
 Real estate (3 lenses + scenarios) · Gold/precious metals · Retirement & protection hub · Tax intelligence (versioned rules) · Goals & obligations · Rebalancing (4 scopes) · FIRE / phased retirement + Monte Carlo · Decision simulator · Wealth attribution · Decision/thesis journal.
 - **Dependencies:** reference data verified for each domain; goal allocation model; engine catalogue entries with golden tests per feature before UI.
 - **Acceptance (each):** documented formulas; scenario sliders/assumptions editable and shown; unverified rules disclosed; no merged "single score" for real-estate lenses.

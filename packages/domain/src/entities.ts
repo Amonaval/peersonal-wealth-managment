@@ -1,3 +1,4 @@
+import type { CashFlowRecord, ProtectionPolicy } from "./planning";
 import type { InvestmentAccount, Instrument, InvestmentEvent, InvestmentPrice, HoldingObservation, PortfolioLink } from "./investment";
 import type { Paise } from "./money";
 
@@ -137,6 +138,8 @@ export const BACKUP_TABLES = [
   "investmentPrices",
   "holdingObservations",
   "portfolioLinks",
+  "cashFlowRecords",
+  "protectionPolicies",
 ] as const;
 export type BackupTable = (typeof BACKUP_TABLES)[number];
 
@@ -156,4 +159,6 @@ export type TableRecordMap = {
   investmentPrices: InvestmentPrice;
   holdingObservations: HoldingObservation;
   portfolioLinks: PortfolioLink;
+  cashFlowRecords: CashFlowRecord;
+  protectionPolicies: ProtectionPolicy;
 };

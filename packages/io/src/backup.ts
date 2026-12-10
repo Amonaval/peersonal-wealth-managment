@@ -1,5 +1,5 @@
-import { replayInvestment } from "@wealth/engine";
-import type { InvestmentEvent } from "@wealth/domain";
+import { replayInvestment, validateCashFlow, validatePolicy } from "@wealth/engine";
+import type { InvestmentEvent, CashFlowRecord, ProtectionPolicy } from "@wealth/domain";
 import { z } from "zod";
 import { BACKUP_TABLES, type BackupTable } from "@wealth/domain";
 import { DB_SCHEMA_VERSION, type WealthDb } from "@wealth/data";
@@ -35,6 +35,7 @@ export type TablesMigration = (tables: Record<string, unknown[]>) => Record<stri
 export const BACKUP_MIGRATIONS: Record<number, TablesMigration> = {
   1: tables => ({ ...tables, investmentAccounts: [], instruments: [], investmentEvents: [] }),
   2: tables => ({ ...tables, investmentPrices: [], holdingObservations: [], portfolioLinks: [] }),
+  3: tables => ({...tables,cashFlowRecords:[],protectionPolicies:[]}),
 };
 
 export async function createBackup(db: WealthDb, now: Date = new Date()): Promise<BackupEnvelope> {
@@ -121,6 +122,10 @@ export async function inspectBackup(json: string): Promise<{ envelope: BackupEnv
   const linkAssets=new Set<string>(),linkPositions=new Set<string>();
   if(prices.data.some(p=>!instrumentIds.has(p.instrumentId))||observations.data.some(o=>!instrumentIds.has(o.instrumentId)||!accountIds.has(o.accountId)))throw new BackupError("invalid_format","Invalid portfolio observation reference.");
   for(const l of links.data){const key=JSON.stringify([l.accountId,l.instrumentId]);if(!assetIds.has(l.assetId)||!accountIds.has(l.accountId)||!instrumentIds.has(l.instrumentId)||linkAssets.has(l.assetId)||linkPositions.has(key))throw new BackupError("invalid_format","Invalid or duplicate portfolio link.");linkAssets.add(l.assetId);linkPositions.add(key);}
+  const cashShape=RecordShape.extend({name:z.string(),kind:z.enum(["income","expense","tax","debt_payment","investment","withdrawal","transfer"]),amount:nonnegative,category:z.string(),date:dateShape,mode:z.enum(["actual","monthly_plan"]),endDate:dateShape.nullable().optional(),essential:z.boolean(),source:z.string()});
+  const policyShape=RecordShape.extend({name:z.string(),kind:z.enum(["term_life","health","disability","other"]),provider:z.string(),cover:nonnegative,annualPremium:nonnegative,startDate:dateShape,endDate:dateShape,insured:z.string(),notes:z.string()});
+  if(!z.array(cashShape).safeParse(full.cashFlowRecords).success||!z.array(policyShape).safeParse(full.protectionPolicies).success)throw new BackupError("invalid_format","Invalid planning records.");
+  try{for(const row of full.cashFlowRecords as CashFlowRecord[])validateCashFlow(row);for(const row of full.protectionPolicies as ProtectionPolicy[])validatePolicy(row);}catch(e){throw new BackupError("invalid_format","Invalid planning records: "+(e as Error).message);}
   const counts: Record<string, number> = {};
   for (const t of BACKUP_TABLES) counts[t] = full[t].length;
   return { envelope: { ...env, tables: full, checksum: await sha256Hex(stableStringify(full)), schemaVersion: DB_SCHEMA_VERSION }, summary: { schemaVersion: env.schemaVersion, createdAt: env.createdAt, counts } };

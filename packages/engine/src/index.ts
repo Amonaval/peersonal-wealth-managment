@@ -6,3 +6,4 @@ export * from "./networth";
 export * from "./investment";
 export * from "./portfolio";
 export * from "./asset-intelligence";
+export * from "./planning";

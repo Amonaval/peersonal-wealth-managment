@@ -2,7 +2,7 @@ import Dexie, { type Table } from "dexie";
 import type { TableRecordMap } from "@wealth/domain";
 
 /** Current Dexie schema version. Bump together with a migration in `migrations.ts` and docs/ARCHITECTURE.md. */
-export const DB_SCHEMA_VERSION = 3;
+export const DB_SCHEMA_VERSION = 4;
 
 export class WealthDb extends Dexie {
   profiles!: Table<TableRecordMap["profiles"], string>;
@@ -23,6 +23,9 @@ export class WealthDb extends Dexie {
   holdingObservations!: Table<TableRecordMap["holdingObservations"], string>;
   portfolioLinks!: Table<TableRecordMap["portfolioLinks"], string>;
 
+  cashFlowRecords!: Table<TableRecordMap["cashFlowRecords"], string>;
+  protectionPolicies!: Table<TableRecordMap["protectionPolicies"], string>;
+
   constructor(name = "wealth-os") {
     super(name);
     this.version(1).stores({
@@ -38,5 +41,6 @@ export class WealthDb extends Dexie {
     });
     this.version(2).stores({ investmentAccounts: "id, profileId", instruments: "id, &key", investmentEvents: "id, accountId, instrumentId, date, &[accountId+externalId]" });
     this.version(3).stores({ investmentPrices: "id, instrumentId, date", holdingObservations: "id, accountId, instrumentId, date", portfolioLinks: "id, &assetId, &[accountId+instrumentId]" });
+    this.version(4).stores({cashFlowRecords:"id, date, mode, kind",protectionPolicies:"id, kind, endDate"});
   }
 }

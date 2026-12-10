@@ -9,6 +9,7 @@
 | UX01 premium experience | Source delivered; lockfile and runtime verification pending |
 | QA01 foundation hardening | Source delivered; independent execution still pending |
 | M04 asset intelligence | Scenario lab source delivered; runtime validation pending |
+| M05 financial planning + scenario UX | Source delivered; runtime and migration checks pending |
 
 ## Risks
 - P0: financial integrity — validate all calculation and import regression cases on a real runtime.
@@ -30,3 +31,5 @@ UX01: dependency manifests changed; lockfile intentionally pending local regener
 QA01: external XLSX normalization fallback, projected ownership/reference validation on apply, restore ledger replay, exact quantity parsing and net-worth guards. User reported successful local UX01 startup and Excel Save As workaround. Remote lockfile remains stale; regenerate after this batch. No verified full QA closure.
 
 M04 adds read-only property, loan prepayment, metals and fixed-income scenario calculations and charts without new dependencies or database changes. QA01 CI run 48545295499 failed frozen install; all later checks skipped. Regenerated lockfile remains absent from main; no independent QA closure claimed.
+
+M05: actual cash-flow records, distinct monthly budgets, user-authored marginal tax schedule, protection register and needs estimate; schema v4 + backup migration. Scenario input preference is local UI configuration. No new dependencies. M04 remote CI run 48549712924 failed; lockfile still pending. No independent runtime validation claimed.

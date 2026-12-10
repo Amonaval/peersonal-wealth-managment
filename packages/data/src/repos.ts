@@ -12,6 +12,8 @@ export function createRepos(db: WealthDb, clock: Clock = systemClock) {
     ownerships: new Repo(db.ownerships, clock),
     transactions: new Repo(db.transactions, clock),
     snapshots: new Repo(db.snapshots, clock),
+    cashFlowRecords: new Repo(db.cashFlowRecords, clock),
+    protectionPolicies: new Repo(db.protectionPolicies, clock),
   };
 }
 export type Repos = ReturnType<typeof createRepos>;

@@ -1,0 +1,25 @@
+import { expect,test } from "@playwright/test";
+test("scenario control preference persists and cash flow records stay out of net worth",async({page})=>{
+ await page.goto("/");
+ const before=await page.getByTestId("net-worth").textContent();
+ await page.getByRole("button",{name:"Settings",exact:true}).click();
+ await page.getByText("Numbers",{exact:true}).click();
+ await expect(page.getByRole("slider",{name:"Illustrative annual return (%) slider"})).toHaveCount(0);
+ await page.reload();await page.getByRole("button",{name:"Settings",exact:true}).click();
+ await expect(page.getByRole("slider",{name:"Illustrative annual return (%) slider"})).toHaveCount(0);
+ await page.getByText("Both",{exact:true}).click();
+ await expect(page.getByRole("slider",{name:"Illustrative annual return (%) slider"})).toBeVisible();
+ await page.getByRole("button",{name:"Financial planning",exact:true}).click();
+ await page.getByRole("button",{name:"Add transaction"}).click();
+ await page.getByLabel("Name",{exact:true}).fill("Synthetic salary");
+ await page.getByLabel("Category",{exact:true}).fill("Employment");
+ await page.getByLabel("Amount (₹)",{exact:true}).fill("100000");
+ await page.getByRole("button",{name:"Save cash flow"}).click();
+ await expect(page.getByRole("cell",{name:"Synthetic salary"})).toBeVisible();
+ await page.getByRole("tab",{name:"Tax estimator"}).click();
+ await expect(page.getByRole("heading",{name:"Estimated tax"})).toBeVisible();
+ await page.getByRole("tab",{name:"Protection"}).click();
+ await expect(page.getByRole("heading",{name:"Independent protection gaps"})).toBeVisible();
+ await page.getByRole("button",{name:"Overview",exact:true}).click();
+ await expect(page.getByTestId("net-worth")).toHaveText(before??"");
+});
