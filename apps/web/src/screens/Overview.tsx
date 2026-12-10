@@ -1,4 +1,4 @@
-import { useState, useContext } from "react";
+import { useState, useContext, useEffect } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Alert, Button, Select, Group, Text } from "@mantine/core";
 import { Plus, Upload } from "lucide-react";
@@ -12,10 +12,12 @@ export function Overview({onNavigate}:{onNavigate:(tab:"registry"|"backup"|"hist
   const masked=useContext(MoneyPrivacy);
   const [profileId, setProfileId] = useState("");
   const [expanded, setExpanded] = useState("");
+  const [calculation, setCalculation] = useState(false);
+  useEffect(()=>{if(masked)setCalculation(false);},[masked]);
   if (!data) return <p>Loading…</p>;
   if (masked) return <><h2>Wealth overview</h2><Card title="Net worth"><div className="big" data-testid="net-worth"><span aria-label="Balance hidden">••••</span></div></Card></>;
   let n: ReturnType<typeof overview>;
-  try { n = overview(data, today(), profileId || undefined); }
+  try { n = overview(data, today(), profileId || undefined, calculation); }
   catch {
     return <><h2>Wealth overview</h2><Alert color="red" role="alert" title="Household totals are unavailable">
       Review recorded balances for values outside the supported money range. Your records remain available in the registry.
@@ -32,7 +34,7 @@ export function Overview({onNavigate}:{onNavigate:(tab:"registry"|"backup"|"hist
     {data.portfolio.links.some(l=>!l.deletedAt) && <p className="muted">Explicitly linked assets use ledger quantities and dated prices; unlinked positions are not added.</p>}
     {data.assets.every(a => a.deletedAt) && data.liabilities.every(a => a.deletedAt) && <Card title="Make this workspace yours"><Text c="dimmed" mb="md">Add your first asset or import a Wealth OS workbook.</Text><Group><Button leftSection={<Upload size={16}/>} disabled={masked} onClick={()=>onNavigate("backup")}>Import Excel</Button><Button variant="default" disabled={masked} onClick={()=>onNavigate("registry")}>Add first asset</Button></Group></Card>}
     <div className="metric-grid dashboard-metrics">
-      <Card title="Net worth"><div className="big" data-testid="net-worth"><Money value={n.netWorth}/></div><p className="muted">Valued assets minus outstanding liabilities.</p><WealthProvenance data={data} result={n} profileId={profileId} onReview={()=>onNavigate("portfolio")}/></Card>
+      <Card title="Net worth"><div className="big" data-testid="net-worth"><Money value={n.netWorth}/></div><p className="muted">Valued assets minus outstanding liabilities.</p><WealthProvenance data={data} result={n} profileId={profileId} opened={calculation} onOpenChange={setCalculation} onReview={()=>onNavigate("portfolio")} onRegistry={()=>onNavigate("registry")}/></Card>
       <Card title="Total assets"><div className="big"><Money value={n.totalAssets}/></div><p className="muted">{c.assetsCounted} valued assets; insurance cover excluded.</p></Card>
       <Card title="Liabilities"><div className="big"><Money value={n.totalLiabilities}/></div><p className="muted">Latest recorded outstanding amounts.</p></Card>
       <Card title="Liquid assets"><div className="big"><Money value={n.byLiquidity.liquid}/></div><p className="muted">Assets you classified as liquid; not necessarily cash.</p></Card>

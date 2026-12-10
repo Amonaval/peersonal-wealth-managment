@@ -45,3 +45,5 @@ before choosing **Reload to update**.
 
 ## M07A — View calculation
 On Overview, choose View calculation beneath Net worth. Included shows effective recorded balances, dates, sources, ownership and contributions; Excluded shows why a subject did not enter the total. Portfolio reconciliation shows replaced manual observations and unlinked positions (whole-position amounts, not profile shares). Review portfolio links opens the existing mapping screen. Do not add a manual aggregate that already represents these holdings. Hide balances removes the detail view. See [synthetic walkthrough](examples/m07a-validation.md).
+
+M07A review hardening: the calculation drawer distinguishes pre-acquisition observations and ledger-derived closed-position zero, provides same-class household overlap hints without automatic deductions, and inspects unlinked positions on demand when no links are active. Runtime verification remains pending; see the M07A mission record.

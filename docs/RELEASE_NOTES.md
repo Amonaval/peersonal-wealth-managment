@@ -31,3 +31,5 @@ Configurable slider/numeric/both inputs, monthly actual cash flow and separate r
 
 ## M06 — Retirement & phased FIRE
 Multi-stage timeline, accessible and locked capital, obligations, deterministic funding/reserve analysis, minimum corpus, earliest feasible final-stage age, pinned scenario comparison, selectable sequence shock and seeded simulation percentiles; generic EPF/PPF/NPS/SSY accumulation. Read-only explicit asset and budget prefill, slider/number preference, scenario JSON import/export. Engine exact-source strict compile and 14-group isolated harness passed; See the later QA02 entry for executed workspace and browser evidence.
+
+M07A review hardening: the calculation drawer distinguishes pre-acquisition observations and ledger-derived closed-position zero, provides same-class household overlap hints without automatic deductions, and inspects unlinked positions on demand when no links are active. Runtime verification remains pending; see the M07A mission record.

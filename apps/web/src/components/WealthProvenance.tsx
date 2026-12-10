@@ -2,24 +2,26 @@ import { useState } from "react";
 import { Alert, Badge, Button, Drawer, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { ListChecks } from "lucide-react";
 import { formatUnits } from "@wealth/domain";
-import type { WealthContribution } from "@wealth/engine";
+import { latestValuations, type WealthContribution } from "@wealth/engine";
 import { Money } from "@wealth/ui";
 import type { overview, wealthData } from "../wealth";
 
 const reasons: Record<WealthContribution["status"], string> = {
   included: "Counted", archived: "Archived", future: "After calculation date",
   excluded_class: "Class excluded from wealth", missing_class: "Missing or invalid class",
-  missing_value: "No eligible effective valuation", unassigned: "Ownership missing or invalid",
+  missing_value: "No eligible effective valuation", before_acquisition: "Observation predates acquisition", unassigned: "Ownership missing or invalid",
   zero_share: "No share in selected profile",
 };
 
-export function WealthProvenance({ data, result, profileId, onReview }: {
+export function WealthProvenance({ data, result, profileId, opened, onOpenChange, onReview, onRegistry }: {
   data: Awaited<ReturnType<typeof wealthData>>;
   result: ReturnType<typeof overview>;
   profileId: string;
+  opened: boolean;
+  onOpenChange: (opened: boolean) => void;
   onReview: () => void;
+  onRegistry: () => void;
 }) {
-  const [opened, setOpened] = useState(false);
   const [showExcluded, setShowExcluded] = useState(false);
   const assets = new Map(data.assets.map(a => [a.id, a.name]));
   const debts = new Map(data.liabilities.map(l => [l.id, l.name]));
@@ -30,9 +32,16 @@ export function WealthProvenance({ data, result, profileId, onReview }: {
   const included = result.contributions.filter(c => c.status === "included");
   const excluded = result.contributions.filter(c => c.status !== "included");
   const rows = showExcluded ? excluded : included;
+  const activeLinks = new Set(data.portfolio.links.filter(l => !l.deletedAt).map(l => l.assetId));
+  const openKinds = new Set<string>([...result.linkEvidence.flatMap(e=>e.position && e.position.units > 0 ? [e.position.kind] : []), ...result.unlinkedPositions.filter(p=>p.units > 0).map(p=>p.kind)]);
+  const manual = latestValuations(opened ? data.valuations : [], result.asOf);
+  const candidates = data.assets.flatMap(a=>{
+    const mark=manual.get(a.id);
+    return !a.deletedAt && !activeLinks.has(a.id) && openKinds.has(a.classKey) && mark && (!a.acquisitionDate || mark.asOf >= a.acquisitionDate) ? [{asset:a,mark}] : [];
+  });
   return <>
-    <Button variant="subtle" size="compact-sm" leftSection={<ListChecks size={16}/>} onClick={() => setOpened(true)}>View calculation</Button>
-    {opened && <Drawer opened onClose={() => setOpened(false)} title="Net worth calculation" position="right" size="lg">
+    <Button variant="subtle" size="compact-sm" leftSection={<ListChecks size={16}/>} onClick={() => onOpenChange(true)}>View calculation</Button>
+    {opened && <Drawer opened onClose={() => onOpenChange(false)} title="Net worth calculation" position="right" size="lg">
       <Stack gap="md">
         <Text size="sm" c="dimmed">As of {result.asOf} · {profileId ? "Economic share: " + (data.profiles.find(p => p.id === profileId)?.name ?? "Selected profile") : "Household"}</Text>
         <Paper withBorder p="md">
@@ -54,10 +63,11 @@ export function WealthProvenance({ data, result, profileId, onReview }: {
               <Badge variant="light" color={c.status === "included" ? "teal" : "gray"}>{reasons[c.status]}</Badge>
             </Group>
             <Text size="sm">{c.subjectType === "liability" ? "Debt subtracted" : "Asset contribution"}: <Money value={c.contribution}/></Text>
-            <Text size="sm">Recorded effective value: {c.recorded === null ? "Unavailable" : <Money value={c.recorded}/>}</Text>
+            <Text size="sm">Recorded observation: {c.recorded === null ? "Unavailable" : <Money value={c.recorded}/>}</Text>
             <Text size="xs" c="dimmed" style={{overflowWrap:"anywhere"}}>{c.asOf ?? "No eligible date"} · {c.source ?? "No eligible source"}{c.kind ? " · " + c.kind : ""}{c.ownershipBps !== undefined ? " · " + c.ownershipBps / 100 + "% share" : ""}{c.stale ? " · stale" : ""}</Text>
           </Stack>
         </Paper>)}
+        <Button variant="default" onClick={() => { onOpenChange(false); onRegistry(); }}>Review registry records</Button>
         <Title order={4}>Portfolio reconciliation</Title>
         <Text size="sm" c="dimmed">Portfolio evidence below uses whole-position values, not the selected ownership share. Manual history is retained. Unlinked holdings are never added; other manual aggregates may overlap and require your review.</Text>
         {result.portfolioIssues.length > 0 && <Alert color="orange">{result.portfolioIssues.join(" · ")}</Alert>}
@@ -76,7 +86,8 @@ export function WealthProvenance({ data, result, profileId, onReview }: {
           {p.price && <Text size="xs" c="dimmed">{p.price.date} · {p.price.source}{p.stale ? " · stale price" : ""}</Text>}
         </Paper>)}
         {!result.linkEvidence.length && !result.unlinkedPositions.length && !result.portfolioReviewUnavailable && <Text size="sm" c="dimmed">No active links or unlinked open positions.</Text>}
-        <Button variant="default" onClick={() => { setOpened(false); onReview(); }}>Review portfolio links</Button>
+        {candidates.length > 0 && <Stack gap="xs"><Text fw={600}>Household records to review for possible overlap</Text><Text size="sm" c="dimmed">Same asset class only; this does not establish that two records represent the same holding. No value is deducted automatically.</Text>{candidates.map(({asset,mark})=><Paper key={asset.id} withBorder p="sm"><Text>{asset.name}</Text><Text size="sm">Possible overlap: <Money value={mark.value}/> · {mark.asOf} · {mark.source}</Text></Paper>)}</Stack>}
+        <Button variant="default" onClick={() => { onOpenChange(false); onReview(); }}>Review portfolio links</Button>
         <Text size="xs" c="dimmed">Cash-flow plans, investment cash flows and copied scenario assumptions are not additional balances. Historical debt, ownership and link versions cannot be reconstructed from this view.</Text>
       </Stack>
     </Drawer>}

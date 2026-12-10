@@ -29,3 +29,5 @@ independent runtime, financial, data, security and visual checks.
 - A moderate legacy Node-side dependency advisory remains tracked in the audit.
 
 - M07A cannot establish whether separate manual aggregate assets represent the same underlying holdings; user review remains required. Runtime and large-ledger performance validation are pending.
+
+M07A review hardening: the calculation drawer distinguishes pre-acquisition observations and ledger-derived closed-position zero, provides same-class household overlap hints without automatic deductions, and inspects unlinked positions on demand when no links are active. Runtime verification remains pending; see the M07A mission record.

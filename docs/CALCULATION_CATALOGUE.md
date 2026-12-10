@@ -60,3 +60,5 @@ Sequence stress: replace the same single annual return at selected early age ver
 
 ## M07A — C-NW-1 contribution evidence (additive read model)
 The net-worth formula and integer-paise ownership rounding are unchanged. Included asset evidence sums to total assets; included positive debt evidence sums to total liabilities; excluded subjects contribute zero. Latest eligible manual marks are retained for link explanation, not added. Conflicting active links are excluded from effective marks; no arbitrary winner and no manual fallback. Unlinked open positions are disclosed separately. See [independent oracle](examples/m07a-validation.md) and [tests](../packages/engine/src/wealth-links.test.ts).
+
+M07A review hardening: the calculation drawer distinguishes pre-acquisition observations and ledger-derived closed-position zero, provides same-class household overlap hints without automatic deductions, and inspects unlinked positions on demand when no links are active. Runtime verification remains pending; see the M07A mission record.

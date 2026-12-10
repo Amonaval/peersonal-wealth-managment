@@ -34,7 +34,13 @@ test("manual price, reconciliation and explicit dashboard link",async({page})=>{
  await add.getByLabel("Current value").fill("900");
  await add.getByRole("button",{name:"Add asset"}).click();
  await expect(page.getByRole("cell",{name:"Manual test equity",exact:true})).toBeVisible();
- await page.getByRole("button",{name:"Portfolio intelligence",exact:true}).click();
+ await page.getByRole("button",{name:"Overview",exact:true}).click();
+ await expect(page.getByTestId("net-worth")).toHaveText("₹900");
+ await page.getByRole("button",{name:"View calculation"}).click();
+ const beforeLink=page.getByRole("dialog",{name:"Net worth calculation"});
+ await expect(beforeLink.getByText(/Unlinked — excluded:/)).toContainText("₹1,200");
+ await expect(beforeLink.getByText(/Possible overlap:/)).toContainText("₹900");
+ await beforeLink.getByRole("button",{name:"Review portfolio links"}).click();
  await page.getByLabel("Portfolio account").selectOption({label:"Test account"});
  await page.getByLabel("Portfolio instrument").selectOption({label:"Test instrument"});
  await page.getByLabel("Manual asset").selectOption({label:"Manual test equity"});
@@ -57,4 +63,10 @@ test("manual price, reconciliation and explicit dashboard link",async({page})=>{
  await page.getByRole("button",{name:"Wealth history",exact:true}).click();
  await page.getByRole("button",{name:"Capture today's snapshot"}).click();
  await expect(page.getByRole("button",{name:"Today's snapshot saved"})).toBeDisabled();
+ await page.getByRole("button",{name:"Portfolio intelligence",exact:true}).click();
+ page.once("dialog",d=>d.accept());
+ await page.getByRole("button",{name:"Unlink",exact:true}).click();
+ await expect(page.getByText("Link removed.")).toBeVisible();
+ await page.getByRole("button",{name:"Overview",exact:true}).click();
+ await expect(page.getByTestId("net-worth")).toHaveText("₹900");
 });

@@ -21,10 +21,14 @@ export interface LinkEvidence {
 }
 
 /** Replace, never append to a manual balance. Ambiguous active mappings fail closed on both sides. */
-export function resolveWealthLinks(data: WealthLinkInput, date: string) {
+export function resolveWealthLinks(data: WealthLinkInput, date: string, inspect = true) {
   const active = data.links.filter(l => !l.deletedAt);
   const linked = new Set(active.map(l => l.assetId));
   const valuations = data.valuations.filter(v => !linked.has(v.assetId));
+  if (!active.length && !inspect) return {
+    valuations, issues: [] as string[], links: [] as LinkEvidence[],
+    reviewUnavailable: false, unlinked: [] as Position[],
+  };
   const manual = latestValuations(data.valuations, date);
   const issues: string[] = [];
   const links: LinkEvidence[] = [];
@@ -80,7 +84,7 @@ export function resolveWealthLinks(data: WealthLinkInput, date: string) {
     valuations.push({
       id: "ledger:" + link.id, assetId: asset.id,
       asOf: position.units === 0 ? date : position.price!.date, value: position.value,
-      kind: "manual", source: "linked ledger: " + (position.price?.source ?? "closed position"),
+      kind: "manual", source: "linked ledger: " + (position.units === 0 ? "closed position" : position.price!.source),
       version: 1, createdAt: link.createdAt, updatedAt: link.updatedAt,
     });
   }

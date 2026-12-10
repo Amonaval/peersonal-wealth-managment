@@ -150,3 +150,5 @@ Check remote HEAD and local edits. Read the affected guide, the
 [decision log](docs/DECISIONS.md). Use synthetic data and test the normal entry
 point. Follow the [knowledge-sync checklist](docs/codebase/10_EXTENSION_PLAYBOOK.md).
 See [QA02 evidence](docs/audits/QA02_ENGINEERING_AUDIT.md) before claiming verification.
+
+M07A review hardening: the calculation drawer distinguishes pre-acquisition observations and ledger-derived closed-position zero, provides same-class household overlap hints without automatic deductions, and inspects unlinked positions on demand when no links are active. Runtime verification remains pending; see the M07A mission record.

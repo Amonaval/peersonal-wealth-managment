@@ -42,7 +42,7 @@ export interface AssetLine {
   stale: boolean;
 }
 
-export type ContributionStatus = "included" | "archived" | "future" | "excluded_class" | "missing_class" | "missing_value" | "unassigned" | "zero_share";
+export type ContributionStatus = "included" | "archived" | "future" | "excluded_class" | "missing_class" | "missing_value" | "before_acquisition" | "unassigned" | "zero_share";
 
 /** Read-only evidence from the very branches that calculate wealth. Debt contributions are positive amounts to subtract. */
 export interface WealthContribution {
@@ -154,6 +154,7 @@ export function netWorth(input: NetWorthInput): NetWorthResult {
     evidence.ownershipBps = s;
     if (s === 0) { evidence.status = "zero_share"; continue; }
     if (!v || (a.acquisitionDate && v.asOf < a.acquisitionDate)) {
+      if (v) evidence.status = "before_acquisition";
       unvalued.push(a.id);
       continue;
     }

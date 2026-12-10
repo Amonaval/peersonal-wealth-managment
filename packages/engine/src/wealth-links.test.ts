@@ -69,3 +69,36 @@ it("explains exclusions and exact per-item ownership scaling of assets and debt"
   expect([profile.totalAssets,profile.totalLiabilities,profile.netWorth]).toEqual([60_000_000,100_000_000,-40_000_000]);
   expect(profile.contributions.find(c => c.subjectId === "stock")?.ownershipBps).toBe(5000);
 });
+
+it("rejects one asset mapped to multiple positions without selecting a winner",()=>{
+  const data=fixture();
+  data.links.push({...data.links[0]!,id:"second-link",instrumentId:"other"});
+  const r=calculate(data);
+  expect(r.linked.links.map(e=>e.status)).toEqual(["conflict","conflict"]);
+  expect(r.nw.totalAssets).toBe(730_000_000);
+});
+it("distinguishes observations predating acquisition from missing observations",()=>{
+  const data=fixture();
+  data.assets.push({...asset("early","cash"),acquisitionDate:"2026-12-10"});
+  data.valuations.push(mark("early-mark","early",123,"2026-12-09"));
+  expect(calculate(data).nw.contributions.find(c=>c.subjectId==="early")).toMatchObject({status:"before_acquisition",recorded:123,contribution:0,asOf:"2026-12-09",sourceId:"early-mark"});
+});
+it("keeps unlinked replay optional and separate from snapshot-blocking issues",()=>{
+  const data=fixture();
+  data.links=[];
+  expect(resolveWealthLinks(data,date,false).unlinked).toEqual([]);
+  expect(resolveWealthLinks(data,date,true).unlinked).toHaveLength(2);
+  data.events.push(data.events[0]!);
+  const normal=resolveWealthLinks(data,date,false), inspected=resolveWealthLinks(data,date,true);
+  expect(normal.reviewUnavailable).toBe(false);
+  expect(inspected.reviewUnavailable).toBe(true);
+  expect(inspected.issues).toEqual([]);
+  expect(inspected.valuations).toEqual(normal.valuations);
+});
+it("identifies a closed position as ledger-derived zero, not a price observation",()=>{
+  const data=fixture();
+  data.events.push({...data.events[0]!,id:"sale",externalId:"sale",kind:"sell",sequence:1,gross:paise(120_000_000)});
+  const r=calculate(data);
+  expect(r.nw.contributions.find(c=>c.subjectId==="stock")).toMatchObject({status:"included",recorded:0,contribution:0,source:"linked ledger: closed position"});
+  expect(r.nw.totalAssets).toBe(730_000_000);
+});

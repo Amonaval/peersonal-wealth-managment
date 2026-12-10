@@ -113,3 +113,5 @@ Format: ID · decision · alternatives · rationale · consequences. Status: ✅
 - Emit evidence in the canonical wealth calculation, not a second financial engine. Keep provenance transient; no new schema or dependency.
 - Ambiguous active link mappings fail closed. Do not infer overlap from names, amounts or asset classes. Whole-position evidence is separate from economic-share contributions.
 - Unlinked position review is informational; failed ledger replay blocks capture only when active links require it. Masking removes the drawer.
+
+M07A review hardening: the calculation drawer distinguishes pre-acquisition observations and ledger-derived closed-position zero, provides same-class household overlap hints without automatic deductions, and inspects unlinked positions on demand when no links are active. Runtime verification remains pending; see the M07A mission record.

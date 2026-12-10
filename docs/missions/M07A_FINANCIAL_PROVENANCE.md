@@ -43,3 +43,19 @@ aggregate overlap detection. Future/superseded valuation history remains in the
 registry; the drawer explains effective observations and excluded subjects,
 not every historical mark. Ledger evidence uses full position values even in
 profile view. Large-ledger performance needs runtime measurement.
+
+## Review hardening
+
+Preserved the concurrently delivered M07A head e328a686b430697e21afe8eaa042eac135cccb98;
+this follow-up refines the same workflow rather than replacing it.
+Pre-acquisition observations now have a distinct exclusion reason; closed
+ledger positions identify ledger-derived zero rather than a price source.
+Same-class manual records are surfaced as household review hints, never as
+proven duplicates or deductions. Registry navigation is available in the drawer.
+With no active links, ordinary overview/snapshot/scenario reads skip ledger
+replay; opening the drawer inspects unlinked positions. Masking closes the drawer.
+Four additional engine regression cases and pre-link/unlink browser assertions
+are authored, not executed. Existing cash-flow and retirement isolation cases
+remain required. Independent integer arithmetic checked ₹85L − ₹20L = ₹65L
+and the erroneous ₹78L double-count case; this is not engine execution.
+Runtime verification remains pending.

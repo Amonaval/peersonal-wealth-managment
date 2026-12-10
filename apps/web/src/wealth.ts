@@ -23,8 +23,8 @@ export async function wealthData() {
   });
 }
 
-export function overview(data: Awaited<ReturnType<typeof wealthData>>, asOf: string, profileId?: string) {
-  const linked = linkedValuations(data.portfolio, asOf);
+export function overview(data: Awaited<ReturnType<typeof wealthData>>, asOf: string, profileId?: string, inspect = false) {
+  const linked = linkedValuations(data.portfolio, asOf, inspect);
   const nw = netWorth({ ...data, valuations: linked.valuations, asOf, profileId });
   const byLiquidity = { liquid: paise(0), semi_liquid: paise(0), illiquid: paise(0) };
   const byAsset = new Map(data.assets.map(a => [a.id, a]));
