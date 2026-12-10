@@ -1,5 +1,5 @@
 import { createRepos, type WealthDb } from "@wealth/data";
-import { isInvestmentDate, paise, parseRupeesString, type Asset, type Liability, type Valuation, type Paise } from "@wealth/domain";
+import { isInvestmentDate, parseRupeesString, type Asset, type Liability, type Valuation, type Paise } from "@wealth/domain";
 import { latestValuations } from "@wealth/engine";
 
 export type BalanceRow =

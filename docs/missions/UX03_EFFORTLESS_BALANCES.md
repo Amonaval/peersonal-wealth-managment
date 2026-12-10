@@ -30,3 +30,7 @@ and mobile save. Current CI and actual screenshot inspection pending.
 No new dependencies or schema. Broker-specific import/refinement across
 asset classes or linked positions deferred pending redacted real files and
 explicit reconciliation design. No novice usability or startup claims.
+
+Initial CI 48658382389 passed install/typecheck; unused-import lint defect
+corrected. User requested batched checks rather than per-push CI. No rerun
+requested; authored regression cases remain available for the next review.
