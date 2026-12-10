@@ -18,3 +18,6 @@ Create an account with owner, register an instrument, select both and record eve
 
 ## Portfolio intelligence (M03)
 Choose instrument and enter observed price per unit with date/source. Select analysis date for position values, gains and household XIRR. Record closing statement units for reconciliation on their own date. Link a matching manual asset to a selected account/instrument only if it represents exactly those holdings; remove overlap manually. Dashboard substitutes ledger valuation, never adds the position a second time. Unlink to restore manual valuations. For synthetic walkthrough see docs/examples/portfolio-validation.md.
+
+## M04 — Asset intelligence
+Open Asset intelligence from the sidebar. Choose Real estate, Prepayment, Gold & silver or Fixed income. Start with synthetic defaults; select a recorded property/loan to copy values into the property model. Review dates, debt tenure, costs, basis, rent, appreciation, taxes and alternative return; selections are not automatic loan links. Read the separate financial, risk/liquidity and lifestyle lenses. Use Export scenario to save assumptions and outputs as JSON. Scenario state is temporary, does not alter your actual wealth, and is not included in the database backup. For deterministic examples see docs/examples/m04-validation.md.

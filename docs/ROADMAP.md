@@ -29,7 +29,10 @@ Mantine light-first shell and shared primitives, responsive sidebar, ECharts, re
 ## QA01 — Foundation hardening
 Source-level fixes for external XLSX compatibility, transactional reference/ownership validation, backup replay, date/class/ownership guards, and regression coverage. Independent execution and audit remain required before declaring a verified baseline.
 
-## P2 — Deep intelligence (M04–M09, order flexible)
+## M04 — Asset intelligence
+Read-only scenario lab delivered in source: rental purchase vs investing, home buy vs rent, keep vs sell, prepayment vs investing, gold/silver vehicles and fixed-rate deposits. Three separate property lenses, sensitivity, explicit assumption inputs, exports and regression tests. Runtime verification pending. See missions/M04_ASSET_INTELLIGENCE.md.
+
+## P2 — Remaining deep intelligence (M05–M09, order flexible)
 Real estate (3 lenses + scenarios) · Gold/precious metals · Retirement & protection hub · Tax intelligence (versioned rules) · Goals & obligations · Rebalancing (4 scopes) · FIRE / phased retirement + Monte Carlo · Decision simulator · Wealth attribution · Decision/thesis journal.
 - **Dependencies:** reference data verified for each domain; goal allocation model; engine catalogue entries with golden tests per feature before UI.
 - **Acceptance (each):** documented formulas; scenario sliders/assumptions editable and shown; unverified rules disclosed; no merged "single score" for real-estate lenses.

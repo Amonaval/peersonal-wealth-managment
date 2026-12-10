@@ -8,6 +8,7 @@
 | M03 portfolio intelligence/reconciliation | Implemented subset; QA pending |
 | UX01 premium experience | Source delivered; lockfile and runtime verification pending |
 | QA01 foundation hardening | Source delivered; independent execution still pending |
+| M04 asset intelligence | Scenario lab source delivered; runtime validation pending |
 
 ## Risks
 - P0: financial integrity — validate all calculation and import regression cases on a real runtime.
@@ -27,3 +28,5 @@ M02 CI passed install/typecheck, failed lint (five findings fixed in M03); subse
 UX01: dependency manifests changed; lockfile intentionally pending local regeneration with user approval. Frozen CI will fail until updated. M03 bonus-lot missing sequence fixed; no full QA closure claimed.
 
 QA01: external XLSX normalization fallback, projected ownership/reference validation on apply, restore ledger replay, exact quantity parsing and net-worth guards. User reported successful local UX01 startup and Excel Save As workaround. Remote lockfile remains stale; regenerate after this batch. No verified full QA closure.
+
+M04 adds read-only property, loan prepayment, metals and fixed-income scenario calculations and charts without new dependencies or database changes. QA01 CI run 48545295499 failed frozen install; all later checks skipped. Regenerated lockfile remains absent from main; no independent QA closure claimed.

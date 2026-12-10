@@ -14,3 +14,6 @@ Mantine shell, cards, alerts and progress, light default, appearance switch, ECh
 
 ## QA01 — Foundation hardening (runtime verification pending)
 Targeted XLSX compatibility retry, clearer import errors, atomic projected-state guards, backup ledger replay, precise quantity parsing and net-worth date/class/ownership guards. Regression cases authored. Lockfile regeneration still required.
+
+## M04 — Asset intelligence (runtime verification pending)
+Mantine/ECharts scenario workspace: rental purchase, buy vs rent, keep vs sell, prepay vs invest, gold/silver vehicle comparison, cumulative and payout deposits. Equal-budget projections, property sensitivity and separate lifestyle/risk lenses, user-entered assumptions, read-only property/loan prefill, JSON scenario exports and engine regression coverage. No dependencies/schema changes, no verified tax rates, no writes to actual net worth.

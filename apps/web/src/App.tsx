@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AppShell,Burger,Group,Button,NavLink,Text,Title,Stack,ActionIcon,useMantineColorScheme,Tooltip } from "@mantine/core";
-import { LayoutDashboard,Wallet,ChartNoAxesCombined,ChartPie,History as HistoryIcon,Users,Database,BookOpen,Sun,Moon,ShieldCheck,Eye,EyeOff } from "lucide-react";
+import { LayoutDashboard,Wallet,ChartNoAxesCombined,ChartPie,History as HistoryIcon,Users,Database,BookOpen,Sun,Moon,ShieldCheck,Eye,EyeOff,Building2 } from "lucide-react";
+import { AssetIntelligence } from "./screens/AssetIntelligence";
 import { MoneyPrivacy } from "@wealth/ui";
 import { Registry } from "./screens/Registry";
 import { Backup } from "./screens/Backup";
@@ -9,8 +10,8 @@ import { History } from "./screens/History";
 import { Portfolio } from "./screens/Portfolio";
 import { Investments } from "./screens/Investments";
 import { Ownerships } from "./screens/Ownerships";
-type Tab="overview"|"registry"|"investments"|"portfolio"|"history"|"ownership"|"backup"|"guide";
-const nav=[{key:"overview",label:"Overview",Icon:LayoutDashboard},{key:"registry",label:"Assets & liabilities",Icon:Wallet},{key:"investments",label:"Investments",Icon:ChartNoAxesCombined},{key:"portfolio",label:"Portfolio intelligence",Icon:ChartPie},{key:"history",label:"Wealth history",Icon:HistoryIcon},{key:"ownership",label:"Ownership",Icon:Users},{key:"backup",label:"Backup & export",Icon:Database},{key:"guide",label:"Guide & What's new",Icon:BookOpen}] as const;
+type Tab="overview"|"registry"|"investments"|"portfolio"|"history"|"ownership"|"backup"|"guide"|"asset_intelligence";
+const nav=[{key:"overview",label:"Overview",Icon:LayoutDashboard},{key:"registry",label:"Assets & liabilities",Icon:Wallet},{key:"investments",label:"Investments",Icon:ChartNoAxesCombined},{key:"portfolio",label:"Portfolio intelligence",Icon:ChartPie},{key:"history",label:"Wealth history",Icon:HistoryIcon},{key:"asset_intelligence",label:"Asset intelligence",Icon:Building2},{key:"ownership",label:"Ownership",Icon:Users},{key:"backup",label:"Backup & export",Icon:Database},{key:"guide",label:"Guide & What's new",Icon:BookOpen}] as const;
 export function App(){
  const [tab,setTab]=useState<Tab>("overview"),[opened,setOpened]=useState(false),[privateMode,setPrivateMode]=useState(false);
  const {colorScheme,toggleColorScheme}=useMantineColorScheme();
@@ -21,12 +22,12 @@ export function App(){
  <Group gap="sm" wrap="nowrap"><Burger opened={opened} onClick={()=>setOpened(v=>!v)} hiddenFrom="sm" size="sm" aria-label="Toggle navigation"/><div className="brand-mark"><ChartNoAxesCombined size={22}/></div><Title order={1} size="h3" className="brand-word" aria-label="Wealth OS">wealth<span>.</span></Title><Text visibleFrom="md" size="sm" c="dimmed" ml="md">Workspace / {nav.find(n=>n.key===tab)?.label}</Text></Group>
  <Group gap="xs" wrap="nowrap"><Text visibleFrom="md" size="xs" c="teal" className="local-status"><ShieldCheck size={14}/> Private & local</Text><Button variant="subtle" size="compact-sm" leftSection={privateMode?<Eye size={16}/>:<EyeOff size={16}/>} aria-pressed={privateMode} onClick={()=>{setPrivateMode(v=>!v);if(!privateMode){setTab("overview");setOpened(false);}}}>{privateMode?"Show balances":"Hide balances"}</Button><Tooltip label="Switch appearance"><ActionIcon variant="subtle" size="lg" aria-label="Switch appearance" onClick={()=>toggleColorScheme()}>{colorScheme==="dark"?<Sun size={19}/>:<Moon size={19}/>}</ActionIcon></Tooltip></Group>
  </Group></AppShell.Header>
- <AppShell.Navbar p="md" className="workspace-nav"><Stack gap={5}><Text className="nav-label">WORKSPACE</Text>{nav.slice(0,5).map(navItem)}<Text className="nav-label" mt="xl">MANAGE</Text>{nav.slice(5).map(navItem)}</Stack><div className="sidebar-bottom"><ShieldCheck size={18}/><div><strong>Local workspace</strong><Text size="xs" c="dimmed">Your data stays on this device</Text></div></div></AppShell.Navbar>
+ <AppShell.Navbar p="md" className="workspace-nav"><Stack gap={5}><Text className="nav-label">WORKSPACE</Text>{nav.slice(0,6).map(navItem)}<Text className="nav-label" mt="xl">MANAGE</Text>{nav.slice(6).map(navItem)}</Stack><div className="sidebar-bottom"><ShieldCheck size={18}/><div><strong>Local workspace</strong><Text size="xs" c="dimmed">Your data stays on this device</Text></div></div></AppShell.Navbar>
  <MoneyPrivacy.Provider value={privateMode}><AppShell.Main className="workspace-main"><div className="workspace-content">
  {privateMode&&<p role="status" className="muted">Balance masking is on. This is not an app lock.</p>}
  {tab==="overview"&&<Overview onNavigate={go}/>}
- {tab==="registry"&&<Registry/>}{tab==="investments"&&<Investments/>}{tab==="portfolio"&&<Portfolio/>}{tab==="history"&&<History/>}{tab==="ownership"&&<Ownerships/>}{tab==="backup"&&<Backup/>}
- {tab==="guide"&&<section className="card"><h2>Getting started</h2><p>Import a synthetic Excel profile in Backup & export, or add your own assets. Record prices and transactions in Investments and Portfolio intelligence. Capture dated wealth snapshots, and export JSON backups regularly.</p><h2>What's new — UX01</h2><p>Light-first design, Mantine workspace shell, ECharts allocation, history and portfolio visualisations. Existing local financial workflows are preserved.</p></section>}
+ {tab==="registry"&&<Registry/>}{tab==="investments"&&<Investments/>}{tab==="portfolio"&&<Portfolio/>}{tab==="history"&&<History/>}{tab==="asset_intelligence"&&<AssetIntelligence/>}{tab==="ownership"&&<Ownerships/>}{tab==="backup"&&<Backup/>}
+ {tab==="guide"&&<section className="card"><h2>Getting started</h2><p>Import a synthetic Excel profile in Backup & export, or add your own assets. Record prices and transactions in Investments and Portfolio intelligence. Capture dated wealth snapshots, and export JSON backups regularly.</p><h2>What's new — M04</h2><p>Light-first design, Mantine workspace shell, ECharts allocation, history and portfolio visualisations. Asset intelligence adds real estate, prepayment, precious-metal and fixed-income scenario comparisons. Existing local financial workflows are preserved.</p></section>}
  <footer className="disclaimer">Local record-keeping and educational analysis. Not investment, tax or legal advice. Back up regularly.</footer>
  </div></AppShell.Main></MoneyPrivacy.Provider></AppShell>;
 }

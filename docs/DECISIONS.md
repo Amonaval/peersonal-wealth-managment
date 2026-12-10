@@ -80,3 +80,9 @@ Format: ID · decision · alternatives · rationale · consequences. Status: ✅
 - Preserve ExcelJS; retry only recognized SpreadsheetML namespace variants on a copy using JSZip, already present transitively. Reject unsupported parsing errors with actionable guidance. Do not modify uploaded bytes.
 - Projected import ownership and references must remain valid within one transaction; invalid projections roll back, even if individual rows passed preview. Backup inspection must replay the investment ledger before replacement.
 - Missing/archived classes and invalid profile ownership are excluded and flagged instead of silently counted. Acquisition date bounds apply to historical asset values.
+
+## M04 decisions
+- Read-only scenario lab: copy property and loan records explicitly, no automatic association or writes. Synthetic defaults, never current quotes. JSON scenario export is a report, not database restore. Session assumptions are not persisted or included in wealth backup.
+- Equal-budget comparisons use same initial resources and maximum nonnegative monthly outlay; unused budget grows at an explicit net alternative rate. No simulated borrowing at investment rates. Three property lenses remain separate.
+- No statutory rates without verified reference data. User-entered effective gain/interest/rental taxes are illustrative, not tax liability estimates. Property and loan projections assume fixed rates; no refinance, prepayment charge or floating reset.
+- Metals compare entry markup, annual drag, exit costs, gain tax and simplified annual cash coupon; no issue-specific SGB terms or bond YTM. Fixed deposits use nominal rates, periodic after-tax compounding, non-reinvested payouts and terminal purchasing power.
