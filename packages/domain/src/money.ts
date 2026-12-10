@@ -8,6 +8,7 @@ export type Paise = number & { readonly __brand: "Paise" };
 export function roundPaise(x: number): Paise {
   if (!Number.isFinite(x)) throw new RangeError("roundPaise: non-finite input");
   const r = x < 0 ? -Math.round(-x) : Math.round(x);
+  if (!Number.isSafeInteger(r)) throw new RangeError("roundPaise: outside safe integer range");
   return (r === 0 ? 0 : r) as Paise; // normalise -0
 }
 

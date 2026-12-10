@@ -1,0 +1,38 @@
+import { expect, test } from "@playwright/test";
+
+test("edit asset, append valuation, snapshot, archive and restore", async ({page}) => {
+  await page.goto("/");
+  await page.getByRole("button",{name:"Assets & liabilities"}).click();
+  const add=page.getByRole("form",{name:"Add asset"});
+  await add.getByLabel("Asset name").fill("Synthetic asset");
+  await add.getByLabel("Current value").fill("100000");
+  await add.getByRole("button",{name:"Add asset"}).click();
+  await expect(page.getByRole("cell",{name:"Synthetic asset",exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Edit Synthetic asset"}).click();
+  const edit=page.getByRole("form",{name:"Edit asset"});
+  await edit.getByLabel("Asset name").fill("Edited asset");
+  await edit.getByRole("button",{name:"Save asset"}).click();
+  await expect(page.getByRole("cell",{name:"Edited asset",exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Wealth history"}).click();
+  await page.getByRole("button",{name:"Capture today's snapshot"}).click();
+  await expect(page.getByRole("button",{name:"Today's snapshot saved"})).toBeDisabled();
+  await page.getByRole("button",{name:"Assets & liabilities"}).click();
+  await page.getByRole("button",{name:"Valuations for Edited asset"}).click();
+  const v=page.getByRole("form",{name:"Record valuation"});
+  await v.getByLabel("Value (₹)").fill("125000");
+  await v.getByRole("button",{name:"Record valuation"}).click();
+  await expect(page.getByText("Valuation recorded; earlier values are retained.")).toBeVisible();
+  await page.getByRole("button",{name:"Overview"}).click();
+  await expect(page.getByTestId("net-worth")).toHaveText("₹1,25,000");
+  await page.getByRole("button",{name:"Hide balances"}).click();
+  await expect(page.getByTestId("net-worth")).toHaveText("••••");
+  await page.getByRole("button",{name:"Show balances"}).click();
+  await page.getByRole("button",{name:"Wealth history"}).click();
+  await expect(page.getByRole("cell",{name:"₹1,00,000",exact:true}).first()).toBeVisible();
+  await page.getByRole("button",{name:"Assets & liabilities"}).click();
+  await page.getByRole("button",{name:"Archive Edited asset"}).click();
+  await expect(page.getByRole("cell",{name:"Edited asset",exact:true})).toHaveCount(0);
+  await page.getByLabel("Show archived").check();
+  await page.getByRole("button",{name:"Restore Edited asset"}).click();
+  await expect(page.getByRole("cell",{name:"Edited asset",exact:true})).toBeVisible();
+});

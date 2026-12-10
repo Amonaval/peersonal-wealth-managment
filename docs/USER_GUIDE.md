@@ -1,0 +1,14 @@
+# Using Wealth OS locally
+
+Install using the Node/pnpm versions in package.json, then run pnpm install --frozen-lockfile and pnpm dev.
+
+1. Open Assets & liabilities. Add assets with a class, liquidity, dated valuation and source. Add outstanding loans separately.
+2. Edit metadata or use Valuations to record a new observation; old observations remain. Archive or restore using Show archived.
+3. Use Ownership to add local profiles and assign legal, economic and tax percentages. Each role must total 100%. Profiles do not restrict access. Select a profile on Overview to see its economic share; unassigned records are excluded in a profile view.
+4. Overview shows current recorded balances. Missing valuations are excluded, stale ones flagged. Liquidity is user-classified; not a guarantee of cash access.
+5. Wealth history: capture today's household balances manually. Only one capture per date; no retroactive history or investment-performance inference.
+6. Backup & export: download JSON regularly. Excel is editable but not lossless. Preview imports; re-export before changes if a file or record is stale. Never share a backup publicly.
+7. Hide balances for casual screen viewing; this is not encryption or access control.
+
+## Synthetic validation walkthrough
+In a clean browser profile, add a cash asset of ₹100,000 and a property of ₹500,000 (illiquid), plus ₹200,000 outstanding loan. Expected household net worth ₹400,000; assets ₹600,000, liabilities ₹200,000, liquid ₹100,000. Capture a snapshot; change property valuation to ₹550,000 and confirm the snapshot stays ₹400,000. Archive/restore the property and export/restore JSON. Use a separate test browser profile rather than mixing example balances with your own.

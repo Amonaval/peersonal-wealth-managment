@@ -13,4 +13,7 @@ initDb().then(() => {
       <App />
     </StrictMode>,
   );
+}).catch((error: unknown) => {
+  const root = document.getElementById("root");
+  if (root) root.textContent = "Unable to open local wealth storage. Check browser storage settings before retrying. " + (error instanceof Error ? error.message : "Unknown error");
 });

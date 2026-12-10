@@ -1,0 +1,20 @@
+# Project status
+
+| Mission | State |
+|---|---|
+| M00 foundations | Migrated; Claude reported successful tests, independent rerun pending |
+| M01 trusted wealth foundation | Implemented subset; runtime gates pending; see mission document for remaining scope |
+| M02 investment ledger/import | Planned |
+| M03 portfolio intelligence/reconciliation | Planned |
+| Quality gate 1 | Codex audit after M03 |
+
+## Risks
+- P0: financial integrity — validate all calculation and import regression cases on a real runtime.
+- P0: local browser storage may be evicted; JSON backup is unencrypted, keep securely.
+- P0: imported references/ownership and backup business schema need full validation before public release.
+- P1: snapshots are manual and cannot reconstruct historical holdings or returns.
+- P1: no access isolation between local profiles; mask is not an app lock.
+- P1: public repository; never commit user statements/secrets.
+- P1: dependencies, accessibility, browser support and security review still pending independent execution.
+
+No public launch until statutory/reference data, licensing, privacy and legal gates are resolved.

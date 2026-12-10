@@ -52,3 +52,10 @@ Format: ID · decision · alternatives · rationale · consequences. Status: ✅
 5. Scope growth: protect P1 before P2.
 6. Competitor movement (a India-focused incumbent adding local-first or planning depth).
 7. Bundle size (ExcelJS) on low-end mobile.
+
+## M01 decisions
+- Daily snapshots are explicit immutable household captures, not backdated reconstructions; liability detail remains latest-state.
+- Local ownership profiles are attribution, not permissions. Masking is not security.
+- Use native SVG/bars without a new chart dependency. No DB schema bump: existing snapshots and ownership tables suffice.
+- Reject repeated file application and stale preview writes atomically; full projected-state validation remains a separate integrity task.
+- Mission-based single commit; no task commits. Runtime verification remains mandatory for closure but may be executed by the user or CI.

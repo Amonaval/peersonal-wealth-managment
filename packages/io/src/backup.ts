@@ -76,7 +76,17 @@ export async function inspectBackup(json: string): Promise<{ envelope: BackupEnv
     tables = m(tables);
   }
   const full = {} as Record<BackupTable, unknown[]>;
-  for (const t of BACKUP_TABLES) full[t] = tables[t] ?? [];
+  for (const t of BACKUP_TABLES) {
+    if (!Array.isArray(tables[t])) throw new BackupError("invalid_format", `Missing backup table: ${t}`);
+    const rows = tables[t]!;
+    const ids = new Set<string>();
+    for (const row of rows) {
+      const id = (row as { id: string }).id;
+      if (ids.has(id)) throw new BackupError("invalid_format", `Duplicate record in ${t}: ${id}`);
+      ids.add(id);
+    }
+    full[t] = rows;
+  }
   const counts: Record<string, number> = {};
   for (const t of BACKUP_TABLES) counts[t] = full[t].length;
   return { envelope: { ...env, tables: full, schemaVersion: DB_SCHEMA_VERSION }, summary: { schemaVersion: env.schemaVersion, createdAt: env.createdAt, counts } };

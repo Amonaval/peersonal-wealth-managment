@@ -1,5 +1,6 @@
 import {
   roundPaise,
+  paise,
   type Asset,
   type AssetClassDef,
   type IsoDate,
@@ -61,9 +62,9 @@ function daysBetween(a: IsoDate, b: IsoDate): number {
   return (Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000;
 }
 
-function share(rows: Ownership[] | undefined, subjectId: string, profileId: string | undefined, role: "legal" | "economic" | "tax"): number | null {
+function share(rows: Ownership[] | undefined, subjectId: string, subjectType: "asset" | "liability", profileId: string | undefined, role: "legal" | "economic" | "tax"): number | null {
   if (!profileId) return 1;
-  const mine = (rows ?? []).filter((o) => !o.deletedAt && o.subjectId === subjectId);
+  const mine = (rows ?? []).filter((o) => !o.deletedAt && o.subjectId === subjectId && o.subjectType === subjectType);
   if (mine.length === 0) return null;
   const key = role === "legal" ? "legalBps" : role === "tax" ? "taxBps" : "economicBps";
   return mine.filter((o) => o.profileId === profileId).reduce((s, o) => s + o[key], 0) / 10000;
@@ -78,7 +79,7 @@ export function netWorth(input: NetWorthInput): NetWorthResult {
   for (const v of input.valuations) {
     if (v.deletedAt || v.asOf > asOf) continue;
     const cur = latest.get(v.assetId);
-    if (!cur || v.asOf > cur.asOf || (v.asOf === cur.asOf && v.version > cur.version)) latest.set(v.assetId, v);
+    if (!cur || v.asOf > cur.asOf || (v.asOf === cur.asOf && (v.updatedAt > cur.updatedAt || (v.updatedAt === cur.updatedAt && (v.version > cur.version || (v.version === cur.version && v.id > cur.id)))))) latest.set(v.assetId, v);
   }
 
   const lines: AssetLine[] = [];
@@ -90,7 +91,7 @@ export function netWorth(input: NetWorthInput): NetWorthResult {
   for (const a of input.assets) {
     if (a.deletedAt) continue;
     if (classMap.get(a.classKey)?.countsTowardsNetWorth === false) continue;
-    const s = share(ownerships, a.id, profileId, role);
+    const s = share(ownerships, a.id, "asset", profileId, role);
     if (s === null) {
       unowned.push(a.id);
       continue;
@@ -111,7 +112,7 @@ export function netWorth(input: NetWorthInput): NetWorthResult {
   let totalLiabilities = 0;
   for (const l of input.liabilities) {
     if (l.deletedAt || l.asOf > asOf) continue;
-    const s = share(ownerships, l.id, profileId, role);
+    const s = share(ownerships, l.id, "liability", profileId, role);
     if (s === null) {
       unowned.push(l.id);
       continue;
@@ -122,9 +123,9 @@ export function netWorth(input: NetWorthInput): NetWorthResult {
   const counted = lines.length;
   return {
     asOf,
-    totalAssets: totalAssets as Paise,
-    totalLiabilities: totalLiabilities as Paise,
-    netWorth: (totalAssets - totalLiabilities) as Paise,
+    totalAssets: paise(totalAssets),
+    totalLiabilities: paise(totalLiabilities),
+    netWorth: paise(totalAssets - totalLiabilities),
     lines,
     completeness: { assetsCounted: counted, unvalued, stale, unowned, ratio: counted + unvalued.length === 0 ? 1 : counted / (counted + unvalued.length) },
   };

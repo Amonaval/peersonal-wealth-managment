@@ -8,7 +8,8 @@ Legend: ✅ done & verified · 🔄 in progress · ⏳ planned.
 Objective: robust base that supports the whole vision. Scope: monorepo, tokens/UI primitives, domain types, engine skeleton, Dexie v1 + migration pattern, JSON backup/restore, Excel/CSV framework with preview/idempotent apply, reference-data framework, PWA/offline shell, test infra.
 Deferred: charts, onboarding, snapshots generation, ownership UI, encrypted backups.
 
-## P1 — Usable wealth foundation (M01)
+## P1 — Usable wealth foundation (M01) 🔄
+Implementation delivered in part; independent runtime verification and deferred items tracked in `missions/M01_TRUSTED_WEALTH_FOUNDATION.md`.
 - **Objective:** a person can record and understand their wealth offline.
 - **Scope:** onboarding + sample data; edit/archive/undo for assets & liabilities; custom asset classes UI; valuation history UI; net-worth dashboard with ECharts; allocation views; snapshot generator + trend; manual transactions; basic income/expense/cash-flow; data-quality indicators everywhere; independent health dimensions (no aggregate).
 - **Dependencies:** M00. **Deliverables:** screens above. **Acceptance:** all flows work with network disabled; snapshot totals equal `netWorth` for the date; every dashboard number has an explainer (inputs, source, date, estimated flag).
@@ -30,6 +31,9 @@ Real estate (3 lenses + scenarios) · Gold/precious metals · Retirement & prote
 ## P3 — Advanced platform
 Family collaboration & permissions · optional cloud sync (op-log, RLS, E2EE only with recovery design) · AI explanations (opt-in, BYO key, per-request consent) · market data (after licence review) · Account Aggregator (partner + counsel) · more importers · mobile · international assets/FX.
 - **Gate:** legal/compliance review (SECURITY_PRIVACY_COMPLIANCE §5) before any public launch or any online data processing.
+
+## Quality gates
+Independent Codex/runtime audit after M03 and M06; user local validation between missions. One cohesive commit per mission, see AGENTS.md.
 
 ## Cross-cutting every phase
 Docs updated with code; CALCULATION_CATALOGUE entry before a formula ships; DECISIONS.md for new decisions; no feature marked complete without tests passing and results reported.

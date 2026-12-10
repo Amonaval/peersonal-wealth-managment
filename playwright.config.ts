@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 // Uses the locally installed Microsoft Edge (no browser download). Set PW_CHANNEL=chrome or unset for bundled Chromium.
-const channel = process.env.PW_CHANNEL ?? "msedge";
+const channel = process.env.PW_CHANNEL === "chromium" ? undefined : process.env.PW_CHANNEL ?? "msedge";
 
 export default defineConfig({
   testDir: "apps/web/e2e",

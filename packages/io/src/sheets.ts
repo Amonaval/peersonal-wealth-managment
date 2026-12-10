@@ -32,11 +32,11 @@ const yes = (v: boolean) => (v ? "Y" : "");
 function money(label: string, raw: string, required: boolean): { v: Paise | null } | { error: string } {
   if (raw === "") return required ? { error: `${label} is required` } : { v: null };
   const p = parseRupeesString(raw);
-  return p === null ? { error: `${label}: "${raw}" is not a valid amount (max 2 decimals)` } : { v: p };
+  return p === null || p < 0 ? { error: `${label}: "${raw}" is not a valid amount (max 2 decimals)` } : { v: p };
 }
 function date(label: string, raw: string, required: boolean): { v: string | null } | { error: string } {
   if (raw === "") return required ? { error: `${label} is required` } : { v: null };
-  if (!DATE.test(raw) || Number.isNaN(Date.parse(`${raw}T00:00:00Z`))) return { error: `${label}: "${raw}" is not a YYYY-MM-DD date` };
+  if (!DATE.test(raw) || Number.isNaN(Date.parse(`${raw}T00:00:00Z`)) || new Date(`${raw}T00:00:00Z`).toISOString().slice(0, 10) !== raw) return { error: `${label}: "${raw}" is not a YYYY-MM-DD date` };
   return { v: raw };
 }
 function oneOf<T extends string>(label: string, raw: string, allowed: readonly T[]): { v: T } | { error: string } {

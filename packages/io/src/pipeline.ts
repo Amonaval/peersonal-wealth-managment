@@ -23,6 +23,7 @@ export interface RowOutcome {
   message?: string;
   fields?: Record<string, unknown>;
   deleted?: boolean;
+  expectedVersion?: number;
 }
 
 export interface ImportPreview {
@@ -100,7 +101,7 @@ function evaluateRow(
   if (norm(cells.version) !== norm(cur.version)) {
     return { ...base, status: "conflict", message: `Sheet is based on version ${cells.version || "?"} but stored version is ${String(cur.version)}. Re-export and re-apply your edit.` };
   }
-  return { ...base, status: "changed", fields: parsed.fields, deleted };
+  return { ...base, status: "changed", fields: parsed.fields, deleted, expectedVersion: Number(cur.version) };
 }
 
 export interface ApplyResult {
@@ -118,6 +119,9 @@ export async function applyImport(db: WealthDb, preview: ImportPreview, fileName
   const batchId = newId(clock);
   const specByName = new Map(SHEETS.map((s) => [s.sheet, s]));
   await db.transaction("rw", BACKUP_TABLES.map((t) => db.table(t)), async () => {
+    if (await db.importBatches.where("fileHash").equals(preview.fileHash).count()) {
+      throw new Error("This exact file has already been applied. Export a fresh file for further changes.");
+    }
     for (const o of preview.outcomes) {
       if (o.status !== "new" && o.status !== "changed") continue;
       const spec = specByName.get(o.sheet)!;
@@ -128,6 +132,7 @@ export async function applyImport(db: WealthDb, preview: ImportPreview, fileName
         created++;
       } else {
         const cur = await table.get(o.id);
+        if (!cur || cur.version !== o.expectedVersion) throw new Error(`Import preview is stale for ${o.sheet} row ${o.rowNumber}. Preview again.`);
         await table.put({ ...cur, ...o.fields, version: cur.version + 1, updatedAt: ts, deletedAt });
         updated++;
       }

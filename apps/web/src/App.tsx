@@ -1,84 +1,38 @@
 import { useState } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
-import { allocation, netWorth } from "@wealth/engine";
-import { Banner, Card, Money, ShareBar } from "@wealth/ui";
+import { MoneyPrivacy } from "@wealth/ui";
 import { Registry } from "./screens/Registry";
 import { Backup } from "./screens/Backup";
-import { db } from "./db";
+import { Overview } from "./screens/Overview";
+import { History } from "./screens/History";
+import { Ownerships } from "./screens/Ownerships";
 
-type Tab = "overview" | "registry" | "backup";
+type Tab = "overview" | "registry" | "history" | "ownership" | "backup" | "guide";
+const tabs: [Tab, string][] = [["overview", "Overview"], ["registry", "Assets & liabilities"], ["history", "Wealth history"], ["ownership", "Ownership"], ["backup", "Backup & export"], ["guide", "Guide & What's new"]];
 
 export function App() {
   const [tab, setTab] = useState<Tab>("overview");
-  const tabs: [Tab, string][] = [["overview", "Overview"], ["registry", "Assets & liabilities"], ["backup", "Backup & export"]];
+  const [privateMode, setPrivateMode] = useState(false);
   return (
     <div className="app">
-      <h1>Wealth OS</h1>
-      <p className="muted">Your data stays on this device. Nothing is sent anywhere.</p>
+      <header className="app-header">
+        <div><h1>Wealth OS</h1><p className="muted">Your wealth. Your device. Your decisions.</p></div>
+        <button className="btn secondary" aria-pressed={privateMode} onClick={() => {setPrivateMode(!privateMode); if (!privateMode) setTab("overview");}}>{privateMode ? "Show balances" : "Hide balances"}</button>
+      </header>
       <nav className="nav" aria-label="Sections">
-        {tabs.map(([k, label]) => (
-          <button key={k} className="tab" aria-current={tab === k ? "page" : undefined} onClick={() => setTab(k)}>
-            {label}
-          </button>
-        ))}
+        {tabs.map(([k, label]) => <button key={k} className="tab" disabled={privateMode && (k === "registry" || k === "backup" || k === "ownership")} aria-current={tab === k ? "page" : undefined} onClick={() => setTab(k)}>{label}</button>)}
       </nav>
-      {tab === "overview" && <Overview />}
-      {tab === "registry" && <Registry />}
-      {tab === "backup" && <Backup />}
-      <p className="disclaimer">
-        Illustrative tool for your own record-keeping. It is not investment, tax or legal advice. Figures depend on the values you enter; every
-        number shows the date of the valuation it uses.
-      </p>
+      <MoneyPrivacy.Provider value={privateMode}>
+        <main>
+          {privateMode && <p role="status" className="muted">Balance masking is on. This is not an app lock; names and percentages may remain visible.</p>}
+          {tab === "overview" && <Overview />}
+          {tab === "registry" && <Registry />}
+          {tab === "history" && <History />}
+          {tab === "ownership" && <Ownerships />}
+          {tab === "backup" && <Backup />}
+          {tab === "guide" && <section className="card"><h2>Getting started</h2><ol><li>Add your assets and outstanding liabilities.</li><li>Update valuations using their actual dates and sources.</li><li>Record a wealth snapshot to preserve today's balances.</li><li>Export a JSON backup and store it securely outside your browser.</li></ol><h2>What's new — M01</h2><p>Editable records, valuation history, local ownership profiles, wealth breakdown, historical captures and import safety improvements.</p><p className="muted">This release uses manual prices. No market feeds, bank connections or personalised investment advice.</p></section>}
+        </main>
+      </MoneyPrivacy.Provider>
+      <footer className="disclaimer">Local record-keeping and educational analysis. Not investment, tax or legal advice. Values depend on your recorded balances. Back up regularly.</footer>
     </div>
-  );
-}
-
-const today = () => new Date().toISOString().slice(0, 10);
-
-function Overview() {
-  const data = useLiveQuery(async () => ({
-    assets: await db.assets.toArray(),
-    valuations: await db.valuations.toArray(),
-    liabilities: await db.liabilities.toArray(),
-    classes: await db.assetClasses.toArray(),
-  }));
-  if (!data) return <p>Loading…</p>;
-  const nw = netWorth({ asOf: today(), ...data });
-  const alloc = allocation(nw.lines, { rollUp: true });
-  const className = (k: string) => data.classes.find((c) => c.key === k)?.name ?? k;
-  const c = nw.completeness;
-  return (
-    <>
-      {(c.unvalued.length > 0 || c.stale.length > 0) && (
-        <Banner>
-          Data quality: {c.unvalued.length} asset(s) have no valuation and are <strong>excluded</strong> from the totals; {c.stale.length} valuation(s) are older than 90 days.
-        </Banner>
-      )}
-      <Card title="Net worth">
-        <div className="big" data-testid="net-worth"><Money value={nw.netWorth} /></div>
-        <p className="muted">
-          Assets <Money value={nw.totalAssets} /> − Liabilities <Money value={nw.totalLiabilities} />, as of {nw.asOf}. Based on {c.assetsCounted} valued asset(s) (completeness {(c.ratio * 100).toFixed(0)}%).
-        </p>
-      </Card>
-      <Card title="Allocation">
-        {alloc.length === 0 ? (
-          <p className="muted">Add assets and valuations in “Assets &amp; liabilities” to see your allocation.</p>
-        ) : (
-          <table>
-            <thead><tr><th>Class</th><th className="num">Value</th><th className="num">Share</th><th /></tr></thead>
-            <tbody>
-              {alloc.map((r) => (
-                <tr key={r.classKey}>
-                  <td>{className(r.classKey)}</td>
-                  <td className="num"><Money value={r.value} /></td>
-                  <td className="num">{(r.share * 100).toFixed(1)}%</td>
-                  <td><ShareBar share={r.share} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </Card>
-    </>
   );
 }

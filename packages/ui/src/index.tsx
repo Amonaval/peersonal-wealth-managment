@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
+
+export const MoneyPrivacy = createContext(false);
 import { formatInr, formatInrCompact, type Paise } from "@wealth/domain";
 
 export function Card({ title, children }: { title?: string; children: ReactNode }) {
@@ -21,6 +23,8 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 
 /** Currency display. Full value is always available via title (hover/long-press) even when compact. */
 export function Money({ value, compact }: { value: Paise; compact?: boolean }) {
+  const masked = useContext(MoneyPrivacy);
+  if (masked) return <span aria-label="Balance hidden">••••</span>;
   return <span title={formatInr(value, { showPaise: true })}>{compact ? formatInrCompact(value) : formatInr(value)}</span>;
 }
 

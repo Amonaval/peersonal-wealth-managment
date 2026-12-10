@@ -67,9 +67,14 @@ export function Backup() {
   async function apply() {
     if (!preview) return;
     const { applyImport } = await loadIo();
-    const r = await applyImport(db, preview.p, preview.name);
-    setMsg(`Imported: ${r.created} created, ${r.updated} updated, ${r.skipped} skipped.`);
-    setPreview(null);
+    try {
+      const r = await applyImport(db, preview.p, preview.name);
+      setMsg(`Imported: ${r.created} created, ${r.updated} updated, ${r.skipped} skipped.`);
+      setPreview(null);
+    } catch (e) {
+      setMsg(`Import not applied: ${(e as Error).message}`);
+      setPreview(null);
+    }
   }
 
   return (
@@ -91,13 +96,13 @@ export function Backup() {
         </div>
         {preview && (
           <div style={{ marginTop: 12 }}>
-            {preview.dup && <Banner>This exact file was imported before. Re-importing is safe (unchanged rows are skipped).</Banner>}
+            {preview.dup && <Banner>This exact file was imported before. Applying again is blocked to prevent duplicate new records.</Banner>}
             <p>
               <strong>{preview.p.counts.new}</strong> new · <strong>{preview.p.counts.changed}</strong> changed · {preview.p.counts.unchanged} unchanged · <strong>{preview.p.counts.conflict}</strong> conflicts · <strong>{preview.p.counts.invalid}</strong> invalid
             </p>
             <ul>{preview.p.outcomes.filter((o) => o.status === "invalid" || o.status === "conflict").slice(0, 20).map((o, i) => <li key={i}>{o.sheet} row {o.rowNumber}: {o.message}</li>)}</ul>
             <div className="row">
-              <button className="btn" onClick={apply} disabled={preview.p.counts.new + preview.p.counts.changed === 0}>Apply {preview.p.counts.new + preview.p.counts.changed} change(s)</button>
+              <button className="btn" onClick={apply} disabled={preview.dup || preview.p.counts.new + preview.p.counts.changed === 0}>Apply {preview.p.counts.new + preview.p.counts.changed} change(s)</button>
               <button className="btn secondary" onClick={() => setPreview(null)}>Cancel</button>
             </div>
           </div>

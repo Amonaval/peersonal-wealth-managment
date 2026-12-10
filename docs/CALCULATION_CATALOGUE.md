@@ -25,3 +25,6 @@ Tax lots & capital gains (FIFO by default with recorded method; holding-period t
 3. Edge-case tables per function.
 4. Historical-rule tests: same transaction evaluated under different effective dates.
 5. Any formula change bumps the catalogue version and keeps old golden cases.
+
+## M01 snapshot and liquidity
+Snapshot uses netWorth on the local calendar day at capture time in a database transaction, once per day. Allocation uses the same lines. Liquidity buckets sum valued lines using user-assigned liquidity. The difference between captures is balance change, not investment return; no causal attribution until ledger exists. Ownership view uses economic basis points; same-day valuation uses updatedAt, then version, then ID to break ties.
