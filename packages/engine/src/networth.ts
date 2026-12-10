@@ -1,5 +1,4 @@
 import {
-  roundPaise,
   paise,
   type Asset,
   type AssetClassDef,
@@ -37,6 +36,7 @@ export interface NetWorthInput {
 export interface AssetLine {
   assetId: string;
   classKey: string;
+  rootClassKey?: string;
   value: Paise;
   valuationAsOf: IsoDate;
   stale: boolean;
@@ -52,6 +52,7 @@ export interface NetWorthResult {
     assetsCounted: number;
     unvalued: string[];
     stale: string[];
+    staleLiabilities: string[];
     unowned: string[];
     /** valued / (valued + unvalued), 1 when there are no assets */
     ratio: number;
@@ -63,13 +64,32 @@ function daysBetween(a: IsoDate, b: IsoDate): number {
 }
 
 function share(rows: Ownership[] | undefined, subjectId: string, subjectType: "asset" | "liability", profileId: string | undefined, role: "legal" | "economic" | "tax"): number | null {
-  if (!profileId) return 1;
+  if (!profileId) return 10000;
   const mine = (rows ?? []).filter((o) => !o.deletedAt && o.subjectId === subjectId && o.subjectType === subjectType);
   if (mine.length === 0) return null;
   const keys = ["legalBps","economicBps","taxBps"] as const;
   if (new Set(mine.map(o=>o.profileId)).size!==mine.length || keys.some(k=>mine.some(o=>!Number.isSafeInteger(o[k])||o[k]<0||o[k]>10000)||mine.reduce((s,o)=>s+o[k],0)!==10000)) return null;
   const key = role === "legal" ? "legalBps" : role === "tax" ? "taxBps" : "economicBps";
-  return mine.filter((o) => o.profileId === profileId).reduce((s, o) => s + o[key], 0) / 10000;
+  return mine.find((o) => o.profileId === profileId)?.[key] ?? 0;
+}
+
+function scaleShare(value: Paise, bps: number): Paise {
+  if (bps === 10000) return value;
+  const absolute = (BigInt(Math.abs(value)) * BigInt(bps) + 5000n) / 10000n;
+  return paise(Number(value < 0 ? -absolute : absolute));
+}
+
+function classify(key: string, classes: Map<string, AssetClassDef>) {
+  const visited = new Set<string>();
+  while (!visited.has(key)) {
+    visited.add(key);
+    const cls = classes.get(key);
+    if (!cls || cls.deletedAt) return { status: "missing" } as const;
+    if (!cls.countsTowardsNetWorth || key === "insurance_cover") return { status: "excluded" } as const;
+    if (!cls.parentKey) return { status: "included", root: key } as const;
+    key = cls.parentKey;
+  }
+  return { status: "missing" } as const;
 }
 
 export function netWorth(input: NetWorthInput): NetWorthResult {
@@ -87,14 +107,15 @@ export function netWorth(input: NetWorthInput): NetWorthResult {
   const lines: AssetLine[] = [];
   const unvalued: string[] = [];
   const stale: string[] = [];
+  const staleLiabilities: string[] = [];
   const unowned: string[] = [];
   let totalAssets = 0;
 
   for (const a of input.assets) {
     if (a.deletedAt || (a.acquisitionDate && a.acquisitionDate>asOf)) continue;
-    const cls=classMap.get(a.classKey);
-    if (cls?.countsTowardsNetWorth === false) continue;
-    if (!cls || cls.deletedAt) { unvalued.push(a.id); continue; }
+    const cls = classify(a.classKey, classMap);
+    if (cls.status === "excluded") continue;
+    if (cls.status === "missing") { unvalued.push(a.id); continue; }
     const s = share(ownerships, a.id, "asset", profileId, role);
     if (s === null) {
       unowned.push(a.id);
@@ -106,11 +127,11 @@ export function netWorth(input: NetWorthInput): NetWorthResult {
       unvalued.push(a.id);
       continue;
     }
-    const value = roundPaise(v.value * s);
+    const value = scaleShare(v.value, s);
     const isStale = daysBetween(v.asOf, asOf) > staleDays;
     if (isStale) stale.push(a.id);
     totalAssets += value;
-    lines.push({ assetId: a.id, classKey: a.classKey, value, valuationAsOf: v.asOf, stale: isStale });
+    lines.push({ assetId: a.id, classKey: a.classKey, rootClassKey: cls.root, value, valuationAsOf: v.asOf, stale: isStale });
   }
 
   let totalLiabilities = 0;
@@ -121,7 +142,9 @@ export function netWorth(input: NetWorthInput): NetWorthResult {
       unowned.push(l.id);
       continue;
     }
-    totalLiabilities += roundPaise(l.outstanding * s);
+    if (s === 0) continue;
+    if (daysBetween(l.asOf, asOf) > staleDays) staleLiabilities.push(l.id);
+    totalLiabilities += scaleShare(l.outstanding, s);
   }
 
   const counted = lines.length;
@@ -131,7 +154,7 @@ export function netWorth(input: NetWorthInput): NetWorthResult {
     totalLiabilities: paise(totalLiabilities),
     netWorth: paise(totalAssets - totalLiabilities),
     lines,
-    completeness: { assetsCounted: counted, unvalued, stale, unowned, ratio: counted + unvalued.length === 0 ? 1 : counted / (counted + unvalued.length) },
+    completeness: { assetsCounted: counted, unvalued, stale, staleLiabilities, unowned, ratio: counted + unvalued.length === 0 ? 1 : counted / (counted + unvalued.length) },
   };
 }
 
@@ -149,11 +172,11 @@ export interface AllocationRow {
 export function allocation(lines: AssetLine[], opts: { rollUp?: boolean } = {}): AllocationRow[] {
   const sums = new Map<string, number>();
   for (const l of lines) {
-    const key = opts.rollUp ? l.classKey.split(".")[0]! : l.classKey;
+    const key = opts.rollUp ? (l.rootClassKey ?? l.classKey.split(".")[0]!) : l.classKey;
     sums.set(key, (sums.get(key) ?? 0) + l.value);
   }
   const total = [...sums.values()].reduce((a, b) => a + b, 0);
   return [...sums.entries()]
-    .map(([classKey, value]) => ({ classKey, value: value as Paise, share: total > 0 ? value / total : 0 }))
+    .map(([classKey, value]) => ({ classKey, value: paise(value), share: total > 0 ? value / total : 0 }))
     .sort((a, b) => b.value - a.value || a.classKey.localeCompare(b.classKey));
 }

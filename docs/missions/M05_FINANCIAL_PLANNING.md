@@ -17,3 +17,8 @@ Main M04 workflow 48549712924 failed; prior lockfile issue remains. No new depen
 
 ## Deferred
 Verified versioned Indian tax regimes and special gains, automated bank/ledger reconciliation, recurring posting, cash account balance reconciliation, financial-year reporting, tax return computation, protection policy clauses and overlap analysis, policy premium scheduling, persisted scenarios, Excel extension, full accessibility/independent financial audit. M06 uses explicit cash-flow assumptions, not inferred income from incomplete records.
+
+
+## QA02 follow-up
+
+QA02 ran the planning and schema-v4 tests and exercised the cash-flow screen and input modes in Chromium. Tax schedules remain user-authored. [Evidence](../audits/QA02_ENGINEERING_AUDIT.md).

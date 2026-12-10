@@ -14,7 +14,7 @@ No statutory number lives in code. Tax slabs, capital-gains rates/thresholds, sc
 - Historical and current rules are never mixed: a 2023 sale resolves the rule in force in 2023.
 
 ## Current state (honest)
-The M00 seed contains **only unverified placeholders with no values**. No tax rate, limit or scheme rate has been entered. Populating values is a separate sourced task.
+The M00 seed contains **only unverified placeholders with no values**. No official tax rate, limit or scheme rate has been populated. M04–M06 examples and M05 marginal bands are illustrative or user-authored and do not resolve from the reference-data store. Populating values is a separate sourced task.
 
 ## Verification workflow (to be followed per rule)
 1. Identify the official source (Income Tax Dept, CBDT notifications / Finance Act text, Ministry of Finance / National Savings notifications, EPFO, PFRDA, SEBI/AMFI circulars).
@@ -32,7 +32,7 @@ The M00 seed contains **only unverified placeholders with no values**. No tax ra
 | User-supplied | valuations, uploaded files | Stored locally; provenance `user` |
 | Estimates | assumptions (returns, inflation) | Labelled `estimate`; editable; never shown as fact |
 
-Market-data candidates (AMFI NAV files, exchange bhavcopies, index providers) each need a documented terms review in `DECISIONS.md` before use. Until then prices are user-entered or user-imported.
+Market-data candidates (AMFI, exchanges and index providers) need a documented terms review before use. Current portfolio marks are manually recorded. Brokerage imports carry user-supplied trade history.
 
 ## Display rules
 Every figure that depends on reference data shows: rule title, FY/effective date, source link, last verified, and any warning. Estimates are visually distinct from official data.

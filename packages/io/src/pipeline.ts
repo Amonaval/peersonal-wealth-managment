@@ -1,7 +1,8 @@
-import { BACKUP_TABLES, type BackupTable } from "@wealth/domain";
+import { BACKUP_TABLES, parseRupeesString, type BackupTable } from "@wealth/domain";
 import { newId, systemClock, type Clock, type WealthDb } from "@wealth/data";
 import { SHEETS, type Cells, type SheetSpec } from "./sheets";
-import { sha256Hex } from "./hash";
+import { sha256Hex, stableStringify } from "./hash";
+import { validateRegistry } from "./registry-validation";
 
 /**
  * Import pipeline: parse → validate → DIFF PREVIEW → apply. Nothing is written until `applyImport`.
@@ -24,6 +25,7 @@ export interface RowOutcome {
   fields?: Record<string, unknown>;
   deleted?: boolean;
   expectedVersion?: number;
+  expectedState?: string;
 }
 
 export interface ImportPreview {
@@ -33,26 +35,34 @@ export interface ImportPreview {
   adapter: string;
 }
 
-const norm = (v: unknown): string => {
-  const t = String(v ?? "").trim();
-  if (t !== "" && Number.isFinite(Number(t))) return String(Number(t));
-  return t;
-};
+const numericColumns = new Set(["annualRatePct", "legalPct", "economicPct", "taxPct"]);
+const moneyColumns = new Set(["acquisitionCost", "outstanding", "value"]);
+
+function comparable(header: string, value: string | number | undefined) {
+  const text = String(value ?? "");
+  if (moneyColumns.has(header)) return parseRupeesString(text) ?? text;
+  return numericColumns.has(header) && text.trim() && Number.isFinite(Number(text)) ? Number(text) : text;
+}
 
 export type SheetRows = Record<string, Cells[]>;
 
 export async function previewImport(db: WealthDb, sheets: SheetRows, meta: { adapter: string; fileHash: string }): Promise<ImportPreview> {
   const existingByTable = new Map<BackupTable, Map<string, Record<string, unknown>>>();
-  for (const t of BACKUP_TABLES) {
-    existingByTable.set(t, new Map((await db.table(t).toArray()).map((r) => [String(r.id), r as Record<string, unknown>])));
-  }
+  const registryTables = SHEETS.map(spec => db.table(spec.table));
+  await db.transaction("r", registryTables, async () => {
+    for (const table of registryTables) {
+      existingByTable.set(table.name as BackupTable, new Map((await table.toArray()).map(row => [String(row.id), row])));
+    }
+  });
   // ids visible after import (existing + provided in file) for reference checks
   const knownIds = new Map<BackupTable, Set<string>>();
-  for (const t of BACKUP_TABLES) knownIds.set(t, new Set(existingByTable.get(t)!.keys()));
-  for (const spec of SHEETS) for (const c of sheets[spec.sheet] ?? []) if (c.id) knownIds.get(spec.table)!.add(c.id);
+  for (const [t, records] of existingByTable) knownIds.set(t, new Set(records.keys()));
+  for (const spec of SHEETS) sheets[spec.sheet]?.forEach(c => {
+    if (c.id) knownIds.get(spec.table)!.add(c.id);
+  });
   // class keys are references by key, not id
   const classKeys = new Set<string>([...existingByTable.get("assetClasses")!.values()].map((c) => String(c.key)));
-  for (const c of sheets["AssetClasses"] ?? []) if (c.key) classKeys.add(c.key);
+  sheets.AssetClasses?.forEach(c => { if (c.key) classKeys.add(c.key); });
 
   const outcomes: RowOutcome[] = [];
   for (const spec of SHEETS) {
@@ -81,7 +91,10 @@ function evaluateRow(
 ): RowOutcome {
   const id = (cells.id ?? "").trim();
   const base = { sheet: spec.sheet, rowNumber, id };
-  const parsed = spec.fromRow(cells);
+  const cur = id ? existing.get(id) : undefined;
+  const shown = cur ? spec.toRow(cur) : {};
+  const complete = { ...Object.fromEntries(Object.entries(shown).map(([key, value]) => [key, String(value)])), ...cells };
+  const parsed = spec.fromRow(complete);
   if (!parsed.ok) return { ...base, status: "invalid", message: parsed.error };
   if (id) {
     if (seen.has(id)) return { ...base, status: "invalid", message: `Duplicate id "${id}" in this sheet` };
@@ -92,16 +105,15 @@ function evaluateRow(
     const okRef = ref.table === "assetClasses" ? classKeys.has(val) : knownIds.get(ref.table)!.has(val);
     if (!okRef) return { ...base, status: "invalid", message: `${ref.field} "${val}" does not match any ${ref.table} record` };
   }
-  const deleted = (cells.deleted ?? "").trim().toUpperCase() === "Y";
-  const cur = id ? existing.get(id) : undefined;
+  const deleted = spec.headers.includes("deleted")
+    ? (complete.deleted ?? "").trim().toUpperCase() === "Y" : Boolean(cur?.deletedAt);
   if (!cur) return { ...base, status: "new", fields: parsed.fields, deleted };
-  const shown = spec.toRow(cur);
-  const same = spec.headers.filter((h) => h !== "version").every((h) => norm(shown[h]) === norm(cells[h]));
+  const same = spec.headers.filter((h) => h !== "version" && h !== "id").every((h) => comparable(h, shown[h]) === comparable(h, complete[h]));
   if (same) return { ...base, status: "unchanged" };
-  if (norm(cells.version) !== norm(cur.version)) {
+  if (!/^\d+$/.test(cells.version ?? "") || Number(cells.version) !== cur.version) {
     return { ...base, status: "conflict", message: `Sheet is based on version ${cells.version || "?"} but stored version is ${String(cur.version)}. Re-export and re-apply your edit.` };
   }
-  return { ...base, status: "changed", fields: parsed.fields, deleted, expectedVersion: Number(cur.version) };
+  return { ...base, status: "changed", fields: parsed.fields, deleted, expectedVersion: Number(cur.version), expectedState: stableStringify(cur) };
 }
 
 export interface ApplyResult {
@@ -132,24 +144,25 @@ export async function applyImport(db: WealthDb, preview: ImportPreview, fileName
         created++;
       } else {
         const cur = await table.get(o.id);
-        if (!cur || cur.version !== o.expectedVersion) throw new Error(`Import preview is stale for ${o.sheet} row ${o.rowNumber}. Preview again.`);
+        if (!cur || cur.version !== o.expectedVersion || stableStringify(cur) !== o.expectedState) throw new Error(`Import preview is stale for ${o.sheet} row ${o.rowNumber}. Preview again.`);
         await table.put({ ...cur, ...o.fields, version: cur.version + 1, updatedAt: ts, deletedAt });
         updated++;
       }
     }
     // Validate the committed projection inside the same transaction; any failure rolls back all writes.
-    const classes=await db.assetClasses.toArray(), assets=await db.assets.toArray(), liabilities=await db.liabilities.toArray(), profiles=await db.profiles.toArray(), valuations=await db.valuations.toArray(), ownerships=await db.ownerships.toArray();
-    const classKeys=new Set(classes.filter(c=>!c.deletedAt).map(c=>c.key));
-    const assetIds=new Set(assets.map(a=>a.id)), liabilityIds=new Set(liabilities.map(l=>l.id)), profileIds=new Set(profiles.map(p=>p.id));
-    for(const a of assets)if(!a.deletedAt&&!classKeys.has(a.classKey))throw new Error("Import would leave an asset with an unknown or archived class: "+a.name);
-    for(const v of valuations)if(!v.deletedAt&&!assetIds.has(v.assetId))throw new Error("Import would leave an orphan valuation: "+v.id);
-    const groups=new Map<string,typeof ownerships>();
-    for(const o of ownerships)if(!o.deletedAt){
-      if(!profileIds.has(o.profileId)||!(o.subjectType==="asset"?assetIds:liabilityIds).has(o.subjectId))throw new Error("Import would leave orphan ownership: "+o.id);
-      const key=JSON.stringify([o.subjectType,o.subjectId]);const group=groups.get(key)??[];group.push(o);groups.set(key,group);
-    }
-    for(const group of groups.values()){
-      if(new Set(group.map(o=>o.profileId)).size!==group.length||(["legalBps","economicBps","taxBps"] as const).some(k=>group.reduce((s,o)=>s+o[k],0)!==10000))throw new Error("Import would leave incomplete or duplicate ownership shares for "+group[0]!.subjectId);
+    const [classes, assets, liabilities, profiles, valuations, ownerships, links, instruments] = await Promise.all([
+      db.assetClasses.toArray(), db.assets.toArray(), db.liabilities.toArray(),
+      db.profiles.toArray(), db.valuations.toArray(), db.ownerships.toArray(),
+      db.portfolioLinks.toArray(), db.instruments.toArray(),
+    ]);
+    validateRegistry({ classes, assets, liabilities, profiles, valuations, ownerships });
+    const assetClasses = new Map(assets.filter(asset => !asset.deletedAt).map(asset => [asset.id, asset.classKey]));
+    const instrumentKinds = new Map(instruments.filter(instrument => !instrument.deletedAt).map(instrument => [instrument.id, instrument.kind]));
+    for (const link of links) {
+      const classKey = assetClasses.get(link.assetId);
+      if (!link.deletedAt && classKey && classKey !== instrumentKinds.get(link.instrumentId)) {
+        throw new Error("Unlink the portfolio position before changing the linked asset class.");
+      }
     }
     const skipped = preview.counts.conflict + preview.counts.invalid;
     await db.importBatches.add({

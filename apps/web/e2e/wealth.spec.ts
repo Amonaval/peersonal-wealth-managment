@@ -14,7 +14,7 @@ test("edit asset, append valuation, snapshot, archive and restore", async ({page
   await edit.getByLabel("Asset name").fill("Edited asset");
   await edit.getByRole("button",{name:"Save asset"}).click();
   await expect(page.getByRole("cell",{name:"Edited asset",exact:true})).toBeVisible();
-  await page.getByRole("button",{name:"Wealth history"}).click();
+  await page.getByRole("button",{name:"Wealth history",exact:true}).click();
   await page.getByRole("button",{name:"Capture today's snapshot"}).click();
   await expect(page.getByRole("button",{name:"Today's snapshot saved"})).toBeDisabled();
   await page.getByRole("button",{name:"Assets & liabilities"}).click();
@@ -29,7 +29,7 @@ test("edit asset, append valuation, snapshot, archive and restore", async ({page
   await page.getByRole("button",{name:"Hide balances"}).click();
   await expect(page.getByTestId("net-worth")).toHaveText("••••");
   await page.getByRole("button",{name:"Show balances"}).click();
-  await page.getByRole("button",{name:"Wealth history"}).click();
+  await page.getByRole("button",{name:"Wealth history",exact:true}).click();
   await expect(page.getByRole("cell",{name:"₹1,00,000",exact:true}).first()).toBeVisible();
   await page.getByRole("button",{name:"Assets & liabilities"}).click();
   await page.getByRole("button",{name:"Archive Edited asset"}).click();

@@ -1,6 +1,6 @@
 # Wealth OS — Product Plan v2
 
-Status: consolidated plan (supersedes `Claude_Revistied_Plan_V1.md`). Decisions are in `DECISIONS.md`; sequencing in `ROADMAP.md`.
+This consolidated product plan supersedes the V1 plan. The feature table describes intended scope. See [implementation status](PROJECT_STATUS.md), [decisions](DECISIONS.md) and [roadmap](ROADMAP.md).
 
 ## 1. Vision
 An India-first, privacy-first **financial operating system for an individual or family**: one consistent, explainable model connecting assets, liabilities, income, expenses, returns, taxes, obligations and goals. The differentiator is **model accuracy and interconnectedness**, not feature count.
@@ -57,4 +57,4 @@ The combination of *local-first data ownership + India-specific instruments/tax 
 MVP = P0 + P1 (+ first importer and reconciliation slice from P1/P2): a user can record everything they own/owe offline, see net worth and allocation with honest data-quality indicators, track history, import an equity/MF file, reconcile it, and back up/restore losslessly.
 
 ## 7. Success measures (qualitative until real users)
-Backup→restore fidelity 100% in tests; every calculation has golden tests; reconciliation catches seeded discrepancies; zero network calls in offline mode (e2e verified).
+Track lossless backup fixtures, independently derived calculation values, seeded reconciliation discrepancies and offline workflows. [QA02 evidence](audits/QA02_ENGINEERING_AUDIT.md) records the checked scenarios.

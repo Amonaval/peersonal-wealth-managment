@@ -43,7 +43,7 @@ test("manual price, reconciliation and explicit dashboard link",async({page})=>{
  await expect(page.getByText(/Manual asset linked/)).toBeVisible();
  await page.getByRole("button",{name:"Overview",exact:true}).click();
  await expect(page.getByTestId("net-worth")).toHaveText("₹1,200");
- await page.getByRole("button",{name:"Wealth history"}).click();
+ await page.getByRole("button",{name:"Wealth history",exact:true}).click();
  await page.getByRole("button",{name:"Capture today's snapshot"}).click();
  await expect(page.getByRole("button",{name:"Today's snapshot saved"})).toBeDisabled();
 });

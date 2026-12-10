@@ -101,8 +101,8 @@ export function projectRetirement(i:RetirementInput,returns?:number[]):Projectio
  * separately. Locked releases/contributions are independent of starting accessible
  * capital. Reverse each rounded growth step conservatively in integer paise. */
 export function requiredAccessible(i:RetirementInput,includeReserve=false):Paise|null{
- const prepared=prepare(i);
  try{
+  const prepared=prepare(i);
   const locked=i.buckets.map(b=>b.balance);
   const flows=prepared.map(y=>{
    let released=zero;
@@ -127,7 +127,10 @@ export function requiredAccessible(i:RetirementInput,includeReserve=false):Paise
    pre=paise(Math.max(pre,reserve));
    required=paise(Math.max(0,add(pre,-y.released,-y.net,y.contribution)));
   }
-  return required;
+  // The inverse constrains funding from below. The forward projection also
+  // checks that all reported balances fit the supported money range.
+  const projected = run(i,prepared,undefined,required);
+  return projected.funded && (!includeReserve || projected.reserveMaintained) ? required : null;
  }catch(e){if(e instanceof RangeError)return null;throw e;}
 }
 /** Same compounded product, reverse return order: isolates sequence effect. */

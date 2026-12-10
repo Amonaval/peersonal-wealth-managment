@@ -37,7 +37,7 @@ export function analyseProperty(i:PropertyInput){
  if(!isInvestmentDate(i.startDate))throw new Error("Invalid scenario start date.");
  duration(i.months);duration(i.loanMonths);
  [i.price,i.loan,i.purchaseCosts,i.taxBasis,i.monthlyRent,i.monthlyUpkeep].forEach(money);
- if(!i.price||i.loan>i.price)throw new Error("Property value must be positive and debt cannot exceed it.");
+ if(!i.price||(i.mode!=="keep_sell"&&i.loan>i.price))throw new Error("Property value must be positive. New financing cannot exceed the purchase price.");
  [i.loanRatePct,i.exitCostPct,i.gainTaxPct,i.vacancyPct,i.rentalTaxPct].forEach(v=>rate(v));
  [i.appreciationPct,i.rentGrowthPct,i.upkeepGrowthPct,i.alternativeReturnPct].forEach(v=>monthly(v));
  const keep=i.mode==="keep_sell";
@@ -79,8 +79,7 @@ export function analyseProperty(i:PropertyInput){
  const liquidation=sale(end.propertyValue,basis,i.exitCostPct,i.gainTaxPct,end.debt);
  flows.push({date:dateAt(i.startDate,i.months),amount:liquidation.net/100});
  // Rental/keep return on equity is a dated cash-flow return; owner-use is not an investment yield.
- const grouped=new Map<string,number>();for(const flow of flows)grouped.set(flow.date,(grouped.get(flow.date)??0)+flow.amount);
- const irr=i.mode!=="own_use"&&initialProperty>0?xirr([...grouped].map(([date,amount])=>({date,amount}))):null;
+ const irr=i.mode!=="own_use"&&initialProperty>0?xirr(flows):null;
  return {rows,initialProperty,immediateSale,liquidation,emi:schedule?.emi??zero,interestTotal,principalTotal,rentTotal,upkeepTotal,rentalTaxTotal,
   netCarry,peakCashCost,contributions,propertySide,alternativeSide,propertyWealth:end.propertyWealth,alternativeWealth:end.alternativeWealth,
   difference:add(end.propertyWealth,-end.alternativeWealth),grossRentalYield:i.mode==="own_use"?null:i.monthlyRent*12/i.price,

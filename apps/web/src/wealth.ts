@@ -8,16 +8,19 @@ export function today(now = new Date()): string {
 }
 
 export async function wealthData() {
-  return db.transaction("r", [db.assets, db.valuations, db.liabilities, db.assetClasses, db.ownerships, db.profiles, db.snapshots, ...portfolioTables], async () => ({
-    portfolio: await portfolioData(),
-    assets: await db.assets.toArray(),
-    valuations: await db.valuations.toArray(),
-    liabilities: await db.liabilities.toArray(),
-    classes: await db.assetClasses.toArray(),
-    ownerships: await db.ownerships.toArray(),
-    profiles: await repos.profiles.list(),
-    snapshots: (await repos.snapshots.list()).sort((a, b) => a.date.localeCompare(b.date)),
-  }));
+  return db.transaction("r", [db.assets, db.valuations, db.liabilities, db.assetClasses, db.ownerships, db.profiles, db.snapshots, ...portfolioTables], async () => {
+    const portfolio = await portfolioData();
+    return {
+      portfolio,
+      assets: portfolio.assets,
+      valuations: portfolio.valuations,
+      liabilities: await db.liabilities.toArray(),
+      classes: await db.assetClasses.toArray(),
+      ownerships: await db.ownerships.toArray(),
+      profiles: await repos.profiles.list(),
+      snapshots: (await repos.snapshots.list()).sort((a, b) => a.date.localeCompare(b.date)),
+    };
+  });
 }
 
 export function overview(data: Awaited<ReturnType<typeof wealthData>>, asOf: string, profileId?: string) {

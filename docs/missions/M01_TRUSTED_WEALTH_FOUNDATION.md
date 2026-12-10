@@ -17,3 +17,8 @@ Source inspection and Git tree staging performed. This environment has Node but 
 
 ## Deferred / remaining audit
 Full backup schema/business-field validation, complete projected-state import referential and ownership validation, cash flow/ledger, sample-data playground, automatic snapshots, investment-specific allocation, explicit theme switch, app lock, accessibility audit, full inherited engine audit and dependency review. No ECharts dependency introduced; native SVG and bars suffice for this stage. M02 must not silently assume these are complete. Historical liability line items are not versioned separately.
+
+
+## QA02 follow-up
+
+QA02 exercised registry edit, archive/restore, capture and masking. Current ownership and allocation rules use exact basis-point shares and explicit parent keys. [Evidence](../audits/QA02_ENGINEERING_AUDIT.md).

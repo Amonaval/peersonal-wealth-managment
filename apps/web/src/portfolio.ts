@@ -20,8 +20,9 @@ export function linkedValuations(data:Awaited<ReturnType<typeof portfolioData>>,
  const linked=new Set(active.map(l=>l.assetId));
  const valuations=data.valuations.filter(v=>!linked.has(v.assetId));
  for(const l of active){
-   const asset=data.assets.find(a=>a.id===l.assetId&&!a.deletedAt);
-   if(!asset){issues.push("Linked asset archived or missing: "+l.assetId);continue;}
+   const asset=data.assets.find(a=>a.id===l.assetId);
+   if(!asset){issues.push("Linked asset missing: "+l.assetId);continue;}
+   if(asset.deletedAt || (asset.acquisitionDate && asset.acquisitionDate>date))continue;
    const account=data.accounts.find(a=>a.id===l.accountId&&!a.deletedAt);
    const instrument=data.instruments.find(i=>i.id===l.instrumentId&&!i.deletedAt);
    if(!account||!instrument||asset.classKey!==instrument.kind){issues.push(asset.name+": invalid linked account, instrument or class.");continue;}

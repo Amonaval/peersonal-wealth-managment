@@ -16,3 +16,8 @@ Actual broker-specific equity/MF adapters (need anonymised real sample formats),
 
 ## Validation
 Regression cases written for FIFO, transfer, split, bonus, sold history, correction, duplicate event, backup migration and CSV parsing. Runtime gates not executed here; no passing build/test claim. M01 outstanding integrity/accessibility and runtime gates remain open.
+
+
+## QA02 follow-up
+
+QA02 exercised FIFO and append flows and validated ledger backups across versions. Stable IDs remain the duplicate boundary. Broker-specific and statutory features remain deferred. [Evidence](../audits/QA02_ENGINEERING_AUDIT.md).

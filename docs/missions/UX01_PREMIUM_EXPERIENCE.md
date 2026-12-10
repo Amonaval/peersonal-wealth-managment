@@ -13,3 +13,8 @@ Use the two synthetic Excel workbooks supplied in chat. They remain outside Git 
 
 ## Remaining
 Complete migration of investment/portfolio entry forms and tables, isolated in-app demo workspaces with ledger and snapshots, design playground, local font bundle, accessibility and desktop/mobile screenshot review, full QA01 financial integrity and runtime validation. Native controls retained where existing form semantics matter. Do not rate visual quality before actual runtime review.
+
+
+## QA02 follow-up
+
+QA02 regenerated the lockfile, exercised Chromium layouts and fixed keyboard/accessible input controls and masking navigation. Original handoff notes reflect conditions at the time. [Evidence](../audits/QA02_ENGINEERING_AUDIT.md).

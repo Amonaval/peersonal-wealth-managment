@@ -1,4 +1,4 @@
-import { loadWorkbook } from "./workbook";
+import { loadWorkbook, MAX_WORKBOOK_SIZE } from "./workbook";
 import { parseCsv, toCsv } from "./csv";
 import { parseUnits, parseRupeesString, paise, isInvestmentDate, type InvestmentEventKind } from "@wealth/domain";
 import type { EventDraft } from "@wealth/data";
@@ -9,6 +9,7 @@ export type ColumnMapping=Record<InvestmentColumn,string>;
 export const DEFAULT_MAPPING:ColumnMapping=Object.fromEntries(INVESTMENT_HEADERS.map(h=>[h,h])) as ColumnMapping;
 export function investmentTemplate(){return toCsv([ [...INVESTMENT_HEADERS],["demo-buy","2026-01-01","buy","10","1000","5","1"],["demo-sell","2026-02-01","sell","2","240","1","1"] ]);}
 export async function readInvestmentFile(fileName:string,bytes:Uint8Array):Promise<string[][]>{
+  if(bytes.length>MAX_WORKBOOK_SIZE)throw new Error("Investment file exceeds the 20 MB import limit.");
   if(fileName.toLowerCase().endsWith(".csv"))return parseCsv(new TextDecoder().decode(bytes));
   if(!fileName.toLowerCase().endsWith(".xlsx"))throw new Error("Choose CSV or XLSX.");
   const wb=await loadWorkbook(bytes);
@@ -29,7 +30,7 @@ export async function readInvestmentFile(fileName:string,bytes:Uint8Array):Promi
 }
 export function previewInvestmentRows(rows:string[][],mapping:ColumnMapping,accountId:string,instrumentId:string,source:string){
   const header=rows[0]?.map(h=>h.trim())??[];
-  if(new Set(header).size!==header.length)throw new Error("Duplicate column headers.");
+  if(header.some(h=>!h)||new Set(header).size!==header.length)throw new Error("Blank or duplicate column headers.");
   if(new Set(Object.values(mapping)).size!==INVESTMENT_HEADERS.length)throw new Error("Map each field to a distinct column.");
   for(const h of INVESTMENT_HEADERS)if(!header.includes(mapping[h]))throw new Error("Missing mapped column: "+h);
   const drafts:EventDraft[]=[],errors:string[]=[];

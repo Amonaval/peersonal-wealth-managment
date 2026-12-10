@@ -21,7 +21,7 @@ Format: ID · decision · alternatives · rationale · consequences. Status: ✅
 
 **D-09 ExcelJS, lazy-loaded** (dynamic `import("@wealth/io")` on the backup screen). Alt: SheetJS (licence/distribution concerns), CSV only. Cons: ~1 MB chunk, still precached for offline use.
 
-**D-10 Playwright uses the installed Microsoft Edge channel** (`PW_CHANNEL` overridable) to avoid a browser download. Cons: depends on local Edge; CI would use bundled Chromium.
+**D-10 Browser gates use bundled Chromium.** QA02 superseded the historical Edge default. PW_CHANNEL can opt into an installed browser.
 
 **D-11 No statutory values in code; seed has unverified placeholders only.** See REFERENCE_DATA_GOVERNANCE.
 
@@ -33,7 +33,7 @@ Format: ID · decision · alternatives · rationale · consequences. Status: ✅
 
 ## Assumptions (reversible)
 **A-01 Web-first PWA; INR; Indian FY; India-first with `currency` on records.**
-**A-02 Zustand deferred** until cross-screen UI state exists; ECharts chosen but not yet installed.
+**A-02 Zustand deferred** until cross-screen UI state exists. ECharts is in use.
 **A-03 `importers` folded into `io`** until real adapters exist.
 **A-04 Node ≥ 22 supported;** verified on Node 26.9 (all toolchain installs worked).
 **A-05 Nominal monthly compounding (rate/12)** for SIP/loans; effective-annual variant to be offered later with clear labelling.
@@ -99,3 +99,12 @@ Format: ID · decision · alternatives · rationale · consequences. Status: ✅
 - Annual start-of-year income/needs and release, then growth, age horizon exclusive. Accessible capital explicitly selected, locked buckets inaccessible before user-defined release age. All model returns assumed net of taxes/fees. No statutory release-age or rate defaults; no automatic house liquidation, no inferred net-worth eligibility.
 - Cash-flow needs include debt and dated goals; deficits recorded permanently, no implicit borrowing or erasure on later recovery. Contributions only from positive surplus, one destination, no double counting; deferred contributions disclosed. Reserve floor separately checked before and after annual growth, not a ring-fenced fund.
 - Minimum required accessible corpus uses backward rounded-cashflow inversion; earliest final-stage scan is exhaustive, not a monotonicity assumption. Monte Carlo uses independent lognormal accessible gross factors, seed and log-volatility, fixed inflation/locked returns; report trial frequencies, not forecasts. No market calibration or statutory instrument rules.
+
+## QA02 decisions
+
+- Keep the v4 Dexie and workbook v1 formats. Validate full JSON before replacement and compare the reviewed local state inside the transaction.
+- Bound compressed and observed expanded workbook data before ExcelJS. Preserve the targeted SpreadsheetML retry.
+- Roll allocations up explicit parent keys and suppress XIRR when dated cash flows admit ambiguous roots.
+- Load ECharts on demand and wait for an explicit reload before applying a PWA update.
+- Require knowledge synchronization on material changes, with relative source links checked in CI.
+- Preserve targeted dependency overrides. Document the remaining legacy Node archiver advisory in the [QA02 report](audits/QA02_ENGINEERING_AUDIT.md).

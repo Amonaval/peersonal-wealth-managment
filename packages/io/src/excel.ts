@@ -33,11 +33,13 @@ export async function exportExcel(db: WealthDb, now: Date = new Date()): Promise
   readme.getColumn(1).width = 24;
   readme.getRow(1).font = { bold: true, size: 14 };
 
-  for (const spec of SHEETS) {
+  const rowsBySheet = await db.transaction("r", SHEETS.map(spec => db.table(spec.table)), () =>
+    Promise.all(SHEETS.map(spec => db.table(spec.table).toArray())));
+  for (const [index, spec] of SHEETS.entries()) {
     const ws = wb.addWorksheet(spec.sheet);
     ws.addRow(spec.headers).font = { bold: true };
     ws.views = [{ state: "frozen", ySplit: 1 }];
-    const recs = (await db.table(spec.table).toArray()).sort((a, b) => String(a.id).localeCompare(String(b.id)));
+    const recs = rowsBySheet[index]!.sort((a, b) => String(a.id).localeCompare(String(b.id)));
     for (const r of recs) {
       const cells = spec.toRow(r);
       ws.addRow(spec.headers.map((h) => cells[h] ?? ""));
@@ -55,7 +57,7 @@ function cellToString(v: ExcelJS.CellValue): string {
   if (v instanceof Date) return v.toISOString().slice(0, 10);
   if (typeof v === "object") {
     if ("richText" in v) return v.richText.map((t) => t.text).join("");
-    if ("result" in v) return cellToString(v.result as ExcelJS.CellValue);
+    if ("formula" in v || "sharedFormula" in v) throw new Error("Use plain values in registry cells.");
     if ("text" in v) return String(v.text);
     return "";
   }
@@ -66,22 +68,31 @@ export async function readExcel(bytes: Uint8Array): Promise<{ sheets: SheetRows;
   const wb = await loadWorkbook(bytes);
   const readme = wb.getWorksheet("README");
   let templateVersion = 0;
+  let versionRows = 0;
   readme?.eachRow((row) => {
-    if (cellToString(row.getCell(1).value) === "templateVersion") templateVersion = Number(cellToString(row.getCell(2).value));
+    if (cellToString(row.getCell(1).value) === "templateVersion") {
+      templateVersion = Number(cellToString(row.getCell(2).value));
+      versionRows++;
+    }
   });
-  if (!readme || !Number.isSafeInteger(templateVersion) || templateVersion<1) throw new Error("Not a Wealth OS Excel export (README/templateVersion missing).");
+  if (!readme || versionRows !== 1 || !Number.isSafeInteger(templateVersion) || templateVersion<1) throw new Error("Not a Wealth OS Excel export (README/templateVersion missing).");
   if (templateVersion > EXCEL_TEMPLATE_VERSION) throw new Error(`Excel template ${templateVersion} is newer than this app supports (${EXCEL_TEMPLATE_VERSION}).`);
   const sheets: SheetRows = {};
   for (const spec of SHEETS) {
     const ws = wb.getWorksheet(spec.sheet);
     if (!ws) continue;
-    const header = (ws.getRow(1).values as ExcelJS.CellValue[]).slice(1).map(cellToString);
-    if (new Set(header).size!==header.length || !header.length || header.some(h=>!h)) throw new Error(`Invalid or duplicate headers in ${spec.sheet}.`);
-    const rows: Record<string, string>[] = [];
-    for (let r = 2; r <= ws.rowCount; r++) {
-      const vals = (ws.getRow(r).values as ExcelJS.CellValue[]).slice(1);
-      rows.push(Object.fromEntries(header.map((h, i) => [h, cellToString(vals[i] as ExcelJS.CellValue)])));
+    const values = (ws.getRow(1).values as ExcelJS.CellValue[]).slice(1);
+    const header = Array.from(values, cell => cellToString(cell).trim());
+    if (!header.length || header.some(h => !h) || new Set(header).size !== header.length) {
+      throw new Error(`Invalid or duplicate headers in ${spec.sheet}.`);
     }
+    const missing = spec.requiredHeaders.filter(name => !header.includes(name));
+    if (missing.length) throw new Error(`Missing headers in ${spec.sheet}: ${missing.join(", ")}.`);
+    const rows: Record<string, string>[] = [];
+    ws.eachRow((row, number) => {
+      if (number === 1) return;
+      rows[number - 2] = Object.fromEntries(header.map((name, index) => [name, cellToString(row.getCell(index + 1).value)]));
+    });
     sheets[spec.sheet] = rows;
   }
   return { sheets, templateVersion };

@@ -22,3 +22,8 @@ User confirmed local UX01 UI and successful demo import after Microsoft Excel Sa
 
 ## Remaining
 Full business-schema backup validation, comprehensive archive/ownership/link lifecycle policy, transaction replay ordering audit, safe ZIP expansion limits, broker adapters, isolated seeded demos, remaining UI migration, independent runtime and security checks. Financial modules beyond M03 remain planned.
+
+
+## QA02 follow-up
+
+QA02 exercised synthetic namespace variants and an independent OpenPyXL export. The original reported binary workbooks remain outside Git. JSON registry validation and pre-parser archive limits were added. [Evidence](../audits/QA02_ENGINEERING_AUDIT.md).

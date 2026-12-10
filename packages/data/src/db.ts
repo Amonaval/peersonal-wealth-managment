@@ -1,7 +1,7 @@
 import Dexie, { type Table } from "dexie";
 import type { TableRecordMap } from "@wealth/domain";
 
-/** Current Dexie schema version. Bump together with a migration in `migrations.ts` and docs/ARCHITECTURE.md. */
+/** Current Dexie schema version. Bump together with a schema declaration below and docs/ARCHITECTURE.md. */
 export const DB_SCHEMA_VERSION = 4;
 
 export class WealthDb extends Dexie {

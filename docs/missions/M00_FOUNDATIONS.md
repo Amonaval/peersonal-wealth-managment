@@ -37,3 +37,8 @@ pnpm test           # unit + integration (Vitest, fake-indexeddb)
 pnpm typecheck && pnpm lint && pnpm build
 pnpm test:e2e       # builds, previews, runs offline test with installed Edge (PW_CHANNEL to override)
 ```
+
+
+## QA02 follow-up
+
+QA02 reran the current foundation and replaced the original migration fixture with v1, v2 and v3 production-schema upgrade cases. Mantine, ownership UI and CI were later additions. [Evidence](../audits/QA02_ENGINEERING_AUDIT.md).

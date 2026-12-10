@@ -51,6 +51,7 @@ export function toCsv(rows: (string | number | null | undefined)[][]): string {
 export function csvToObjects(rows: string[][], mapping: Record<string, string> = {}): Record<string, string>[] {
   const [header, ...body] = rows;
   if (!header) return [];
-  const names = header.map((h) => mapping[h.trim()] ?? h.trim());
+  const names = header.map(h => Object.hasOwn(mapping, h.trim()) ? mapping[h.trim()]! : h.trim());
+  if (names.some(name => !name) || new Set(names).size !== names.length) throw new Error("Blank or duplicate CSV headers.");
   return body.map((r) => Object.fromEntries(names.map((n, i) => [n, (r[i] ?? "").trim()])));
 }

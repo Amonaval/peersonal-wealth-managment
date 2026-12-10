@@ -14,6 +14,7 @@ export interface SheetSpec {
   sheet: string;
   table: BackupTable;
   headers: string[];
+  requiredHeaders: string[];
   /** Domain record -> display cells (strings or numbers). */
   toRow(rec: Record<string, unknown>): Record<string, string | number>;
   /** Cells -> domain fields (without id/version/timestamps). */
@@ -26,7 +27,15 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const err = (error: string): RowResult => ({ ok: false, error });
 const ok = (fields: Fields): RowResult => ({ ok: true, fields });
 const s = (v: unknown) => (v === null || v === undefined ? "" : String(v));
-const rupees = (p: unknown) => (p === null || p === undefined ? "" : toRupees(p as Paise));
+const rupees = (p: unknown) => {
+  if (p === null || p === undefined) return "";
+  const value = p as Paise;
+  // Excel retains 15 significant digits. Keep unusually large balances as
+  // decimal text so a convenience export can still round-trip every paise.
+  if (Math.abs(value) <= 999_999_999_999_999) return toRupees(value);
+  const exact = String(Math.abs(value)).padStart(3, "0");
+  return (value < 0 ? "-" : "") + exact.slice(0, -2) + "." + exact.slice(-2);
+};
 const yes = (v: boolean) => (v ? "Y" : "");
 
 function money(label: string, raw: string, required: boolean): { v: Paise | null } | { error: string } {
@@ -62,6 +71,7 @@ function build(parts: Record<string, { v: unknown } | { error: string }>): RowRe
 export const SHEETS: SheetSpec[] = [
   {
     sheet: "Profiles",
+    requiredHeaders: ["name", "relation"],
     table: "profiles",
     headers: ["id", "version", "name", "relation"],
     toRow: (r) => ({ id: s(r.id), version: s(r.version), name: s(r.name), relation: s(r.relation) }),
@@ -69,6 +79,7 @@ export const SHEETS: SheetSpec[] = [
   },
   {
     sheet: "AssetClasses",
+    requiredHeaders: ["key", "name", "valuationMethod", "countsTowardsNetWorth", "builtIn"],
     table: "assetClasses",
     headers: ["id", "version", "key", "name", "parentKey", "valuationMethod", "countsTowardsNetWorth", "builtIn"],
     toRow: (r) => ({ id: s(r.id), version: s(r.version), key: s(r.key), name: s(r.name), parentKey: s(r.parentKey), valuationMethod: s(r.valuationMethod), countsTowardsNetWorth: yes(r.countsTowardsNetWorth as boolean), builtIn: yes(r.builtIn as boolean) }),
@@ -79,6 +90,7 @@ export const SHEETS: SheetSpec[] = [
   },
   {
     sheet: "Assets",
+    requiredHeaders: ["name", "classKey", "liquidity"],
     table: "assets",
     headers: ["id", "version", "name", "classKey", "liquidity", "acquisitionDate", "acquisitionCost", "taxClass", "tags", "notes", "deleted"],
     refs: [{ field: "classKey", table: "assetClasses" }],
@@ -96,6 +108,7 @@ export const SHEETS: SheetSpec[] = [
   },
   {
     sheet: "Liabilities",
+    requiredHeaders: ["name", "kind", "outstanding", "asOf", "source"],
     table: "liabilities",
     headers: ["id", "version", "name", "kind", "outstanding", "asOf", "annualRatePct", "source", "notes", "deleted"],
     toRow: (r) => ({ id: s(r.id), version: s(r.version), name: s(r.name), kind: s(r.kind), outstanding: rupees(r.outstanding), asOf: s(r.asOf), annualRatePct: s(r.annualRatePct), source: s(r.source), notes: s(r.notes), deleted: yes(!!r.deletedAt) }),
@@ -119,6 +132,7 @@ export const SHEETS: SheetSpec[] = [
   },
   {
     sheet: "Valuations",
+    requiredHeaders: ["assetId", "value", "asOf", "kind", "source"],
     table: "valuations",
     headers: ["id", "version", "assetId", "value", "asOf", "kind", "source", "deleted"],
     refs: [{ field: "assetId", table: "assets" }],
@@ -134,6 +148,7 @@ export const SHEETS: SheetSpec[] = [
   },
   {
     sheet: "Ownerships",
+    requiredHeaders: ["subjectType", "subjectId", "profileId", "legalPct", "economicPct", "taxPct"],
     table: "ownerships",
     headers: ["id", "version", "subjectType", "subjectId", "profileId", "legalPct", "economicPct", "taxPct", "deleted"],
     refs: [{ field: "profileId", table: "profiles" }],

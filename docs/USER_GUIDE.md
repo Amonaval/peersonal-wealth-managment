@@ -27,3 +27,18 @@ Settings → Scenario value controls: Both (default), Sliders or Numbers. The pr
 
 ## M06 — Retirement & FIRE
 Open Retirement & FIRE. Use the synthetic example or explicitly select eligible recorded assets to copy accessible capital, copy monthly budget into first stage, or copy a recorded retirement balance into a locked bucket. Verify net income, expenses, debt, release dates and overlap. Adjust ages, inflation and return; the live summary updates. Add stages and obligations; end age is exclusive. Review detailed yearly cash flow, first shortfall, reserve breach and required capital. Pin a plan to compare changes or find the earliest funded final-stage age. Set shock age and rate; run seeded Monte Carlo explicitly after assumptions change. Use Retirement instruments for a separate generic accumulation projection. Export scenario JSON to retain assumptions; import it to restore the model (not portfolio data). Scenario state is temporary, files contain financial data, not included in wealth backup. No statutory or live rates.
+
+## QA02 changes
+
+Use **Backup & export** to download a complete JSON backup before starting a large
+edit or moving devices. Restore checks the file before replacing local records and
+asks you to review changes again if the workspace changed. Keep plaintext backup
+files private. Excel works with the editable registry and a README template
+version. Use JSON for history, investment records and planning data.
+
+Use **Hide balances** to hide named records, allocation figures, charts and
+snapshot history. Shared device access is controlled by the OS/browser profile.
+Settings offers **Both**, **Sliders** and **Numbers**. In Sliders, use **Enter exact
+value** when needed. Arrow keys adjust a focused slider. Numeric entries outside
+its practical bounds remain editable. Save in-progress work or export scenarios
+before choosing **Reload to update**.

@@ -1,0 +1,28 @@
+# Wealth and portfolio
+
+[wealthData and overview](../../apps/web/src/wealth.ts) assemble a consistent
+Dexie read and hand dated observations to
+[netWorth and allocation](../../packages/engine/src/networth.ts). Class ancestry
+controls allocation and exclusions. Household totals count each item once.
+Economic-profile amounts round per item. Missing and stale data are distinct.
+
+The [registry](../../apps/web/src/screens/Registry.tsx) appends observations
+and archives/restores records. Snapshot capture is day-unique and records
+household figures, allocation and coverage. Liabilities have one current
+dated balance. See [wealth browser tests](../../apps/web/e2e/wealth.spec.ts).
+
+[appendInvestmentEvents](../../packages/data/src/investment.ts) checks identity
+and replay in the write transaction. [FIFO replay](../../packages/engine/src/investment.ts)
+retains basis and acquisition dates on transfers. Split quantities must be exact
+at stored precision. Bonuses add zero-cost lots. Historical reads apply voids
+from their effective date.
+
+[Portfolio and reconciliation](../../packages/engine/src/portfolio.ts) combine
+ledger, dated prices and statement observations. [XIRR](../../packages/engine/src/xirr.ts)
+nets dates and withholds ambiguous results. [Linked valuations](../../apps/web/src/portfolio.ts)
+replace a manual value. Unlinked positions stay out of household calculations.
+
+See [golden portfolio example](../examples/portfolio-validation.md),
+[M02](../missions/M02_INVESTMENT_LEDGER.md) and [M03](../missions/M03_PORTFOLIO_INTELLIGENCE.md).
+Pending work includes historical link versions, cash balances, broker adapters,
+benchmarks, look-through and verified tax policy. Preserve valuation provenance.

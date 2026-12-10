@@ -1,10 +1,19 @@
 # Wealth OS
 
-India-first, privacy-first, local-first personal wealth operating system. See `docs/PRODUCT_PLAN.md` to start; decisions in `docs/DECISIONS.md`; current mission `docs/missions/M06_RETIREMENT.md`.
+India-first, local-first personal and household wealth tracking. Record assets,
+liabilities and investments, review net worth and use read-only financial scenarios.
+The browser stores your records in IndexedDB.
 
-```
-pnpm install --no-frozen-lockfile # UX01/QA01 dependency migration only; commit regenerated lockfile after validation
-pnpm dev | test | typecheck | lint | build | test:e2e
-```
+Use Node 26 to match CI and pnpm 12.21.0 from the workspace package-manager pin.
 
-Not investment, tax or legal advice. Reference-data values are placeholders until verified (see `docs/REFERENCE_DATA_GOVERNANCE.md`).
+    pnpm install --frozen-lockfile
+    pnpm dev
+
+Start with the [user guide](docs/USER_GUIDE.md) or the [codebase map](CODEBASE.md).
+[Project status](docs/PROJECT_STATUS.md) and the [QA02 audit](docs/audits/QA02_ENGINEERING_AUDIT.md)
+describe verification and current limits. [GitHub Actions](.github/workflows/quality.yml)
+runs the workspace quality gates.
+
+Download complete JSON backups regularly. Excel exports cover the editable
+wealth registry. Backups and exports contain plaintext records. Calculators
+illustrate user assumptions and carry no official tax, product or market inputs.

@@ -1,6 +1,6 @@
 import { useState, useContext } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Button, Select, Group, Text } from "@mantine/core";
+import { Alert, Button, Select, Group, Text } from "@mantine/core";
 import { Plus, Upload } from "lucide-react";
 import { AllocationChart, HistoryChart } from "../components/Charts";
 import { Banner, Card, Money, ShareBar, MoneyPrivacy } from "@wealth/ui";
@@ -12,17 +12,24 @@ export function Overview({onNavigate}:{onNavigate:(tab:"registry"|"backup"|"hist
   const [profileId, setProfileId] = useState("");
   const [expanded, setExpanded] = useState("");
   if (!data) return <p>Loading…</p>;
-  const n = overview(data, today(), profileId || undefined);
+  if (masked) return <><h2>Wealth overview</h2><Card title="Net worth"><div className="big" data-testid="net-worth"><span aria-label="Balance hidden">••••</span></div></Card></>;
+  let n: ReturnType<typeof overview>;
+  try { n = overview(data, today(), profileId || undefined); }
+  catch {
+    return <><h2>Wealth overview</h2><Alert color="red" role="alert" title="Household totals are unavailable">
+      Review recorded balances for values outside the supported money range. Your records remain available in the registry.
+    </Alert></>;
+  }
   const c = n.completeness;
   const names = new Map(data.classes.map(a => [a.key, a.name]));
   return <>
     <div className="app-header"><div><h2>Wealth overview</h2><p className="muted">Recorded balances as of {n.asOf}</p></div>
       <Group gap="sm"><Select aria-label="Economic ownership" value={profileId || "all"} onChange={v=>{setProfileId(v==="all"||!v?"":v);setExpanded("");}} data={[{value:"all",label:"All household records"},...data.profiles.map(p=>({value:p.id,label:p.name}))]}/><Button leftSection={<Plus size={17}/>} disabled={masked} onClick={()=>onNavigate("registry")}>Add asset</Button></Group>
     </div>
-    {c.unvalued.length + c.stale.length + c.unowned.length > 0 && <Banner>{c.unvalued.length} unvalued (excluded), {c.stale.length} older than 90 days, {c.unowned.length} without assigned ownership in this view. Totals may be incomplete.</Banner>}
+    {c.unvalued.length + c.stale.length + c.staleLiabilities.length + c.unowned.length > 0 && <Banner>{c.unvalued.length} unvalued (excluded), {c.stale.length} asset values and {c.staleLiabilities.length} liability balances older than 90 days, {c.unowned.length} without assigned ownership in this view. Totals may be incomplete.</Banner>}
     {n.portfolioIssues.length>0 && <Banner>{n.portfolioIssues.join(" · ")}</Banner>}
     {data.portfolio.links.some(l=>!l.deletedAt) && <p className="muted">Explicitly linked assets use ledger quantities and dated prices; unlinked positions are not added.</p>}
-    {data.assets.every(a => a.deletedAt) && data.liabilities.every(a => a.deletedAt) && <Card title="Make this workspace yours"><Text c="dimmed" mb="md">Import one of the synthetic Excel profiles or add your first asset. Your data stays local.</Text><Group><Button leftSection={<Upload size={16}/>} disabled={masked} onClick={()=>onNavigate("backup")}>Import Excel</Button><Button variant="default" disabled={masked} onClick={()=>onNavigate("registry")}>Add first asset</Button></Group></Card>}
+    {data.assets.every(a => a.deletedAt) && data.liabilities.every(a => a.deletedAt) && <Card title="Make this workspace yours"><Text c="dimmed" mb="md">Add your first asset or import a Wealth OS workbook.</Text><Group><Button leftSection={<Upload size={16}/>} disabled={masked} onClick={()=>onNavigate("backup")}>Import Excel</Button><Button variant="default" disabled={masked} onClick={()=>onNavigate("registry")}>Add first asset</Button></Group></Card>}
     <div className="metric-grid dashboard-metrics">
       <Card title="Net worth"><div className="big" data-testid="net-worth"><Money value={n.netWorth}/></div><p className="muted">Valued assets minus outstanding liabilities.</p></Card>
       <Card title="Total assets"><div className="big"><Money value={n.totalAssets}/></div><p className="muted">{c.assetsCounted} valued assets; insurance cover excluded.</p></Card>
@@ -33,7 +40,7 @@ export function Overview({onNavigate}:{onNavigate:(tab:"registry"|"backup"|"hist
     <div className="detail-grid">
       <Card title="Asset allocation">{n.allocation.length ? n.allocation.map(a => <div key={a.classKey} className="allocation-row">
         <button className="allocation-toggle" aria-expanded={expanded === a.classKey} onClick={() => setExpanded(expanded === a.classKey ? "" : a.classKey)}><span>{names.get(a.classKey) ?? a.classKey}</span><span><Money value={a.value}/> · {(a.share*100).toFixed(1)}%</span></button><ShareBar share={a.share}/>
-        {expanded === a.classKey && <ul>{n.lines.filter(l => l.classKey.split(".")[0] === a.classKey).map(l => <li key={l.assetId}>{data.assets.find(x => x.id === l.assetId)?.name}: <Money value={l.value}/> — {l.valuationAsOf}{l.stale ? " (stale)" : ""}</li>)}</ul>}
+        {expanded === a.classKey && <ul>{n.lines.filter(l => l.rootClassKey === a.classKey).map(l => <li key={l.assetId}>{data.assets.find(x => x.id === l.assetId)?.name}: <Money value={l.value}/> — {l.valuationAsOf}{l.stale ? " (stale)" : ""}</li>)}</ul>}
       </div>) : <p className="muted">No valued assets.</p>}</Card>
       <div>
         <Card title="Liquidity"><dl className="metric-list"><dt>Liquid</dt><dd><Money value={n.byLiquidity.liquid}/></dd><dt>Semi-liquid</dt><dd><Money value={n.byLiquidity.semi_liquid}/></dd><dt>Illiquid</dt><dd><Money value={n.byLiquidity.illiquid}/></dd></dl></Card>
