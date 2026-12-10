@@ -20,3 +20,6 @@ Mantine/ECharts scenario workspace: rental purchase, buy vs rent, keep vs sell, 
 
 ## M05 — Financial planning and scenario UX (runtime verification pending)
 Configurable slider/numeric/both inputs, monthly actual cash flow and separate recurring budget records, trends/category charts, marginal tax scenario calculator, insurance register and protection/reserve gaps. Additive v4 migration, full JSON backup, regression tests. No automatic tax rules, auto-posting or wealth mutation.
+
+## M06 — Retirement & phased FIRE
+Multi-stage timeline, accessible and locked capital, obligations, deterministic funding/reserve analysis, minimum corpus, earliest feasible final-stage age, pinned scenario comparison, selectable sequence shock and seeded simulation percentiles; generic EPF/PPF/NPS/SSY accumulation. Read-only explicit asset and budget prefill, slider/number preference, scenario JSON import/export. Engine exact-source strict compile and 14-group isolated harness passed; full browser/CI pending.

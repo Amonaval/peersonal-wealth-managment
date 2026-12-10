@@ -131,10 +131,10 @@ export function requiredAccessible(i:RetirementInput,includeReserve=false):Paise
  }catch(e){if(e instanceof RangeError)return null;throw e;}
 }
 /** Same compounded product, reverse return order: isolates sequence effect. */
-export function sequenceStress(i:RetirementInput,shockPct:number){
- pct(shockPct,-99,0);const n=i.endAge-i.startAge;
+export function sequenceStress(i:RetirementInput,shockPct:number,shockAge=i.startAge){
+ validateRetirement(i);pct(shockPct,-99,0);int(shockAge,i.startAge,i.endAge-1,"Shock age");const n=i.endAge-i.startAge;
  const base=Array.from({length:n},()=>i.accessibleReturnPct);
- const early=[...base],late=[...base];early[0]=shockPct;late[n-1]=shockPct;
+ const early=[...base],late=[...base];early[shockAge-i.startAge]=shockPct;late[n-1]=shockPct;
  return {early:projectRetirement(i,early),late:projectRetirement(i,late),earlyReturns:early,lateReturns:late};
 }
 function random(seed:number){let s=seed>>>0;return ()=>{s=(Math.imul(1664525,s)+1013904223)>>>0;return (s+.5)/4294967296;};}
@@ -171,4 +171,19 @@ export function projectRetirementInstrument(i:{balance:Paise;annualContribution:
  const rows=[{year:0,balance,contributed}];
  for(let y=1;y<=i.years;y++){const c=grow(i.annualContribution,i.contributionGrowthPct,y-1);balance=add(grow(balance,i.annualReturnPct,1),c);contributed=add(contributed,c);rows.push({year:y,balance,contributed});}
  return {rows,terminal:balance,contributed,growth:add(balance,-i.balance,-contributed)};
+}
+
+/** Search every feasible final-stage start age, not a binary search: cash flows
+ * need not be monotonic when the final stage has income or changed expenses.
+ * Earlier stages, goals, bucket release ages and assumptions are unchanged. */
+export function earliestFundedFinalStage(i:RetirementInput,includeReserve=true){
+ validateRetirement(i);
+ if(i.stages.length<2)return null;
+ const last=i.stages.at(-1)!;
+ const earliest=i.stages.at(-2)!.startAge+1;
+ for(let age=earliest;age<i.endAge;age++){
+  const p=projectRetirement({...i,stages:[...i.stages.slice(0,-1),{...last,startAge:age}]});
+  if(p.funded&&(!includeReserve||p.reserveMaintained))return age;
+ }
+ return null;
 }

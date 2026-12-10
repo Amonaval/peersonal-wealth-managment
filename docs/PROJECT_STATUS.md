@@ -10,6 +10,8 @@
 | QA01 foundation hardening | Source delivered; independent execution still pending |
 | M04 asset intelligence | Scenario lab source delivered; runtime validation pending |
 | M05 financial planning + scenario UX | Source delivered; runtime and migration checks pending |
+| M06A retirement engine | Strict isolated TS compile + 14 independent assertion groups passed |
+| M06B retirement workspace | Source delivered; browser/full-workspace verification pending |
 
 ## Risks
 - P0: financial integrity — validate all calculation and import regression cases on a real runtime.
@@ -33,3 +35,5 @@ QA01: external XLSX normalization fallback, projected ownership/reference valida
 M04 adds read-only property, loan prepayment, metals and fixed-income scenario calculations and charts without new dependencies or database changes. QA01 CI run 48545295499 failed frozen install; all later checks skipped. Regenerated lockfile remains absent from main; no independent QA closure claimed.
 
 M05: actual cash-flow records, distinct monthly budgets, user-authored marginal tax schedule, protection register and needs estimate; schema v4 + backup migration. Scenario input preference is local UI configuration. No new dependencies. M04 remote CI run 48549712924 failed; lockfile still pending. No independent runtime validation claimed.
+
+M06: phased retirement planning, locked capital, minimum accessible corpus, earliest final-stage age, reserves, obligations, stress and seeded Monte Carlo, instrument projections, read-only prefill and scenario JSON round-trip. Exact staged engine and money primitive Git blobs verified in local harness; 14 assertion groups passed including 1,030 minimum-corpus boundary combinations. Full workspace remains blocked by unavailable npm registry and stale lockfile; no new dependencies or DB changes. QA02 independent audit next.

@@ -93,3 +93,9 @@ Format: ID · decision · alternatives · rationale · consequences. Status: ✅
 - Tax calculator uses user-authored marginal bands and explicit surcharge/cess; example schedule is fictional. No statutory tax advice, automatic regime comparison or unverified rule embedded. Tax assumptions are session state.
 - Policy coverage is not wealth; applicable coverage and earmarked assets entered explicitly to avoid double counting. Simple undiscounted protection gaps, no combined score.
 - Schema v4 adds two tables; backup migration adds empty tables to v3, validation includes planning records; Excel remains registry-only.
+
+## M06 decisions
+- Two cohesive batches approved for quality: pure engine, then UI/integration. No new dependencies or schema migration. Scenario files are explicit export/import, not saved in database; comparisons pinned in session.
+- Annual start-of-year income/needs and release, then growth, age horizon exclusive. Accessible capital explicitly selected, locked buckets inaccessible before user-defined release age. All model returns assumed net of taxes/fees. No statutory release-age or rate defaults; no automatic house liquidation, no inferred net-worth eligibility.
+- Cash-flow needs include debt and dated goals; deficits recorded permanently, no implicit borrowing or erasure on later recovery. Contributions only from positive surplus, one destination, no double counting; deferred contributions disclosed. Reserve floor separately checked before and after annual growth, not a ring-fenced fund.
+- Minimum required accessible corpus uses backward rounded-cashflow inversion; earliest final-stage scan is exhaustive, not a monotonicity assumption. Monte Carlo uses independent lognormal accessible gross factors, seed and log-volatility, fixed inflation/locked returns; report trial frequencies, not forecasts. No market calibration or statutory instrument rules.
