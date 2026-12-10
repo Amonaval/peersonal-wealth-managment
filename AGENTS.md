@@ -8,6 +8,16 @@ feature composition in web. Store money as integer paise. Explain dates,
 provenance, assumptions and missing data. Use synthetic fixtures. Keep real
 financial records, secrets and production credentials out of Git.
 
+## Consumer-first product rules (mandatory)
+
+Read [consumer-first direction](docs/CONSUMER_FIRST.md) before any UX or feature
+work. Design for ordinary Indian savers first, not advanced investors.
+Max four primary navigation destinations; immediate value before setup;
+plain-language contextual education; advanced tools on demand. Prefer removing
+complexity and reusing engines to adding features. No new financial modules
+without observed need and explicit reprioritization. Protect mobile startup,
+accessibility, privacy, exact financial semantics and offline use.
+
 ## Mission-based delivery
 
 Inspect the current remote HEAD and local changes. Prefer one cohesive mission
@@ -16,15 +26,14 @@ spans distinct batches. Preserve unrelated work and never force-push. Use the
 pinned toolchain and frozen install. Report commands and outcomes actually
 observed, including gates that could not run.
 
-## Mandatory knowledge synchronization
+## Lean knowledge synchronization
 
-For every material change, review [CODEBASE](CODEBASE.md), the affected
-[area guides](docs/codebase) and the [closure checklist](docs/codebase/10_EXTENSION_PLAYBOOK.md).
-Synchronize the impacted architecture, domain model, calculation catalogue,
-decisions, status, roadmap, mission records, user guide, release notes,
-What's New, tests and validation examples. Update affected records only.
-Preserve historical rationale and evidence. Every mission must leave the
-codebase understandable without historical chat context. Run pnpm docs:check.
+Update status and actual validation for each material mission. Update CODEBASE
+or the affected area guide only when navigation, contracts or architecture
+change; update the calculation catalogue when financial semantics change.
+Update roadmap/product direction only on priority changes. Other docs only
+when affected. Preserve historical evidence; no repeated boilerplate or
+mandatory per-feature doc set. Run pnpm docs:check.
 
 ## Financial and data safeguards
 

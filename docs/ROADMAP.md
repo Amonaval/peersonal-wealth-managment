@@ -1,5 +1,15 @@
 # Roadmap
 
+## Active direction — consumer first
+[Consumer-first product contract and detailed work plan](CONSUMER_FIRST.md)
+supersedes the expansion sequence below. Priorities: close M07A gates and
+merge stable baseline; UX02A first value; UX02B home/navigation; UX03 easier
+updates/import; UX04 question-led exploration; novice beta; release review.
+One mission at a time with review. No new financial modules. M07B–M09 and
+P3 are frozen opportunity backlog, not delivery commitments.
+
+## Historical scope and deferred opportunities
+
 No calendar estimates (none are justified yet). Order is by dependency, value and risk. A foundational capability is never postponed just because its UI comes later: the data model supports ledger, ownership, lots and imports from P0.
 
 Mission titles describe delivery sequence. [Current verification and scope](PROJECT_STATUS.md) are tracked separately.
@@ -41,13 +51,13 @@ Two cohesive commits: M06A pure annual engine and M06B Mantine/ECharts planner. 
 ## M07A — Financial provenance
 Overview calculation evidence, linked/manual replacement and unlinked position review. Source delivered; runtime acceptance pending. See [mission](missions/M07A_FINANCIAL_PROVENANCE.md). Scenario-specific evidence, automatic aggregate matching and goal allocation remain separate.
 
-## P2 — Remaining deep intelligence (M07B–M09, order flexible)
+## P2 — Frozen deep intelligence opportunities (M07B–M09)
 Extensions to delivered real estate and metals · Verified retirement/protection and tax rules · Goals & obligations · Rebalancing (4 scopes) · Enhanced retirement withdrawal strategies · Decision simulator · Wealth attribution · Decision/thesis journal.
 - **Dependencies:** reference data verified for each domain; goal allocation model; engine catalogue entries with golden tests per feature before UI.
 - **Acceptance (each):** documented formulas; scenario sliders/assumptions editable and shown; unverified rules disclosed; no merged "single score" for real-estate lenses.
 - **Deferred within P2:** insurance recommendations (educational/adequacy-inputs only).
 
-## P3 — Advanced platform
+## P3 — Frozen advanced platform opportunities
 Family collaboration & permissions · optional cloud sync (op-log, RLS, E2EE only with recovery design) · AI explanations (opt-in, BYO key, per-request consent) · market data (after licence review) · Account Aggregator (partner + counsel) · more importers · mobile · international assets/FX.
 - **Gate:** legal/compliance review (SECURITY_PRIVACY_COMPLIANCE §5) before any public launch or any online data processing.
 

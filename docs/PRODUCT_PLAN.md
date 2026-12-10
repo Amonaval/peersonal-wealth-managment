@@ -1,4 +1,10 @@
-# Wealth OS — Product Plan v2
+# Wealth OS — Product Plan v2 (historical catalogue)
+
+**Current governing direction:** [Consumer-first product contract](CONSUMER_FIRST.md).
+The original investor-first personas, MVP and expansion order below are retained
+as historical rationale, not active commitments. Ordinary savers and households
+are now primary; immediate useful experience and progressive discovery are the
+release focus.
 
 This consolidated product plan supersedes the V1 plan. The feature table describes intended scope. See [implementation status](PROJECT_STATUS.md), [decisions](DECISIONS.md) and [roadmap](ROADMAP.md).
 

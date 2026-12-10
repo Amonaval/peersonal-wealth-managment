@@ -6,7 +6,8 @@ ledger and read-only scenario planners. INR is the supported currency.
 
 ## Start here
 
-- [Product plan](docs/PRODUCT_PLAN.md) describes product intent.
+- [Consumer-first direction](docs/CONSUMER_FIRST.md) governs active UX and scope.
+- [Historical product plan](docs/PRODUCT_PLAN.md) retains the original catalogue.
 - [Status](docs/PROJECT_STATUS.md) distinguishes delivered and deferred scope.
 - [QA02 audit](docs/audits/QA02_ENGINEERING_AUDIT.md) records executed evidence and risks.
 - [Engineering instructions](AGENTS.md) define mission and knowledge-sync requirements.
@@ -28,7 +29,7 @@ ledger and read-only scenario planners. INR is the supported currency.
 | QA02 | Dependency, runtime, financial, persistence, import, browser and documentation audit |
 | M07A | Contribution evidence, explicit link reconciliation and Overview calculation drawer; runtime gates pending |
 
-See the [roadmap](docs/ROADMAP.md) for M07–M09 and later directions. Market
+See the [roadmap](docs/ROADMAP.md) for active UX priorities and frozen opportunities. Market
 feeds, cloud sync and comprehensive statutory data are deferred.
 
 ## Stack

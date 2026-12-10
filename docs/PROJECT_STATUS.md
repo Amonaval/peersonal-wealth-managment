@@ -17,7 +17,8 @@ independent runtime, financial, data, security and visual checks.
 | M06 | Implemented phased planner, locked assets, obligations, corpus, stress and seeded simulation. Annual timing and single accessible return distribution |
 | QA02 | Runtime and data remediation, independent scenario checks, browser validation and knowledge synchronization |
 | M07A | Source and regression cases delivered; runtime gates and screenshots pending. See [mission](missions/M07A_FINANCIAL_PROVENANCE.md) |
-| M07B–M09 | Planned. See [roadmap](ROADMAP.md) |
+| M07B–M09 | Frozen opportunity backlog. |
+| UX02A | Planned: first value and novice onboarding; see [consumer-first direction](CONSUMER_FIRST.md). |
 
 ## Open release risks
 
@@ -31,3 +32,11 @@ independent runtime, financial, data, security and visual checks.
 - M07A cannot establish whether separate manual aggregate assets represent the same underlying holdings; user review remains required. Runtime and large-ledger performance validation are pending.
 
 M07A review hardening: the calculation drawer distinguishes pre-acquisition observations and ledger-derived closed-position zero, provides same-class household overlap hints without automatic deductions, and inspects unlinked positions on demand when no links are active. Runtime verification remains pending; see the M07A mission record.
+
+## Current baseline and next step
+Canonical repository: Amonaval/peersonal-wealth-managment. CI run 48589680176
+on bb74c5e passed frozen install, typecheck, lint, docs, unit tests and build;
+7/8 browser cases passed. The failed case expected the historical QA02 release
+heading. Commit 0a3fc73 changes the assertion to stable Getting started;
+rerun required, security audit previously skipped. Main merge is gated on
+successful checks and review. UX02A is planned, not implemented.
