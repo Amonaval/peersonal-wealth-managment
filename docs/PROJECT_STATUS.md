@@ -4,7 +4,7 @@
 |---|---|
 | M00 foundations | Migrated; Claude reported successful tests, independent rerun pending |
 | M01 trusted wealth foundation | Implemented subset; runtime gates pending; see mission document for remaining scope |
-| M02 investment ledger/import | Planned |
+| M02 investment ledger/import | Implemented subset; runtime gates pending |
 | M03 portfolio intelligence/reconciliation | Planned |
 | Quality gate 1 | Codex audit after M03 |
 
@@ -18,3 +18,5 @@
 - P1: dependencies, accessibility, browser support and security review still pending independent execution.
 
 No public launch until statutory/reference data, licensing, privacy and legal gates are resolved.
+
+M02: ledger and wealth registry intentionally separate pending reconciliation; actual broker adapters and full restore replay validation outstanding. See missions/M02_INVESTMENT_LEDGER.md.

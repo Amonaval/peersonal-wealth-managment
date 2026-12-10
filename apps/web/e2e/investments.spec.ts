@@ -1,0 +1,31 @@
+import { expect, test } from "@playwright/test";
+
+test("records investment history and preserves a sold position",async({page})=>{
+ await page.goto("/");
+ await page.getByRole("button",{name:"Investments",exact:true}).click();
+ await page.getByLabel("Account name").fill("Synthetic demat");
+ await page.getByLabel("Provider",{exact:true}).fill("Test broker");
+ await page.getByRole("button",{name:"Add account"}).click();
+ await expect(page.getByText("Account created.")).toBeVisible();
+ await page.getByLabel("Instrument name").fill("Example equity");
+ await page.getByLabel("Symbol or unique key").fill("EXAMPLE");
+ await page.getByRole("button",{name:"Add instrument"}).click();
+ await expect(page.getByText("Instrument registered.")).toBeVisible();
+ const form=page.getByRole("form",{name:"Record investment"});
+ await form.getByLabel("Event date").fill("2025-01-01");
+ await form.getByLabel("Quantity").fill("10");
+ await form.getByLabel("Gross amount (₹)").fill("1000");
+ await form.getByRole("button",{name:"Record event"}).click();
+ await expect(page.getByText("Event recorded.")).toBeVisible();
+ await form.getByLabel("Event kind").selectOption("sell");
+ await form.getByLabel("Event date").fill("2025-02-01");
+ await form.getByLabel("Quantity").fill("10");
+ await form.getByLabel("Gross amount (₹)").fill("1250");
+ await form.getByRole("button",{name:"Record event"}).click();
+ await expect(page.getByRole("cell",{name:"₹250",exact:true})).toBeVisible();
+ await page.reload();
+ await page.getByRole("button",{name:"Investments",exact:true}).click();
+ await expect(page.getByRole("cell",{name:"₹250",exact:true})).toBeVisible();
+ await page.getByRole("button",{name:"Overview",exact:true}).click();
+ await expect(page.getByTestId("net-worth")).toHaveText("₹0");
+});

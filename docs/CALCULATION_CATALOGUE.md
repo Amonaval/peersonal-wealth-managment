@@ -28,3 +28,6 @@ Tax lots & capital gains (FIFO by default with recorded method; holding-period t
 
 ## M01 snapshot and liquidity
 Snapshot uses netWorth on the local calendar day at capture time in a database transaction, once per day. Allocation uses the same lines. Liquidity buckets sum valued lines using user-assigned liquidity. The difference between captures is balance change, not investment return; no causal attribution until ledger exists. Ownership view uses economic basis points; same-day valuation uses updatedAt, then version, then ID to break ties.
+
+## M02 ledger
+Acquisition cost = gross + charges. Sale proceeds = gross − charges. FIFO consumes oldest acquisition date first; proportional cost and net proceeds allocated in integer paise using BigInt half-up rounding, residual stays with remaining lot. Realised book gain = net proceeds − consumed cost. Transfer moves lots without realised gain. Split changes units, preserves basis. Bonus creates zero book cost lot at event date (not statutory tax advice). Quantity uses integer millionths. Reject insufficient holdings or nonrepresentable split fractions. Dividends and standalone fees reported separately. Opening date is original acquisition date. No market pricing or statutory gains calculation.

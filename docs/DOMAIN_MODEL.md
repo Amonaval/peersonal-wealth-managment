@@ -40,3 +40,6 @@ Valuations, snapshots, transactions and tombstones keep history. Selling an inst
 
 ## Liquidity & valuation separation
 Asset value (market/estimated/manual), investment cost, income generated, liability, and cash flow are distinct quantities and are stored/derived separately. Manual valuations always keep source + date.
+
+## M02
+InvestmentAccount references Profile; Instrument has unique user key/ISIN; InvestmentEvent references both, uses account-scoped external ID and explicit sequence, and may reference destination account or voided event. FIFO lots and disposals are derived, not persisted. Legacy Transaction remains unchanged. Manual assets remain independent pending M03 reconciliation.

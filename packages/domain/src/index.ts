@@ -4,3 +4,4 @@ export * from "./ids";
 export * from "./entities";
 export * from "./ownership";
 export * from "./defaults";
+export * from "./investment";

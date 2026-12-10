@@ -53,3 +53,6 @@ No third-party scripts, no analytics, strict CSP at deployment, no secrets in th
 
 ## Known gaps (M00)
 No chart library yet; no CSP headers (static preview only); ExcelJS bundle ~1.2 MB (lazy chunk but precached); no encryption of backups; ownership UI absent (model + validation only).
+
+## M02 schema v2
+Dexie v2 adds investmentAccounts, instruments, investmentEvents with unique account/externalId compound index. No destructive migration. v1 JSON backup upgrade adds empty tables. Ledger calculation is pure engine; data append accepts validator callback to preserve dependency direction.

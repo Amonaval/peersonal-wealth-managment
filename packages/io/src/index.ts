@@ -4,3 +4,4 @@ export * from "./csv";
 export * from "./sheets";
 export * from "./pipeline";
 export { exportExcel, readExcel, previewExcelImport, previewCsvImport, EXCEL_TEMPLATE_VERSION } from "./excel";
+export * from "./investment";

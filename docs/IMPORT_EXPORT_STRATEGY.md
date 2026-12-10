@@ -37,3 +37,6 @@ Method: rebuild holdings from the ledger at each statement date and compare with
 
 ## Recovery
 Restore validates fully before touching data and replaces atomically. Regular-backup nudges; "last backup" recorded locally. Encrypted backups are planned (passphrase-based, WebCrypto AES-GCM); until then the UI warns that backups are plain text.
+
+## M02 investment import
+Independent first-sheet CSV/XLSX mapping with explicit account/instrument selection. Mandatory stable event IDs; duplicate IDs reject the entire append. Preview parses and replays, apply replays in a transaction. Synthetic example in docs/examples. JSON covers all new tables; legacy editable Excel export does not yet cover the ledger.

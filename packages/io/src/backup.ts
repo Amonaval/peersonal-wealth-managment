@@ -30,7 +30,9 @@ const EnvelopeShape = z.object({
 
 /** Migration registry: key = fromVersion; function upgrades `tables` to fromVersion + 1. */
 export type TablesMigration = (tables: Record<string, unknown[]>) => Record<string, unknown[]>;
-export const BACKUP_MIGRATIONS: Record<number, TablesMigration> = {};
+export const BACKUP_MIGRATIONS: Record<number, TablesMigration> = {
+  1: tables => ({ ...tables, investmentAccounts: [], instruments: [], investmentEvents: [] }),
+};
 
 export async function createBackup(db: WealthDb, now: Date = new Date()): Promise<BackupEnvelope> {
   const tables = {} as Record<BackupTable, unknown[]>;
@@ -87,9 +89,26 @@ export async function inspectBackup(json: string): Promise<{ envelope: BackupEnv
     }
     full[t] = rows;
   }
+  const accountShape = RecordShape.extend({name:z.string().min(1),provider:z.string().min(1),profileId:z.string().min(1),kind:z.enum(["demat","mutual_fund","other"])});
+  const instrumentShape = RecordShape.extend({key:z.string().min(1),name:z.string().min(1),kind:z.enum(["equity","etf","mutual_fund"]),isin:z.string().optional()});
+  const nonnegative=z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
+  const eventShape=RecordShape.extend({accountId:z.string().min(1),instrumentId:z.string().min(1),date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),kind:z.enum(["buy","sell","opening","dividend","fee","split","bonus","transfer","void"]),units:nonnegative,gross:nonnegative,charges:nonnegative,sequence:nonnegative,externalId:z.string().min(1),source:z.string().min(1),targetAccountId:z.string().optional(),ratioNumerator:nonnegative.optional(),ratioDenominator:nonnegative.optional(),voidsId:z.string().optional()});
+  const accounts=z.array(accountShape).safeParse(full.investmentAccounts), instruments=z.array(instrumentShape).safeParse(full.instruments), events=z.array(eventShape).safeParse(full.investmentEvents);
+  if(!accounts.success||!instruments.success||!events.success)throw new BackupError("invalid_format","Invalid investment records.");
+  const profileIds=new Set(full.profiles.map(p=>(p as {id:string}).id));
+  const accountIds=new Map(accounts.data.map(a=>[a.id,a]));
+  const instrumentIds=new Set(instruments.data.map(i=>i.id));
+  const instrumentKeys=new Set(instruments.data.map(i=>i.key));
+  if(instrumentKeys.size!==instruments.data.length||accounts.data.some(a=>!profileIds.has(a.profileId)))throw new BackupError("invalid_format","Invalid investment instrument or account reference.");
+  const eventKeys=new Set<string>();
+  for(const e of events.data){
+    const key=JSON.stringify([e.accountId,e.externalId]);
+    if(!accountIds.has(e.accountId)||!instrumentIds.has(e.instrumentId)||eventKeys.has(key)||(e.kind==="transfer"&&(!e.targetAccountId||!accountIds.has(e.targetAccountId)||accountIds.get(e.targetAccountId)?.profileId!==accountIds.get(e.accountId)?.profileId)))throw new BackupError("invalid_format","Invalid investment event reference or duplicate.");
+    eventKeys.add(key);
+  }
   const counts: Record<string, number> = {};
   for (const t of BACKUP_TABLES) counts[t] = full[t].length;
-  return { envelope: { ...env, tables: full, schemaVersion: DB_SCHEMA_VERSION }, summary: { schemaVersion: env.schemaVersion, createdAt: env.createdAt, counts } };
+  return { envelope: { ...env, tables: full, checksum: await sha256Hex(stableStringify(full)), schemaVersion: DB_SCHEMA_VERSION }, summary: { schemaVersion: env.schemaVersion, createdAt: env.createdAt, counts } };
 }
 
 /** Replace ALL local data with the backup, atomically (all-or-nothing). */

@@ -22,7 +22,7 @@ function download(name: string, data: BlobPart, type: string) {
 export function Backup() {
   const [msg, setMsg] = useState<string | null>(null);
   const [preview, setPreview] = useState<{ p: ImportPreview; name: string; dup: boolean } | null>(null);
-  const records = useLiveQuery(async () => (await db.assets.count()) + (await db.liabilities.count()), [], 0);
+  const records = useLiveQuery(async () => (await db.assets.count()) + (await db.liabilities.count()) + (await db.investmentEvents.count()), [], 0);
   const nudge = backupNudge(localStorage.getItem(LAST_BACKUP_KEY), new Date(), records ?? 0);
 
   async function jsonBackup() {
@@ -89,7 +89,7 @@ export function Backup() {
         </div>
       </Card>
       <Card title="Excel (human-readable)">
-        <p className="muted">Editable spreadsheet of your records. Re-importing shows a preview first; nothing changes until you confirm.</p>
+        <p className="muted">Editable spreadsheet of your wealth registry. Investment ledger is included in JSON backup only. Re-importing shows a preview first; nothing changes until you confirm.</p>
         <div className="row">
           <button className="btn" onClick={excelExport}>Export to Excel</button>
           <label className="btn secondary">Import from Excel…<input type="file" accept=".xlsx" hidden aria-label="Import Excel file" onChange={(e) => e.target.files?.[0] && excelPreview(e.target.files[0])} /></label>

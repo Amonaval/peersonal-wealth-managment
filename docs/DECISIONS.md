@@ -59,3 +59,8 @@ Format: ID · decision · alternatives · rationale · consequences. Status: ✅
 - Use native SVG/bars without a new chart dependency. No DB schema bump: existing snapshots and ownership tables suffice.
 - Reject repeated file application and stale preview writes atomically; full projected-state validation remains a separate integrity task.
 - Mission-based single commit; no task commits. Runtime verification remains mandatory for closure but may be executed by the user or CI.
+
+## M02 decisions
+- Separate investment event table to preserve legacy asset records; no automatic wealth valuation until reconciliation.
+- FIFO book cost, quantity millionths, explicit order within date, same-owner transfers preserve acquisition lots. No statutory tax calculation yet.
+- Generic import scoped to one account and instrument; stable external IDs required. Broker formats must be tested against actual samples before claiming support.

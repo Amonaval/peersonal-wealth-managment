@@ -17,6 +17,7 @@ Implementation delivered in part; independent runtime verification and deferred 
 - **Limitations:** manual valuations; no market prices. **Deferred:** imports of investment files.
 
 ## P1/P2 — Investment accuracy (M02–M03)
+M02 implementation subset delivered; see `missions/M02_INVESTMENT_LEDGER.md` for limitations and verification. M03 remains planned.
 - **M02 Ledger & import:** accounts, instruments, transactions, tax lots (FIFO default), corporate actions (split/bonus/merger/rights/dividend), transfer detection; generic CSV/XLSX mapping UI; first equity + MF adapters (formats from real user samples).
 - **M03 Reconciliation & performance:** discrepancy engine + report/resolve UI; realised/unrealised, XIRR/CAGR/TWRR, dividend-adjusted, fees impact, benchmark methodology doc, exposure (cap/sector/industry), MF look-through/overlap where data is licensed/available, attribution.
 - **Dependencies:** M01 data model; reference data for holding-period/tax thresholds (verified values required). **Acceptance:** seeded errors (missing/duplicate/quantity/corporate-action) are all reported; sold positions remain in history; transfers don't create gains; golden tests for lots/XIRR/TWRR.

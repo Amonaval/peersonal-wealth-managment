@@ -1,0 +1,3 @@
+externalId,date,kind,quantity,gross,charges,sequence
+sample-buy,2026-01-01,buy,10,1000,5,1
+sample-sell,2026-02-01,sell,2,240,1,1

@@ -130,6 +130,9 @@ export const BACKUP_TABLES = [
   "transactions",
   "importBatches",
   "snapshots",
+  "investmentAccounts",
+  "instruments",
+  "investmentEvents",
 ] as const;
 export type BackupTable = (typeof BACKUP_TABLES)[number];
 
@@ -143,4 +146,7 @@ export type TableRecordMap = {
   transactions: Transaction;
   importBatches: ImportBatch;
   snapshots: Snapshot;
+  investmentAccounts: import("./investment").InvestmentAccount;
+  instruments: import("./investment").Instrument;
+  investmentEvents: import("./investment").InvestmentEvent;
 };
