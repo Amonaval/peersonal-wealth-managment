@@ -1,13 +1,14 @@
 import { useContext, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Accordion, Alert, Button, Divider, Group, Paper, Select, SimpleGrid, Stack, Text, Title } from "@mantine/core";
-import { ArrowRight, ChevronDown, Plus } from "lucide-react";
-import { Money, MoneyPrivacy, ShareBar } from "@wealth/ui";
+import { ArrowRight, Plus } from "lucide-react";
+import { Money, MoneyPrivacy } from "@wealth/ui";
 import { paise } from "@wealth/domain";
 import { cashFlowMonth } from "@wealth/engine";
 import { db } from "../db";
 import { overview, today, wealthData } from "../wealth";
-import { AllocationChart, HistoryChart } from "../components/Charts";
+import { HistoryChart } from "../components/Charts";
+import { AllocationExplorer } from "../components/AllocationExplorer";
 import { WealthProvenance } from "../components/WealthProvenance";
 
 type Target = "registry"|"backup"|"history"|"portfolio"|"financial_planning"|"explore";
@@ -23,7 +24,6 @@ function VisibleHome({onNavigate,onStart}:Props) {
   const data=useLiveQuery(wealthData);
   const flows=useLiveQuery(()=>db.cashFlowRecords.toArray());
   const [profileId,setProfileId]=useState("");
-  const [expanded,setExpanded]=useState("");
   const [calculation,setCalculation]=useState(false);
   if(!data)return <Text role="status">Opening your financial picture…</Text>;
   const date=today();
@@ -67,7 +67,7 @@ function VisibleHome({onNavigate,onStart}:Props) {
   </div>;
   return <Stack gap="lg">
     <div className="app-header" style={{marginBottom:0}}><div><Title order={2}>Wealth overview</Title><Text size="sm" c="dimmed">Your recorded financial picture · {date}</Text></div>
-      {(data.profiles.length>1||data.ownerships.some(o=>!o.deletedAt))&&<Select aria-label="Economic ownership" value={selected||"all"} onChange={v=>{setProfileId(v==="all"||!v?"":v);setExpanded("");}}
+      {(data.profiles.length>1||data.ownerships.some(o=>!o.deletedAt))&&<Select aria-label="Economic ownership" value={selected||"all"} onChange={v=>{setProfileId(v==="all"||!v?"":v);}}
         data={[{value:"all",label:"All household records"},...data.profiles.map(p=>({value:p.id,label:p.name}))]}/>}
     </div>
     <section className="home-hero" aria-label="Financial summary">
@@ -96,19 +96,7 @@ function VisibleHome({onNavigate,onStart}:Props) {
         <Button variant="light" leftSection={<Plus size={16}/>} onClick={()=>onNavigate("registry")}>Review money</Button>
       </Group>
     </Paper>}
-    {n.allocation.length>0&&<Paper withBorder p="lg" radius="lg">
-      <Title order={3} size="h4" mb="xs">Where your money is</Title><Text c="dimmed" size="sm" mb="sm">Share of recorded assets, before subtracting loans.</Text>
-      <div className={chartable?"home-allocation":undefined}>
-        {chartable&&<AllocationChart items={n.allocation.map(a=>({name:names.get(a.classKey)??a.classKey,value:a.value}))}/>}
-        <Stack gap={4}>{n.allocation.map(a=><div className="allocation-row" key={a.classKey}>
-          <button className="allocation-toggle" aria-expanded={expanded===a.classKey} onClick={()=>setExpanded(expanded===a.classKey?"":a.classKey)}>
-            <span>{names.get(a.classKey)??a.classKey}</span><span><Money value={a.value}/>{chartable?" · "+(a.share*100).toFixed(1)+"%":""} <ChevronDown size={14} aria-hidden="true"/></span>
-          </button>
-          {chartable&&<ShareBar share={a.share}/>}
-          {expanded===a.classKey&&<ul>{n.lines.filter(l=>l.rootClassKey===a.classKey).map(l=><li className="home-row" key={l.assetId}>{data.assets.find(x=>x.id===l.assetId)?.name}: <Money value={l.value}/> · {l.valuationAsOf}{l.stale?" (older value)":""}</li>)}</ul>}
-        </div>)}</Stack>
-      </div>
-    </Paper>}
+    {n.allocation.length>0&&<AllocationExplorer key={selected} data={data} result={n}/>}
     {monthly&&<Paper withBorder p="lg" radius="lg">
       <Title order={3} size="h4">{monthly.mode==="actual"?"Money this month":"Your monthly plan"}</Title><Text size="sm" c="dimmed" mb="md">{monthly.mode==="actual"?"Recorded transactions for ":"Budget assumptions for "}{date.slice(0,7)}. {monthly.mode==="actual"?"Amounts may be incomplete.":"No actual transactions are recorded for this month; these are not actual balances."}</Text>
       <SimpleGrid cols={{base:2,md:3}}>

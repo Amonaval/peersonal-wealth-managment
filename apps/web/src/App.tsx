@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ActionIcon, AppShell, Button, Group, NavLink, Paper, SimpleGrid, Stack, Text, Title, Tooltip, useMantineColorScheme } from "@mantine/core";
+import { ActionIcon, AppShell, Button, Drawer, Group, NavLink, Paper, ScrollArea, SimpleGrid, Stack, Text, Title, Tooltip, useMantineColorScheme } from "@mantine/core";
 import { ArrowLeft, ChevronRight, Home, Wallet, Compass, Menu, ChartNoAxesCombined, ChartPie, History as HistoryIcon, Users, Database, BookOpen, Sun, Moon, ShieldCheck, Eye, EyeOff, Building2, Settings as SettingsIcon, CalendarRange, Flag } from "lucide-react";
 import { FirstValue } from "./screens/FirstValue";
 import { firstRunState, readWelcomeDismissed, writeWelcomeDismissed } from "./firstRun";
@@ -63,15 +63,30 @@ export function App() {
 function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
   const [tab,setTab]=useState<Tab>("overview");
   const [privateMode,setPrivateMode]=useState(false);
+  const [menuOpened,setMenuOpened]=useState(false);
   const {colorScheme,toggleColorScheme}=useMantineColorScheme();
   const destination=destinations.find(n=>n.key===tab);
   const active=destination?.parent??tab;
   const blocked=(target:Tab)=>privateMode&&destinations.some(n=>n.key===target)&&!["history","guide","settings"].includes(target);
-  function go(t:Tab){if(blocked(t))return;setTab(t);window.scrollTo(0,0);}
+  function go(t:Tab){if(blocked(t))return;setMenuOpened(false);setTab(t);window.scrollTo(0,0);}
   function navItem(n:typeof primary[number]){
     return <NavLink key={n.key} component="button" type="button" label={n.label}
       leftSection={<n.Icon size={20} strokeWidth={1.8}/>} active={active===n.key}
-      aria-current={active===n.key?"page":undefined} onClick={()=>go(n.key)} className="workspace-link primary-link"/>;
+      aria-current={tab===n.key?"page":undefined} data-primary="true" onClick={()=>go(n.key)} className="workspace-link primary-link"/>;
+  }
+  function directItem(n:typeof destinations[number]){
+    const label=n.key==="financial_planning"?"Income & spending":n.key==="asset_intelligence"?"Home, loans & deposits":n.key==="retirement"?"Retirement":n.label;
+    return <NavLink key={n.key} component="button" type="button" label={label}
+      aria-label={"Open "+label+(label!==n.label?" ("+n.label+")":"")}
+      data-testid={"direct-"+n.key} leftSection={<n.Icon size={16} strokeWidth={1.7}/>}
+      active={tab===n.key} aria-current={tab===n.key?"page":undefined}
+      disabled={blocked(n.key)} onClick={()=>go(n.key)} className="workspace-link child-link"/>;
+  }
+  function groupedMenu(){
+    return <Stack gap={8}>{primary.map(n=><div key={n.key}>
+      {navItem(n)}
+      {n.key!=="overview"&&<Stack gap={1} className="menu-children">{destinations.filter(d=>d.parent===n.key).map(directItem)}</Stack>}
+    </div>)}</Stack>;
   }
   function hub(parent:Exclude<Primary,"overview">){
     return <Stack gap="lg" className="hub-page">
@@ -93,7 +108,7 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
   return <ScenarioPreferences>
     <AppShell header={{height:64}} navbar={{width:216,breakpoint:"sm",collapsed:{mobile:true}}} padding={{base:"md",lg:"xl"}}>
       <AppShell.Header className="workspace-header"><Group h="100%" px={{base:"md",sm:"lg"}} justify="space-between" wrap="nowrap">
-        <Group gap="sm" wrap="nowrap"><div className="brand-mark"><ChartNoAxesCombined size={22}/></div>
+        <Group gap="sm" wrap="nowrap"><ActionIcon hiddenFrom="sm" variant="subtle" size="lg" aria-label="Open all pages" aria-expanded={menuOpened} onClick={()=>setMenuOpened(true)}><Menu size={22}/></ActionIcon><div className="brand-mark"><ChartNoAxesCombined size={22}/></div>
           <Title order={1} size="h3" className="brand-word" aria-label="Wealth OS">wealth<span>.</span></Title>
           <Text visibleFrom="md" size="sm" c="dimmed" ml="md">{primary.find(n=>n.key===active)?.label}{destination?" / "+destination.label:""}</Text>
         </Group>
@@ -104,7 +119,7 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
         </Group>
       </Group></AppShell.Header>
       <AppShell.Navbar p="md" className="workspace-nav" visibleFrom="sm">
-        <Stack component="nav" aria-label="Primary navigation" gap={6}>{primary.map(navItem)}</Stack>
+        <AppShell.Section grow component={ScrollArea} type="auto"><nav aria-label="Primary navigation">{groupedMenu()}</nav></AppShell.Section>
         <div className="sidebar-bottom"><ShieldCheck size={18}/><div><strong>Local workspace</strong><Text size="xs" c="dimmed">Your data stays on this device</Text></div></div>
       </AppShell.Navbar>
       <MoneyPrivacy.Provider value={privateMode}>
@@ -121,15 +136,16 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
             {tab==="guide"&&<section className="card"><h2>Getting started</h2>
               {canStart&&!privateMode&&<Button onClick={onStart} mb="md">Quick setup</Button>}
               <p>Start at Home to understand your money. My Money contains records and history. Explore contains decision tools. More contains backup and settings.</p>
-              <h2>What's new — UX02B</h2><p>Home brings recorded balances, asset mix, monthly money and history into one place. Open View calculation for sources and portfolio links. Use quick setup in an empty workspace.</p>
+              <h2>What's new — UX02C</h2><p>Open pages directly from the grouped desktop menu or the mobile All pages menu. Switch the asset breakdown between donut, bars and treemap; select a category to explore its recorded contents. Open View calculation for sources and portfolio links.</p>
               <h3>Earlier releases</h3><p>Backups validate references and snapshots. Masking hides balances and records. Retirement models phased income and obligations. Settings supports sliders, numbers or both.</p>
             </section>}
           </Suspense>
           <footer className="disclaimer">Local record-keeping and educational analysis. Not investment, tax or legal advice. Back up regularly.</footer>
         </div></AppShell.Main>
       </MoneyPrivacy.Provider>
+      <Drawer opened={menuOpened} onClose={()=>setMenuOpened(false)} title="All pages" position="left" size="min(330px, 90vw)" padding="md"><nav aria-label="All pages navigation">{groupedMenu()}</nav></Drawer>
       <nav className="mobile-primary" aria-label="Primary navigation">
-        {primary.map(n=><button key={n.key} type="button" aria-current={active===n.key?"page":undefined} onClick={()=>go(n.key)}><n.Icon size={21} aria-hidden="true"/><span>{n.label}</span></button>)}
+        {primary.map(n=><button key={n.key} type="button" data-primary="true" aria-current={active===n.key?"page":undefined} onClick={()=>go(n.key)}><n.Icon size={21} aria-hidden="true"/><span>{n.label}</span></button>)}
       </nav>
     </AppShell>
   </ScenarioPreferences>;

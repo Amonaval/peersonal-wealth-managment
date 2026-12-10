@@ -21,3 +21,17 @@
   .mobile-primary button { border: 0; background: none; color: var(--text-muted); min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; border-radius: 8px; cursor: pointer; }
   .mobile-primary button[aria-current="page"] { color: var(--accent); background: var(--accent-soft); font-weight: 650; }
 }
+
+/* Direct destinations stay subordinate to the four primary groups. */
+.menu-children { margin: 0 0 4px 12px; padding-left: 7px; border-left: 1px solid var(--border); }
+.child-link { min-height: 36px; padding: 6px 8px; font-size: 12px; }
+.child-link .mantine-NavLink-label { overflow-wrap: anywhere; }
+.allocation-crumbs { display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-width:0; }
+.allocation-crumbs button { white-space:normal; height:auto; min-height:36px; }
+.allocation-legend { min-width:0; }
+.allocation-legend .allocation-toggle > span:first-child { min-width:0; overflow-wrap:anywhere; text-align:left; }
+.allocation-legend .allocation-toggle > span:last-child { flex-shrink:0; }
+.allocation-record { padding:10px 0; border-bottom:1px solid var(--border); overflow-wrap:anywhere; }
+.allocation-record:last-child { border:0; }
+.allocation-view-switch { max-width:100%; }
+.allocation-view-switch .mantine-SegmentedControl-label { font-size:12px; }

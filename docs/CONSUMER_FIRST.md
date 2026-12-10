@@ -11,6 +11,9 @@ details, not through mandatory setup or a separate product.
   take priority over feature count. Reuse existing engines and workflows.
 - No more than four primary navigation destinations: Home, My Money, Explore,
   More (labels subject to usability tests). Advanced tools remain discoverable.
+- Minimize interaction count as well as visual complexity. Group existing child
+  destinations in a directly selectable desktop sidebar and mobile All pages
+  menu. Keep four primary groups, not four mandatory intermediate pages.
 - No compulsory sign-in, import, portfolio, financial jargon or multi-step tutorial.
 - A new user can try an isolated example immediately or enter their own amounts.
   Never seed example balances into real data. Label all illustrative results.
@@ -67,7 +70,7 @@ keyboard, narrow 360–390px viewport and offline behavior. Obtain actual
 desktop/mobile screenshots and record executed gates. Measure baseline and
 cold start on representative mobile before optimizing. Stop for review.
 
-## UX02B — Home and navigation (next iteration)
+## UX02B — Home and navigation (CI green)
 Only after UX02A review and green gates. Four top-level destinations, one main
 question per screen, summary and next action first. Home is a full financial
 overview presented in layers, with net worth/assets/debt, accessible money,
@@ -78,7 +81,7 @@ backup/settings/advanced access. Keep old capabilities accessible without
 duplicating them. No history chart until real dated captures exist. Preserve
 masking and all existing workflows; measure task completion and navigation.
 
-## UX02C — Visual wealth exploration (second iteration)
+## UX02C — Visual wealth exploration and direct navigation (active)
 The dashboard should be a comprehensive overview, not an onboarding screen or
 an exhaustive analytics wall. At a glance: recorded net worth, assets vs debt,
 available money, asset mix and actual dated progress when available. One
@@ -110,7 +113,8 @@ contextual next action. Optional detail below the fold or on interaction.
 Acceptance: independent synthetic hierarchy including linked replacements,
 direct parent records, unknown and zero values; drill down/up, view switching,
 table parity, masking, small viewport and no fabricated history. Review actual
-screenshots and device performance. No new financial engines or navigation.
+screenshots and device performance. No new financial engines or primary destinations. Direct grouped menu shortcuts
+are the approved refinement; mobile retains four bottom destinations.
 
 ## UX03 — Reduce ongoing effort (third iteration)
 Quick edit of recorded balance, simple spreadsheet entry and one actual

@@ -27,7 +27,9 @@ ledger and read-only scenario planners. INR is the supported currency.
 | M05 | Actual cash flow, monthly plans, custom marginal tax, policies and protection estimates |
 | M06 | Phased FIRE, deferred capital, obligations, reserves, corpus inversion, stress and seeded risk |
 | QA02 | Dependency, runtime, financial, persistence, import, browser and documentation audit |
-| M07A | Contribution evidence, explicit link reconciliation and Overview calculation drawer; runtime gates pending |
+| M07A | Contribution evidence, explicit link reconciliation and Overview calculation drawer |
+| UX02A/B | Focused onboarding and consumer home; CI verified |
+| UX02C | Direct grouped navigation and reconciled interactive allocation explorer; runtime verification pending |
 
 See the [roadmap](docs/ROADMAP.md) for active UX priorities and frozen opportunities. Market
 feeds, cloud sync and comprehensive statutory data are deferred.
@@ -155,3 +157,8 @@ point. Follow the [knowledge-sync checklist](docs/codebase/10_EXTENSION_PLAYBOOK
 See [QA02 evidence](docs/audits/QA02_ENGINEERING_AUDIT.md) before claiming verification.
 
 M07A review hardening: the calculation drawer distinguishes pre-acquisition observations and ledger-derived closed-position zero, provides same-class household overlap hints without automatic deductions, and inspects unlinked positions on demand when no links are active. Runtime verification remains pending; see the M07A mission record.
+
+UX02C entry points: [allocation hierarchy](apps/web/src/allocationTree.ts),
+[allocation explorer](apps/web/src/components/AllocationExplorer.tsx), and
+[App shell](apps/web/src/App.tsx). UI grouping uses counted lines, not another
+financial calculation. See [mission](docs/missions/UX02C_VISUAL_WEALTH.md).

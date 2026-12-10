@@ -18,7 +18,7 @@ test("modest household sees one coherent picture and four destinations",async({p
   await expect(summary.getByText("₹30,000",{exact:true})).toBeVisible();
   await expect(summary.getByText("₹50,000",{exact:true})).toBeVisible();
   const nav=page.getByRole("navigation",{name:"Primary navigation"});
-  await expect(nav.getByRole("button")).toHaveCount(4);
+  await expect(nav.locator("[data-primary]")).toHaveCount(4);
   await expect(nav.getByRole("button",{name:"Home"})).toHaveAttribute("aria-current","page");
   await expect(page.getByRole("img",{name:"Recorded net worth over time"})).toHaveCount(0);
   await expect(page.getByRole("heading",{name:"Money this month"})).toHaveCount(0);

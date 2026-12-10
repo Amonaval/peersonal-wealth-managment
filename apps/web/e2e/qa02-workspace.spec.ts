@@ -131,7 +131,7 @@ test("populated workspace renders across sections, themes and a narrow viewport"
   for (const screen of ["Assets & liabilities", "Investments", "Portfolio intelligence", "Wealth history", "Asset intelligence",
     "Financial planning", "Retirement & FIRE", "Ownership", "Backup & export", "Guide & What's new"]) {
       await navigate(page,screen!);
-    await expect(page.getByRole("navigation",{name:"Primary navigation"}).getByRole("button")).toHaveCount(4);
+    await expect(page.getByRole("navigation",{name:"Primary navigation"}).locator("[data-primary]")).toHaveCount(4);
     await expect(page.getByRole("button",{name:/Back to (My Money|Explore|More)/})).toBeVisible();
     await expect(page.getByText("Opening screen…",{exact:true})).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), screen).toBe(true);
