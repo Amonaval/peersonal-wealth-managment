@@ -7,6 +7,7 @@ import { firstRunState, readWelcomeDismissed, writeWelcomeDismissed } from "./fi
 import { ScenarioPreferences } from "./components/ScenarioControls";
 import { MoneyPrivacy } from "@wealth/ui";
 import { Overview } from "./screens/Overview";
+import type { AssetScenario } from "./screens/AssetIntelligence";
 import { AppUpdate } from "./components/AppUpdate";
 import "./workspace.css";
 
@@ -62,6 +63,7 @@ export function App() {
 
 function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
   const [tab,setTab]=useState<Tab>("overview");
+  const [scenario,setScenario]=useState<AssetScenario>("property");
   const [privateMode,setPrivateMode]=useState(false);
   const [menuOpened,setMenuOpened]=useState(false);
   const [expandedGroup,setExpandedGroup]=useState<Exclude<Primary,"overview">|null>("money");
@@ -69,8 +71,9 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
   const destination=destinations.find(n=>n.key===tab);
   const active=destination?.parent??tab;
   const blocked=(target:Tab)=>privateMode&&destinations.some(n=>n.key===target)&&!["history","guide","settings"].includes(target);
-  function go(t:Tab){
+  function go(t:Tab,initialScenario:AssetScenario="property"){
     if(blocked(t))return;
+    if(t==="asset_intelligence")setScenario(initialScenario);
     const group=destinations.find(d=>d.key===t)?.parent??t;
     if(group==="money"||group==="explore"||group==="more")setExpandedGroup(group);
     setMenuOpened(false);setTab(t);window.scrollTo(0,0);
@@ -110,6 +113,14 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
   function hub(parent:Exclude<Primary,"overview">){
     return <Stack gap="lg" className="hub-page">
       <div><Title order={2}>{headings[parent]}</Title><Text c="dimmed" mt={4}>{introductions[parent]}</Text></div>
+      {parent==="explore"&&<Stack gap="sm">
+        <Text fw={600} size="sm">Start with a question</Text>
+        <SimpleGrid cols={{base:1,sm:2}} spacing="md">
+          <Paper withBorder radius="lg" p="md"><Stack gap="xs"><Wallet size={23} className="destination-icon" aria-hidden="true"/><Title order={3} size="h5">How much will my FD grow?</Title><Text c="dimmed" size="sm">See how interest, time and assumed taxes affect your savings.</Text><Button variant="light" disabled={blocked("asset_intelligence")} rightSection={<ChevronRight size={16}/>} onClick={()=>go("asset_intelligence","fixed")}>Explore my deposit</Button></Stack></Paper>
+          <Paper withBorder radius="lg" p="md"><Stack gap="xs"><Building2 size={23} className="destination-icon" aria-hidden="true"/><Title order={3} size="h5">Repay my loan or invest?</Title><Text c="dimmed" size="sm">Compare using the same extra money to reduce a loan or invest.</Text><Button variant="light" disabled={blocked("asset_intelligence")} rightSection={<ChevronRight size={16}/>} onClick={()=>go("asset_intelligence","prepay")}>Compare my options</Button></Stack></Paper>
+        </SimpleGrid>
+        <Text fw={600} size="sm" mt="sm">More ways to explore</Text>
+      </Stack>}
       <SimpleGrid cols={{base:1,md:2}} spacing="md">
         {destinations.filter(n=>n.parent===parent).map(n=><Paper key={n.key} withBorder radius="lg" p="md" className="destination-card">
           <Group align="start" wrap="nowrap"><n.Icon size={22} className="destination-icon" aria-hidden="true"/>
@@ -149,13 +160,13 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
             {tab==="overview"&&<Overview onNavigate={go} onStart={canStart&&!privateMode?onStart:undefined}/>}
             {tab==="money"&&hub("money")}{tab==="explore"&&hub("explore")}{tab==="more"&&hub("more")}
             {tab==="registry"&&<Registry onImport={()=>go("backup")}/> }{tab==="investments"&&<Investments/>}{tab==="portfolio"&&<Portfolio/>}
-            {tab==="history"&&<History/>}{tab==="asset_intelligence"&&<AssetIntelligence/>}
+            {tab==="history"&&<History/>}{tab==="asset_intelligence"&&<AssetIntelligence key={scenario} initialScenario={scenario}/>}
             {tab==="financial_planning"&&<FinancialPlanning/>}{tab==="retirement"&&<Retirement/>}
             {tab==="settings"&&<Settings/>}{tab==="ownership"&&<Ownerships/>}{tab==="backup"&&<Backup/>}
             {tab==="guide"&&<section className="card"><h2>Getting started</h2>
               {canStart&&!privateMode&&<Button onClick={onStart} mb="md">Quick setup</Button>}
               <p>Start at Home to understand your money. My Money contains records and history. Explore contains decision tools. More contains backup and settings.</p>
-              <h2>What's new — UX03</h2><p>Update recorded balances together from Home or My Money. Review amounts before saving; earlier asset observations remain. Split an eligible starting balance without adding the same money twice. Menu groups expand one at a time; use the chevron without leaving your screen.</p>
+              <h2>What's new — UX04</h2><p>Explore starts with everyday questions about deposits and loan repayment. Change a few familiar inputs, inspect additional assumptions, and open detailed projections when needed. Scenarios never change your recorded wealth.</p><h3>UX03 — Easier updates</h3><p>Update recorded balances together from Home or My Money. Review amounts before saving; earlier asset observations remain. Split an eligible starting balance without adding the same money twice. Menu groups expand one at a time; use the chevron without leaving your screen.</p>
               <h3>Earlier releases</h3><p>Backups validate references and snapshots. Masking hides balances and records. Retirement models phased income and obligations. Settings supports sliders, numbers or both.</p>
             </section>}
           </Suspense>

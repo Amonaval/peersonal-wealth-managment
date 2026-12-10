@@ -31,6 +31,7 @@ ledger and read-only scenario planners. INR is the supported currency.
 | UX02A/B | Focused onboarding and consumer home; CI verified |
 | UX02C | Direct grouped navigation and reconciled interactive allocation explorer; runtime verification pending |
 | UX03 | Accordion navigation, reviewed balance updates and restricted same-class aggregate split; runtime verification pending |
+| UX04 | Question-led Explore and progressive disclosure of FD/prepayment scenarios; local review pending |
 
 See the [roadmap](docs/ROADMAP.md) for active UX priorities and frozen opportunities. Market
 feeds, cloud sync and comprehensive statutory data are deferred.
@@ -168,3 +169,8 @@ UX03: [QuickBalances](apps/web/src/components/QuickBalances.tsx) is shared by
 Home and registry; [balanceUpdates](apps/web/src/balanceUpdates.ts) validates
 review baselines and writes atomically through existing repositories. See
 [mission](docs/missions/UX03_EFFORTLESS_BALANCES.md).
+
+UX04: App passes initial scenario into AssetIntelligence. FD and prepayment
+reuse existing engines and ScenarioValue inputs, with extra assumptions and
+charts disclosed on demand. Tabs mount on first selection and retain state
+within a visit; leaving the lab discards temporary drafts unless exported.

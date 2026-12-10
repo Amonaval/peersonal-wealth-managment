@@ -60,3 +60,12 @@ total. First part retains original record/history (older marks describe the old
 aggregate). Other parts start today. No trades or cost basis are inferred.
 Import Excel from registry opens the existing preview workflow. Use the sidebar
 chevrons to show one menu group without leaving your screen.
+
+## UX04 — Explore a financial question
+Open Explore and select Explore my deposit or Compare my options. Enter the
+basic amounts and rates; the summary changes immediately. Change additional
+assumptions reveals tax/inflation/interest handling or the alternative return
+and horizon. All default values are illustrative. Reveal the growth or comparison
+chart for more detail. Export scenario to retain assumptions and results; the
+scenario does not change actual financial records. All original scenario tabs
+remain available. Scenario drafts are temporary within a lab visit.

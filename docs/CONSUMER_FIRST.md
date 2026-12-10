@@ -127,10 +127,11 @@ before applying; aggregate refinement replaces the represented balance, never
 silently adds it. No synthetic cost basis or trade history. Existing import
 and backup safeguards remain mandatory. No more adapters without demand.
 
-## UX04 — Explore and learn
+## UX04 — Explore and learn (source delivered)
 Expose existing FD, loan, home and future/retirement calculators as questions.
-Start with one or two high-use journeys (selected from observed users), not
-all at once. Simple result and editable assumptions; advanced options
+Initial journeys: fixed-deposit growth and loan prepayment versus investing,
+selected as hypotheses for ordinary savers and borrowers (not validated demand).
+Other calculators remain available through the existing scenario labs. Simple result and editable assumptions; advanced options
 contextual. Reuse engine and existing scenario data; no second formula path.
 No automatic advice, unsourced tax rules or guaranteed forecasts.
 
