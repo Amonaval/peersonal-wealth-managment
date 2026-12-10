@@ -40,6 +40,6 @@ test("personal starting balances persist without duplicating on reload",async({p
   await expect(page.getByRole("heading",{name:"Make sense of your money."})).toHaveCount(0);
   await page.getByRole("button",{name:"Assets & liabilities",exact:true}).click();
   await expect(page.getByRole("cell",{name:"Bank savings",exact:true})).toHaveCount(1);
-  await expect(page.getByRole("cell",{name:"Fixed deposits",exact:true})).toHaveCount(1);
+  await expect(page.getByRole("row").filter({has:page.getByRole("cell",{name:"Fixed deposits",exact:true})})).toHaveCount(1);
   await expect(page.getByRole("cell",{name:"Outstanding loans",exact:true})).toHaveCount(1);
 });

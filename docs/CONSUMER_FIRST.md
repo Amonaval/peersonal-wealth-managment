@@ -67,15 +67,52 @@ keyboard, narrow 360–390px viewport and offline behavior. Obtain actual
 desktop/mobile screenshots and record executed gates. Measure baseline and
 cold start on representative mobile before optimizing. Stop for review.
 
-## UX02B — Home and navigation
-Only after UX02A review. Four top-level destinations, one main question per
-screen, summary and next action first. My Money groups records and updates;
+## UX02B — Home and navigation (next iteration)
+Only after UX02A review and green gates. Four top-level destinations, one main
+question per screen, summary and next action first. Home is a full financial
+overview presented in layers, with net worth/assets/debt, accessible money,
+allocation and available history; missing data gets a useful next action rather
+than a wall of empty cards. My Money groups records and updates;
 Explore offers existing calculators as ordinary questions; More contains
 backup/settings/advanced access. Keep old capabilities accessible without
 duplicating them. No history chart until real dated captures exist. Preserve
 masking and all existing workflows; measure task completion and navigation.
 
-## UX03 — Reduce ongoing effort
+## UX02C — Visual wealth exploration (second iteration)
+The dashboard should be a comprehensive overview, not an onboarding screen or
+an exhaustive analytics wall. At a glance: recorded net worth, assets vs debt,
+available money, asset mix and actual dated progress when available. One
+contextual next action. Optional detail below the fold or on interaction.
+- Default allocation chart: donut with plain-language legend and values. Offer
+  a horizontal bar view and a hierarchical treemap via one compact view switch,
+  not three duplicate charts. Treemap is for relative size, not performance.
+- Select a class to drill into its actual child classes and recorded assets;
+  breadcrumb/back, clear level/denominator, and keyboard-accessible list/table
+  equivalent. Example: investments -> recorded stocks or funds, cash -> bank
+  records. Use actual registry hierarchy, not invented groupings. Ledger
+  details only where explicit links support them; never count both a manual
+  balance and linked position. No fake detail for aggregate starting records.
+- Keep dated net-worth line/area trend when at least two real captures exist;
+  actual vs plan monthly income/spending or cash surplus only when data exists,
+  separately labelled. Assets vs loans can use a simple comparison bar.
+- Heatmaps are optional Explore tools only if repeated comparable observations
+  support meaningful time/category or performance patterns. Never imply returns
+  from balance change, and do not add a heatmap merely for decoration. Defer
+  until a real use case and reliable data are demonstrated.
+- Reuse ECharts and canonical counted contribution lines, exact paise and
+  existing source/date/ownership semantics. Sum of drill children must equal
+  displayed parent; include direct parent-class records, exclude unresolved
+  links, archived/unvalued records as engine dictates; show incomplete data
+  honestly. Handle zero/negative wealth without misleading pie slices.
+- On-demand chart loading, no chart placeholders for missing data; preserve
+  privacy masking (including tooltip/labels/table), keyboard/touch, mobile
+  responsiveness and offline behavior. No new chart library.
+Acceptance: independent synthetic hierarchy including linked replacements,
+direct parent records, unknown and zero values; drill down/up, view switching,
+table parity, masking, small viewport and no fabricated history. Review actual
+screenshots and device performance. No new financial engines or navigation.
+
+## UX03 — Reduce ongoing effort (third iteration)
 Quick edit of recorded balance, simple spreadsheet entry and one actual
 holdings importer after redacted sample files arrive. Preview and reconcile
 before applying; aggregate refinement replaces the represented balance, never
