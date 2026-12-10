@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("edit asset, append valuation, snapshot, archive and restore", async ({page}) => {
   await page.goto("/");
+ await page.getByRole("button",{name:"Skip for now",exact:true}).click();
   await page.getByRole("button",{name:"Assets & liabilities"}).click();
   await page.getByRole("button",{name:"Add asset",exact:true}).click();
   const add=page.getByRole("form",{name:"Add asset"});

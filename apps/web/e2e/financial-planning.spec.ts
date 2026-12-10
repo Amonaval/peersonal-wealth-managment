@@ -1,6 +1,7 @@
 import { expect,test } from "@playwright/test";
 test("scenario control preference persists and cash flow records stay out of net worth",async({page})=>{
  await page.goto("/");
+ await page.getByRole("button",{name:"Skip for now",exact:true}).click();
  const before=await page.getByTestId("net-worth").textContent();
  await page.getByRole("button",{name:"Settings",exact:true}).click();
  await page.getByText("Numbers",{exact:true}).click();

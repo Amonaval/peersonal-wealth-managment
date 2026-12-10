@@ -19,6 +19,7 @@ test("populated workspace renders across sections, themes and a narrow viewport"
   const nav = (name: string) => page.getByRole("button", { name, exact: true });
 
   await page.goto("/");
+ await page.getByRole("button",{name:"Skip for now",exact:true}).click();
   await expect(page.getByTestId("net-worth")).toHaveText("₹0");
 
   const workbook = process.env.QA02_EXTERNAL_XLSX;

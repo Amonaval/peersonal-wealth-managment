@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("works with the network disabled after first load (PWA offline + persistence)", async ({ page, context }) => {
   await page.goto("/");
+ await page.getByRole("button",{name:"Skip for now",exact:true}).click();
   await expect(page.getByRole("heading", { name: "Wealth OS" })).toBeVisible();
 
   // wait until the service worker controls the page (app shell is precached)

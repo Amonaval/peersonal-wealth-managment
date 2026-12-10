@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("records investment history and preserves a sold position",async({page})=>{
  await page.goto("/");
+ await page.getByRole("button",{name:"Skip for now",exact:true}).click();
  await page.getByRole("button",{name:"Investments",exact:true}).click();
  await page.getByLabel("Account name").fill("Synthetic demat");
  await page.getByLabel("Provider",{exact:true}).fill("Test broker");

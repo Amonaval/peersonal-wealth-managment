@@ -18,7 +18,7 @@ independent runtime, financial, data, security and visual checks.
 | QA02 | Runtime and data remediation, independent scenario checks, browser validation and knowledge synchronization |
 | M07A | Source and regression cases delivered; runtime gates and screenshots pending. See [mission](missions/M07A_FINANCIAL_PROVENANCE.md) |
 | M07B–M09 | Frozen opportunity backlog. |
-| UX02A | Started: read-only guided preview and isolated example; persistence, full welcome shell, performance and runtime acceptance pending. |
+| UX02A | Focused first-run shell and explicit atomic starting-balance save authored; CI, screenshots, novice testing and performance pending. |
 
 ## Open release risks
 
@@ -42,3 +42,5 @@ rerun required, security audit previously skipped. Main merge is gated on
 successful checks and review. UX02A is planned, not implemented.
 
 Baseline CI 48645870720 passed all gates (8 browser cases and high severity audit). PR #1 merged into main at 772f076; UX02A branched from that revision. First slice intentionally leaves existing overview/navigation accessible and preview read-only; no financial records are written. Full welcome layout, explicit atomic save, novice usability and device performance remain open. New test authored; CI pending.
+
+First preview CI 48648200631 passed. UX02A follow-up removes onboarding from Overview and unmounts workspace until exit; existing financial/archived records bypass welcome. Skip is local preference and reversible in an empty workspace. Example cannot write. Personal save uses one transaction and rechecks emptiness, records dated estimates, and labels possible incompleteness. Monthly preview remains unsaved by design. Browser cases updated to take the explicit skip path; new focused/isolated/persistence cases authored, not yet executed. No new dependencies or schema. Main unchanged. Mobile screenshots and actual cold-start measurement remain open.

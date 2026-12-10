@@ -1,6 +1,7 @@
 import { expect,test } from "@playwright/test";
 test("retirement scenarios run, compare and remain read-only",async({page})=>{
  await page.goto("/");
+ await page.getByRole("button",{name:"Skip for now",exact:true}).click();
  const netWorth=page.getByTestId("net-worth");await expect(netWorth).toBeVisible();
  const before=await netWorth.textContent();
  await page.getByRole("button",{name:"Retirement & FIRE",exact:true}).click();

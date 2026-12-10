@@ -1,6 +1,7 @@
 import { expect,test } from "@playwright/test";
 test("manual price, reconciliation and explicit dashboard link",async({page})=>{
  await page.goto("/");
+ await page.getByRole("button",{name:"Skip for now",exact:true}).click();
  await page.getByRole("button",{name:"Investments",exact:true}).click();
  await page.getByLabel("Account name").fill("Test account");
  await page.getByLabel("Provider",{exact:true}).fill("Test provider");

@@ -6,6 +6,7 @@ export const fields = [
   { key: "fixed_deposit", name: "Fixed deposits", liquidity: "semi_liquid" },
   { key: "real_estate.residential", name: "Home value", liquidity: "illiquid" },
   { key: "epf", name: "Employee provident fund (EPF)", liquidity: "illiquid" },
+  { key: "ppf", name: "Public provident fund (PPF)", liquidity: "illiquid" },
   { key: "equity", name: "Stocks", liquidity: "semi_liquid" },
   { key: "mutual_fund", name: "Mutual funds", liquidity: "semi_liquid" },
   { key: "gold", name: "Gold", liquidity: "semi_liquid" },
@@ -19,6 +20,7 @@ export function readAmount(raw: string | undefined): Paise | null {
 }
 
 export function preview(amounts: Amounts, classes: AssetClassDef[], date: string) {
+  if (Object.values(amounts).some(v=>v.trim()!==""&&readAmount(v)===null)) throw new Error("Enter a valid non-negative amount.");
   const meta = (id: string): RecordMeta => ({ id, version: 1, createdAt: date+"T00:00:00Z", updatedAt: date+"T00:00:00Z" });
   const assets: Asset[] = [];
   const valuations: Valuation[] = [];
@@ -33,5 +35,6 @@ export function preview(amounts: Amounts, classes: AssetClassDef[], date: string
   const debt = readAmount(amounts.debt);
   if (debt !== null) liabilities.push({ ...meta("debt"), name: "Outstanding loans", kind: "other", outstanding: debt, asOf: date, source: "quick setup estimate" });
   const result = netWorth({ assets, valuations, liabilities, classes, asOf: date });
+  if (result.lines.length !== assets.length) throw new Error("A category is not available for wealth calculations.");
   return { result, assets, valuations, liabilities };
 }
