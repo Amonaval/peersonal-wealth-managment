@@ -1,6 +1,6 @@
 import { Repo, newId, systemClock, type NewRecord, type Clock } from "./repo";
 import type { WealthDb } from "./db";
-import type { InvestmentAccount, Instrument, InvestmentEvent } from "@wealth/domain";
+import type { InvestmentEvent } from "@wealth/domain";
 
 export function investmentRepos(db:WealthDb,clock:Clock=systemClock){
   return {accounts:new Repo(db.investmentAccounts,clock),instruments:new Repo(db.instruments,clock)};

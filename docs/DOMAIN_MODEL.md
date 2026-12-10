@@ -43,3 +43,6 @@ Asset value (market/estimated/manual), investment cost, income generated, liabil
 
 ## M02
 InvestmentAccount references Profile; Instrument has unique user key/ISIN; InvestmentEvent references both, uses account-scoped external ID and explicit sequence, and may reference destination account or voided event. FIFO lots and disposals are derived, not persisted. Legacy Transaction remains unchanged. Manual assets remain independent pending M03 reconciliation.
+
+## M03
+InvestmentPrice references Instrument; HoldingObservation references account/instrument; PortfolioLink has unique assetId and unique account/instrument pair (including tombstones). Links retain manual asset identity and replace valuation at query time. Prices, observations and links are included in backup.

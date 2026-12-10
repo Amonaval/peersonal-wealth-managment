@@ -32,6 +32,7 @@ const EnvelopeShape = z.object({
 export type TablesMigration = (tables: Record<string, unknown[]>) => Record<string, unknown[]>;
 export const BACKUP_MIGRATIONS: Record<number, TablesMigration> = {
   1: tables => ({ ...tables, investmentAccounts: [], instruments: [], investmentEvents: [] }),
+  2: tables => ({ ...tables, investmentPrices: [], holdingObservations: [], portfolioLinks: [] }),
 };
 
 export async function createBackup(db: WealthDb, now: Date = new Date()): Promise<BackupEnvelope> {
@@ -106,6 +107,16 @@ export async function inspectBackup(json: string): Promise<{ envelope: BackupEnv
     if(!accountIds.has(e.accountId)||!instrumentIds.has(e.instrumentId)||eventKeys.has(key)||(e.kind==="transfer"&&(!e.targetAccountId||!accountIds.has(e.targetAccountId)||accountIds.get(e.targetAccountId)?.profileId!==accountIds.get(e.accountId)?.profileId)))throw new BackupError("invalid_format","Invalid investment event reference or duplicate.");
     eventKeys.add(key);
   }
+  const dateShape=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(d=>Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d);
+  const priceShape=RecordShape.extend({instrumentId:z.string(),date:dateShape,price:nonnegative,source:z.string().min(1)});
+  const observationShape=RecordShape.extend({accountId:z.string(),instrumentId:z.string(),date:dateShape,units:nonnegative,source:z.string().min(1)});
+  const linkShape=RecordShape.extend({assetId:z.string(),accountId:z.string(),instrumentId:z.string()});
+  const prices=z.array(priceShape).safeParse(full.investmentPrices), observations=z.array(observationShape).safeParse(full.holdingObservations), links=z.array(linkShape).safeParse(full.portfolioLinks);
+  if(!prices.success||!observations.success||!links.success)throw new BackupError("invalid_format","Invalid portfolio intelligence records.");
+  const assetIds=new Set(full.assets.map(a=>(a as {id:string}).id));
+  const linkAssets=new Set<string>(),linkPositions=new Set<string>();
+  if(prices.data.some(p=>!instrumentIds.has(p.instrumentId))||observations.data.some(o=>!instrumentIds.has(o.instrumentId)||!accountIds.has(o.accountId)))throw new BackupError("invalid_format","Invalid portfolio observation reference.");
+  for(const l of links.data){const key=JSON.stringify([l.accountId,l.instrumentId]);if(!assetIds.has(l.assetId)||!accountIds.has(l.accountId)||!instrumentIds.has(l.instrumentId)||linkAssets.has(l.assetId)||linkPositions.has(key))throw new BackupError("invalid_format","Invalid or duplicate portfolio link.");linkAssets.add(l.assetId);linkPositions.add(key);}
   const counts: Record<string, number> = {};
   for (const t of BACKUP_TABLES) counts[t] = full[t].length;
   return { envelope: { ...env, tables: full, checksum: await sha256Hex(stableStringify(full)), schemaVersion: DB_SCHEMA_VERSION }, summary: { schemaVersion: env.schemaVersion, createdAt: env.createdAt, counts } };

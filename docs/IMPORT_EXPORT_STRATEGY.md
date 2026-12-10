@@ -40,3 +40,6 @@ Restore validates fully before touching data and replaces atomically. Regular-ba
 
 ## M02 investment import
 Independent first-sheet CSV/XLSX mapping with explicit account/instrument selection. Mandatory stable event IDs; duplicate IDs reject the entire append. Preview parses and replays, apply replays in a transaction. Synthetic example in docs/examples. JSON covers all new tables; legacy editable Excel export does not yet cover the ledger.
+
+## M03 backup
+v3 JSON includes prices, observations and links; v1/v2 migrate through sequential steps. Structural/reference validation for new records. No full replay validation yet; Excel registry export does not contain ledger, observations or links. Always use JSON for full backup.

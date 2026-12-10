@@ -5,3 +5,6 @@ New wealth overview, registry editing, custom classes, archive/restore, valuatio
 
 ## M02 — Investment ledger (runtime verification pending)
 Accounts, instruments, append-only events, FIFO acquisition and disposal lots, corporate action subset, same-owner transfers, void corrections, generic mapped investment CSV/XLSX, v2 schema and v1 backup migration. See M02 mission for unsupported cases.
+
+## M03 — Portfolio intelligence (runtime verification pending)
+Manual price observations, market values, gain analysis, household XIRR, exposure and concentration, statement quantity comparison and explicit wealth dashboard linking. Schema v3 and backup migration; M02 lint findings corrected. See mission document for deferred functionality and first quality gate.

@@ -12,9 +12,9 @@ it("parses synthetic template, rejects duplicates and bad dates",()=>{
 it("migrates v1 backup without losing original tables",async()=>{
  const db=new WealthDb("m02-migrate-backup");await db.open();await seedDefaults(db);
  const env=await createBackup(db);const tables:Record<string,unknown[]>={...env.tables};
- delete tables.investmentAccounts;delete tables.instruments;delete tables.investmentEvents;
+ delete tables.investmentAccounts;delete tables.instruments;delete tables.investmentEvents;delete tables.investmentPrices;delete tables.holdingObservations;delete tables.portfolioLinks;
  const result=await inspectBackup(JSON.stringify({...env,schemaVersion:1,tables,checksum:await sha256Hex(stableStringify(tables))}));
- expect(result.envelope.schemaVersion).toBe(2);expect(result.envelope.tables.profiles).toEqual(env.tables.profiles);expect(result.envelope.tables.investmentEvents).toEqual([]);
+ expect(result.envelope.schemaVersion).toBe(3);expect(result.envelope.tables.profiles).toEqual(env.tables.profiles);expect(result.envelope.tables.investmentEvents).toEqual([]);
  await db.delete();
 });
 it("duplicate external IDs and failed validation do not write partial batches",async()=>{

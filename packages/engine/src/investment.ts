@@ -3,6 +3,7 @@ import { paise, isInvestmentDate, type InvestmentEvent, type Paise } from "@weal
 export interface AcquisitionLot {
   eventId: string;
   acquired: string;
+  sequence: number;
   units: number;
   cost: Paise;
 }
@@ -48,12 +49,12 @@ export function replayInvestment(events: InvestmentEvent[]): LedgerResult {
   for(const e of active) if(e.kind==="void"){
     if(!isInvestmentDate(e.date)||e.units||e.gross||e.charges)throw new Error("Invalid correction fields.");
     const target=byId.get(e.voidsId??"");
-    if(!target||target.kind==="void"||target.accountId!==e.accountId||target.instrumentId!==e.instrumentId||voided.has(target.id))throw new Error("Invalid correction reference.");
+    if(!target||e.date<target.date||target.kind==="void"||target.accountId!==e.accountId||target.instrumentId!==e.instrumentId||voided.has(target.id))throw new Error("Invalid correction reference.");
     voided.add(target.id);
   }
   const map=new Map<string,Position>(), disposals:Disposal[]=[];
   const get=(a:string,i:string)=>{const key=JSON.stringify([a,i]);let p=map.get(key);if(!p){p={accountId:a,instrumentId:i,lots:[],units:0,cost:paise(0),realised:paise(0),dividends:paise(0),fees:paise(0)};map.set(key,p);}return p;};
-  const refresh=(p:Position)=>{p.lots.sort((a,b)=>a.acquired.localeCompare(b.acquired));p.units=p.lots.reduce((s,l)=>s+l.units,0);if(!validInt(p.units))throw new Error("Unit overflow.");p.cost=paise(p.lots.reduce((s,l)=>s+l.cost,0));};
+  const refresh=(p:Position)=>{p.lots.sort((a,b)=>a.acquired.localeCompare(b.acquired)||a.sequence-b.sequence||a.eventId.localeCompare(b.eventId));p.units=p.lots.reduce((s,l)=>s+l.units,0);if(!validInt(p.units))throw new Error("Unit overflow.");p.cost=paise(p.lots.reduce((s,l)=>s+l.cost,0));};
   const take=(p:Position,units:number)=>{
     if(units<=0||units>p.units)throw new Error("Insufficient holdings; add earlier acquisition history.");
     const result:AcquisitionLot[]=[];let left=units;
@@ -72,7 +73,7 @@ export function replayInvestment(events: InvestmentEvent[]): LedgerResult {
       switch(e.kind){
         case "buy": case "opening":
           if(!e.units)throw new Error("Positive acquisition quantity required.");
-          p.lots.push({eventId:e.id,acquired:e.date,units:e.units,cost:paise(e.gross+e.charges)});break;
+          p.lots.push({eventId:e.id,acquired:e.date,sequence:e.sequence,units:e.units,cost:paise(e.gross+e.charges)});break;
         case "sell":{
           if(e.charges>e.gross)throw new Error("Sale charges exceed gross proceeds.");
           const lots=take(p,e.units);let remaining=paise(e.gross-e.charges),units=e.units;

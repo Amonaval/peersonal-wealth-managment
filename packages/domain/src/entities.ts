@@ -1,3 +1,4 @@
+import type { InvestmentAccount, Instrument, InvestmentEvent, InvestmentPrice, HoldingObservation, PortfolioLink } from "./investment";
 import type { Paise } from "./money";
 
 /** ISO calendar date, `YYYY-MM-DD` (no time zone). */
@@ -133,6 +134,9 @@ export const BACKUP_TABLES = [
   "investmentAccounts",
   "instruments",
   "investmentEvents",
+  "investmentPrices",
+  "holdingObservations",
+  "portfolioLinks",
 ] as const;
 export type BackupTable = (typeof BACKUP_TABLES)[number];
 
@@ -146,7 +150,10 @@ export type TableRecordMap = {
   transactions: Transaction;
   importBatches: ImportBatch;
   snapshots: Snapshot;
-  investmentAccounts: import("./investment").InvestmentAccount;
-  instruments: import("./investment").Instrument;
-  investmentEvents: import("./investment").InvestmentEvent;
+  investmentAccounts: InvestmentAccount;
+  instruments: Instrument;
+  investmentEvents: InvestmentEvent;
+  investmentPrices: InvestmentPrice;
+  holdingObservations: HoldingObservation;
+  portfolioLinks: PortfolioLink;
 };

@@ -56,3 +56,6 @@ No chart library yet; no CSP headers (static preview only); ExcelJS bundle ~1.2 
 
 ## M02 schema v2
 Dexie v2 adds investmentAccounts, instruments, investmentEvents with unique account/externalId compound index. No destructive migration. v1 JSON backup upgrade adds empty tables. Ledger calculation is pure engine; data append accepts validator callback to preserve dependency direction.
+
+## M03 schema v3
+Adds investmentPrices, holdingObservations, portfolioLinks. Non-destructive migration; v2 backup migration adds empty tables. Portfolio analysis pure engine; web derives linked valuations inside wealth read transaction; snapshot capture reads the same tables. Link lifecycle reserves original pair to prevent accidental reassignment.

@@ -1,0 +1,3 @@
+# Synthetic portfolio walkthrough
+
+In a clean browser profile create an account and equity instrument. Buy 10 units for ₹1,000 dated 2025-01-01 (zero fees). Record price ₹120 on 2026-01-01. Set analysis date 2026-01-01. Expected value ₹1,200, unrealised gain ₹200, XIRR 20%. Record an independent statement balance of 9 units dated 2026-01-01; mismatch +1 unit. For dashboard testing use a current dated price, create a manual equity asset at ₹900, link its position, verify net worth becomes ₹1,200 not ₹2,100. Unlink and verify ₹900 restored. Back up JSON and restore in a separate browser profile. These are synthetic inputs, not actual investment recommendations.

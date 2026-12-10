@@ -16,6 +16,8 @@ export function Overview() {
       <label className="field">Economic ownership<select value={profileId} onChange={e => {setProfileId(e.target.value);setExpanded("");}}><option value="">All household records</option>{data.profiles.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
     </div>
     {c.unvalued.length + c.stale.length + c.unowned.length > 0 && <Banner>{c.unvalued.length} unvalued (excluded), {c.stale.length} older than 90 days, {c.unowned.length} without assigned ownership in this view. Totals may be incomplete.</Banner>}
+    {n.portfolioIssues.length>0 && <Banner>{n.portfolioIssues.join(" · ")}</Banner>}
+    {data.portfolio.links.some(l=>!l.deletedAt) && <p className="muted">Explicitly linked assets use ledger quantities and dated prices; unlinked positions are not added.</p>}
     {data.assets.every(a => a.deletedAt) && data.liabilities.every(a => a.deletedAt) && <Banner>Start in Assets &amp; liabilities. No example balances are mixed with your own.</Banner>}
     <div className="metric-grid">
       <Card title="Net worth"><div className="big" data-testid="net-worth"><Money value={n.netWorth}/></div><p className="muted">Valued assets minus outstanding liabilities.</p></Card>

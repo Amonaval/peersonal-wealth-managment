@@ -64,3 +64,8 @@ Format: ID · decision · alternatives · rationale · consequences. Status: ✅
 - Separate investment event table to preserve legacy asset records; no automatic wealth valuation until reconciliation.
 - FIFO book cost, quantity millionths, explicit order within date, same-owner transfers preserve acquisition lots. No statutory tax calculation yet.
 - Generic import scoped to one account and instrument; stable external IDs required. Broker formats must be tested against actual samples before claiming support.
+
+## M03 decisions
+- Manual dated prices only. Explicit one-to-one manual asset/ledger link replaces valuation, not asset identity or ownership. Missing link values excluded, no silent manual fallback. Historical snapshots remain immutable.
+- Household XIRR excludes internal transfers and suppresses opening-lot, stale-price, missing-price cases; ambiguous roots not displayed as unique returns. No CAGR/TWRR or benchmark fabricated without required data.
+- Closing statement quantity observations are independent evidence, not transaction adjustments. Report discrepancy without guessing cause.

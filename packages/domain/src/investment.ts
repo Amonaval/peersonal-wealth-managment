@@ -45,3 +45,25 @@ export function formatUnits(n: number): string {
 export function isInvestmentDate(d: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0,10)===d;
 }
+
+/** Dated, manually observed INR price per whole unit; no automatic market feed. */
+export interface InvestmentPrice extends RecordMeta {
+  instrumentId: string;
+  date: string;
+  price: Paise;
+  source: string;
+}
+/** Independently reported closing units, not a ledger event. */
+export interface HoldingObservation extends RecordMeta {
+  accountId: string;
+  instrumentId: string;
+  date: string;
+  units: number;
+  source: string;
+}
+/** Explicit one-to-one mapping: the linked manual asset is replaced, never added twice. */
+export interface PortfolioLink extends RecordMeta {
+  assetId: string;
+  accountId: string;
+  instrumentId: string;
+}
