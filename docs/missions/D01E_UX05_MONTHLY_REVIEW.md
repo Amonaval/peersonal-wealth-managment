@@ -11,3 +11,8 @@ No historical unchanged confirmation, no automatic carry forward, no ownership i
 
 ## Next
 SEC02 high independent; D02A high design only; consolidated Codex review high before merge.
+
+## December 11 branch review
+
+The branch review added an in-place cancellation and aggregate replacement workflow, and transaction regressions for competing breakdowns and overflow rollback. Positive category amounts are validated during review. A known zero remains available as a monthly summary.
+[Project verification status](../PROJECT_STATUS.md).

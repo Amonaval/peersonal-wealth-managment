@@ -65,3 +65,14 @@ M07A review hardening: the calculation drawer distinguishes pre-acquisition obse
 
 ## D02A proposed calculation contracts (not implemented)
 Internal transfer legs −amount and +amount in integer paise; counted household net worth unchanged. No income/expense classification for B. Explicit fees/interest reduce wealth once in C; debt principal paid from tracked cash has zero net-worth impact. See [independent example matrix](missions/D02A_MONEY_MOVEMENT_ARCHITECTURE.md#7-independently-calculated-examples). No existing formula or catalogue version changed.
+
+## Integrity bounds
+
+The counted household asset and debt totals must fit in safe integer paise
+today and at recorded future change dates. Linked positions use the same FIFO
+and market-value rounding as the portfolio view. Analytics that include
+unlinked positions have a separate range. Monthly cash-flow outgo sums living
+expenses, tax and debt payments before calculating operating surplus. Cash
+surplus uses exact integer intermediates when combining operating surplus,
+contributions and withdrawals. A Monthly Book write that puts validated
+monthly totals out of range rolls back all changes.

@@ -17,3 +17,8 @@ Unmarked aggregates cannot be reliably inferred. Registry import aggregate-speci
 
 ## Next
 Resolve CI before advancing. D01D high (monthly preferences, selective copy, undo), DEP01 + build identity medium; schedule remaining import/aggregate boundaries as a dedicated follow-up, not silent deduplication.
+
+## December 11 branch review
+
+The browser review exercised manual aggregate acknowledgement, cancelled/reviewed portfolio linking, projected account changes and 390px touch editing. Same-content restore still needs a durable generation for stale commands.
+[Project verification status](../PROJECT_STATUS.md).

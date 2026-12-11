@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { paise, type Asset, type AssetClassDef, type Liability, type Ownership, type RecordMeta, type Valuation } from "@wealth/domain";
 import { netWorth } from "./networth";
 import { resolveWealthLinks, type WealthLinkInput } from "./wealth-links";
+import { validateWealthRange } from "./wealth-range";
 
 const date = "2026-12-10";
 const meta = (id: string): RecordMeta => ({ id, version: 1, createdAt: date + "T00:00:00Z", updatedAt: date + "T00:00:00Z" });
@@ -101,4 +102,25 @@ it("identifies a closed position as ledger-derived zero, not a price observation
   const r=calculate(data);
   expect(r.nw.contributions.find(c=>c.subjectId==="stock")).toMatchObject({status:"included",recorded:0,contribution:0,source:"linked ledger: closed position"});
   expect(r.nw.totalAssets).toBe(730_000_000);
+});
+
+it("checks counted positions independently of unlinked portfolio totals", () => {
+  const data = fixture();
+  data.prices[1] = { ...data.prices[1]!, price: paise(Number.MAX_SAFE_INTEGER) };
+  const evidence = calculate(data);
+  expect(evidence.nw.netWorth).toBe(650_000_000);
+  expect(evidence.linked.reviewUnavailable).toBe(true);
+  expect(evidence.linked.issues).toEqual([]);
+  expect(() => validateWealthRange({ ...data, classes, liabilities: [loan] }, date)).not.toThrow();
+  data.prices[0] = { ...data.prices[0]!, price: paise(Number.MAX_SAFE_INTEGER) };
+  expect(() => validateWealthRange({ ...data, classes, liabilities: [loan] }, date)).toThrow(/resolve the ledger valuation/);
+});
+
+it("rejects a future peak even when both today's and the final booked totals fit", () => {
+  const data = fixture();
+  data.valuations.push(mark("peak", "bank", Number.MAX_SAFE_INTEGER, "2026-12-12"), mark("later", "bank", 1, "2026-12-13"));
+  expect(() => validateWealthRange({ ...data, classes, liabilities: [loan] }, date)).toThrow(/range on 2026-12-12/);
+  data.valuations = data.valuations.filter(value => value.id !== "peak");
+  data.prices.push({ ...data.prices[0]!, id: "future-peak", date: "2026-12-12", price: paise(Number.MAX_SAFE_INTEGER) });
+  expect(() => validateWealthRange({ ...data, classes, liabilities: [loan] }, date)).toThrow(/linked wealth on 2026-12-12/);
 });

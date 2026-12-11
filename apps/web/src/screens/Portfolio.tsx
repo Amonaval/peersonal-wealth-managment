@@ -2,7 +2,7 @@ import { ExposureChart } from "../components/Charts";
 import { useState, type FormEvent } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { formatUnits, parseUnits, parseRupeesString, isInvestmentDate } from "@wealth/domain";
-import { portfolioAnalysis, reconcileHoldings } from "@wealth/engine";
+import { portfolioAnalysis, reconcileHoldings, resolveWealthLinks } from "@wealth/engine";
 import { Banner, Card, Field, Money, ShareBar } from "@wealth/ui";
 import { db } from "../db";
 import { recordState } from "@wealth/data";
@@ -50,18 +50,20 @@ export function Portfolio(){
    if(!window.confirm("Replace "+selected.name+" with the selected ledger position? Confirm this asset represents only that position. Manual valuation history is retained."+extra))throw new Error("Link cancelled.");
    const reviewed=recordState(reviewedData);
    await db.transaction("rw",wealthTables(db),async()=>{
-    if(recordState(await portfolioData())!==reviewed)throw new Error("Portfolio records changed since review. Review the link again.");
+    const current=await portfolioData();
+    if(recordState(current)!==reviewed)throw new Error("Portfolio records changed since review. Review the link again.");
     const a=await db.assets.get(assetId),i=await db.instruments.get(instrument),ac=await db.investmentAccounts.get(account);
     if(!a||a.deletedAt||!i||i.deletedAt||!ac||ac.deletedAt)throw new Error("Choose active records.");
     if(a.classKey!==i.kind)throw new Error("Manual asset class must match instrument type.");
     const all=await db.portfolioLinks.toArray();
     if(all.some(l=>!l.deletedAt&&(l.assetId===assetId||(l.accountId===account&&l.instrumentId===instrument))))throw new Error("Asset or position already linked.");
-    const row=portfolioAnalysis(await db.investmentEvents.toArray(),await db.investmentPrices.toArray(),[i],today()).rows.find(p=>p.accountId===account&&p.instrumentId===instrument);
-    if(!row||row.value===null)throw new Error("Record a position and price first.");
     const existing=all.find(l=>l.assetId===assetId||l.accountId===account&&l.instrumentId===instrument);
     if(existing){if(existing.assetId!==assetId||existing.accountId!==account||existing.instrumentId!==instrument)throw new Error("Archived link reserved; restore the original mapping only.");await linkRepo.restore(existing.id,existing);}
     else await linkRepo.create({assetId,accountId:account,instrumentId:instrument});
-    await assertWealthRange();
+    const asOf=today();
+    const linked=resolveWealthLinks({...current,links:await db.portfolioLinks.toArray()},asOf,false);
+    if(linked.links.find(entry=>entry.link.assetId===assetId)?.status!=="resolved")throw new Error("Record a position and price within the supported range first.");
+    await assertWealthRange(db,asOf);
    });},"Manual asset linked. Dashboard uses ledger value instead of manual value.");
  }
  return <>

@@ -30,8 +30,10 @@ export function cashFlowMonth(records:CashFlowRecord[],month:string,mode:CashFlo
   case "withdrawal":withdrawal=add(withdrawal,r.amount);break;
   case "transfer":break;
  }}
- const operatingSurplus=add(income,-expense,-tax,-debt);
- return {month,mode,rows,income,expense,tax,debt,investment,withdrawal,essential,operatingSurplus,cashSurplus:add(operatingSurplus,-investment,withdrawal),savingsRate:income>0?operatingSurplus/income:null,essentialOutgo: add(essential,debt),categories:[...categories].map(([name,value])=>({name,value})).sort((a,b)=>b.value-a.value)};
+ const outgo=add(expense,tax,debt);
+ const operatingSurplus=add(income,-outgo);
+ const cashSurplus=paise(Number(BigInt(operatingSurplus)-BigInt(investment)+BigInt(withdrawal)));
+ return {month,mode,rows,income,expense,tax,debt,investment,withdrawal,essential,outgo,operatingSurplus,cashSurplus,savingsRate:income>0?operatingSurplus/income:null,essentialOutgo: add(essential,debt),categories:[...categories].map(([name,value])=>({name,value})).sort((a,b)=>b.value-a.value)};
 }
 export function cashFlowHistory(records:CashFlowRecord[],endMonth:string,count:number,mode:CashFlowRecord["mode"]){
  monthKey(endMonth);if(!Number.isInteger(count)||count<1||count>120)throw new Error("History range must be 1–120 months.");

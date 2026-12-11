@@ -11,3 +11,8 @@ See [user guide](../USER_GUIDE.md#sec01a--financial-integrity-and-rejected-saves
 
 ## Next
 SEC01B high (overlap and coverage), D01D high (sheet convenience), DEP01 + build identity medium. Do not batch financial correctness with large UX changes.
+
+## December 11 branch review
+
+The branch review exercised blocked household overflow, atomic import and restore rejection, and stale record actions. The range guard now includes future booked peaks, using counted linked positions independently from standalone portfolio analytics.
+[Project verification status](../PROJECT_STATUS.md).

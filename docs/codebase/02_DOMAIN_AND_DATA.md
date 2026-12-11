@@ -24,8 +24,15 @@ types and backup migrations together. See [domain model](../DOMAIN_MODEL.md),
 
 ## SEC01A range and concurrency contract
 
-The engine's `validateWealthRange` checks counted household balances using the canonical linked valuation projection. Web financial writers and registry import call it inside their existing write transaction; a failure aborts the entire transaction. Backup inspection also checks the same current projection and uses the shared historical wealth projection for corrected months. Unsupported totals are rejected, not clamped. Reviewed archive and restore actions supply the expected record version; internal calls without a reviewed record may omit it. The scope is the current household and persisted corrected history, not every future date or every planning aggregate. See project status for executed evidence.
+The engine's `validateWealthRange` checks counted household balances using the canonical linked valuation projection today and at future booked changes. The same check runs inside the reviewed web/registry import write transactions. Backup inspection also uses the shared historical wealth projection for corrected months. A range error aborts the write. Data outside counted household wealth has separate portfolio and planning limits. See the [project verification status](../PROJECT_STATUS.md).
 
 ## SEC01B follow-up
 
 Reviewed registry/planning and portfolio unlink calls pass the full record to Repo; deterministic record state catches restored same-version content, not just incremented versions. Internal callers may still supply numeric versions. Portfolio link rechecks reviewed portfolio data within the transaction. Registry recognizes explicit aggregate-balance and quick-setup tags; no automatic deductions. The Monthly Book compares projected matching account identities, with category overrides excluded. See the mission record for remaining boundaries.
+
+## Monthly expense review
+
+`saveMonthlyBook` compares exact reviewed cash-flow state within the transaction,
+archives the reviewed summary and creates the categories. It checks the resulting
+monthly cash-flow range before committing any accompanying balance changes.
+Positive detail and a known-zero summary are distinct representations.

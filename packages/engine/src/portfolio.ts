@@ -1,8 +1,8 @@
 import { paise, UNIT_SCALE, isInvestmentDate, type Paise, type InvestmentEvent, type InvestmentPrice, type HoldingObservation, type Instrument } from "@wealth/domain";
-import { replayInvestment } from "./investment";
+import { replayInvestment, type Position } from "./investment";
 import { xirr, type DatedFlow } from "./xirr";
 
-function latestPrices(prices: InvestmentPrice[], date: string) {
+export function latestPrices(prices: InvestmentPrice[], date: string) {
   const result = new Map<string, InvestmentPrice>();
   for (const price of prices) {
     if (price.deletedAt || price.date > date) continue;
@@ -17,6 +17,11 @@ export function marketValue(units:number,price:Paise):Paise{
   if(!Number.isSafeInteger(units)||units<0||!Number.isSafeInteger(price)||price<0)throw new Error("Invalid units or price.");
   return paise(Number((BigInt(units)*BigInt(price)*2n+BigInt(UNIT_SCALE))/(2n*BigInt(UNIT_SCALE))));
 }
+export function pricedPosition(position: Position, price: InvestmentPrice | undefined, kind: Instrument["kind"] | undefined, date: string) {
+  const value=position.units===0?paise(0):price?marketValue(position.units,price.price):null;
+  const stale=position.units>0&&!!price&&(Date.parse(date)-Date.parse(price.date))/86400000>30;
+  return {...position,price:price??null,value,stale,unrealised:value===null?null:paise(value-position.cost),kind:kind??"unknown" as const};
+}
 export function portfolioAnalysis(events:InvestmentEvent[],prices:InvestmentPrice[],instruments:Instrument[],date:string){
   if(!isInvestmentDate(date))throw new Error("Invalid analysis date.");
   const active=events.filter(e=>!e.deletedAt&&e.date<=date);
@@ -25,12 +30,7 @@ export function portfolioAnalysis(events:InvestmentEvent[],prices:InvestmentPric
   const effective=active.filter(e=>e.kind!=="void"&&!voided.has(e.id));
   const marks = latestPrices(prices, date);
   const instrumentKinds = new Map(instruments.map(instrument => [instrument.id, instrument.kind]));
-  const rows=ledger.positions.map(p=>{
-    const price = marks.get(p.instrumentId);
-    const value=p.units===0?paise(0):price?marketValue(p.units,price.price):null;
-    const stale=p.units>0&&!!price&&(Date.parse(date)-Date.parse(price.date))/86400000>30;
-    return {...p,price:price??null,value,stale,unrealised:value===null?null:paise(value-p.cost),kind:instrumentKinds.get(p.instrumentId)??"unknown"};
-  });
+  const rows=ledger.positions.map(p=>pricedPosition(p,marks.get(p.instrumentId),instrumentKinds.get(p.instrumentId),date));
   const sum=(values:number[])=>paise(values.reduce((s,v)=>s+v,0));
   const missing=rows.filter(p=>p.value===null).length;
   const pricedValue=sum(rows.map(p=>p.value??0));

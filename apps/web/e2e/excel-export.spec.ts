@@ -43,7 +43,9 @@ test("restores the complete Excel workspace even after registry rows match", asy
   await cash.press("F2");
   await page.getByRole("textbox", { name: "Edit " + month + " Cash & bank", exact: true }).fill("30000.50");
   await page.getByRole("button", { name: "Review & save" }).click();
-  await page.getByRole("dialog", { name: "Review sheet changes" }).getByRole("button", { name: "Confirm and save" }).click();
+  const review = page.getByRole("dialog", { name: "Review sheet changes" });
+  await expect(review.getByText("₹30,000.50", { exact: true })).toBeVisible();
+  await review.getByRole("button", { name: "Confirm and save" }).click();
   await expect(cash).toHaveText("₹30,000.50");
 
   await page.evaluate(() => new Promise<void>((resolve, reject) => {

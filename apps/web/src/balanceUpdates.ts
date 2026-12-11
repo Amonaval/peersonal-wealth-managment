@@ -1,4 +1,4 @@
-import { createRepos, type WealthDb } from "@wealth/data";
+import { createRepos, recordState, type WealthDb } from "@wealth/data";
 import { isInvestmentDate, parseRupeesString, type Asset, type Liability, type Valuation, type Paise } from "@wealth/domain";
 import { latestValuations } from "@wealth/engine";
 import { assertWealthRange, wealthTables } from "./wealth";
@@ -68,8 +68,8 @@ export function prepareBalanceChanges(rows:BalanceRow[],draft:Record<string,stri
 }
 function sameBaseline(a:BalanceRow,b:BalanceRow){
   // Entire persisted records and selected mark: catches restored/replaced data as well as versions.
-  return a.kind===b.kind&&JSON.stringify(a.record)===JSON.stringify(b.record)
-    &&(a.kind!=="asset"||b.kind==="asset"&&JSON.stringify(a.mark)===JSON.stringify(b.mark));
+  return a.kind===b.kind&&recordState(a.record)===recordState(b.record)
+    &&(a.kind!=="asset"||b.kind==="asset"&&recordState(a.mark)===recordState(b.mark));
 }
 function checked(current:Map<string,BalanceRow>,row:BalanceRow){
   const actual=current.get(row.key);

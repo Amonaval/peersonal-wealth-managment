@@ -17,3 +17,8 @@ Preferences are browser-local, not in financial backups; per-profile column sele
 
 ## Next
 DEP01 + release identity (medium, batch); D01E + targeted contextual guidance (high, split if needed); SEC02 encrypted backup (high, independent). Green CI and user review before merge.
+
+## December 11 branch review
+
+Chromium exercised displayed draft copying, selection, one-step undo, keyboard focus, saved layout and reset. The review fixed an active-editor Review & save click that could be lost when blur moved the toolbar.
+[Project verification status](../PROJECT_STATUS.md).

@@ -11,3 +11,8 @@ Tests authored: quick-setup overlap rejection and persistence, missing compariso
 
 ## Next
 SEC01B follow-up high: remaining overlap and stale/conflict cases, based on review; D01D high: monthly sheet preferences, copy selection and undo; DEP01 + release identity medium. Do not merge until gates pass.
+
+## December 11 branch review
+
+Chromium exercised rejection without separate-money acknowledgement, successful explicit save and reload, and the visible missing-surplus and comparison states.
+[Project verification status](../PROJECT_STATUS.md).

@@ -1,5 +1,6 @@
 import { isInvestmentDate,paise,parseRupeesString,type CashFlowRecord,type Paise } from "@wealth/domain";
-import { validateCashFlow } from "@wealth/engine";
+import { cashFlowMonth, validateCashFlow } from "@wealth/engine";
+import { recordState } from "@wealth/data";
 import { db,repos } from "./db";
 import { today,wealthData,overview } from "./wealth";
 import { applyBalanceChanges,readBalanceRows,prepareBalanceChanges,type BalanceRow } from "./balanceUpdates";
@@ -49,7 +50,7 @@ export function prepareExpenseBreakdown(parts:ExpensePart[],existing:ReturnType<
  if(parts.length>20)throw new Error("Use at most 20 expense categories.");
  const result=parts.map(p=>{
   const category=p.category.trim(),amount=parseRupeesString(p.raw);
-  if(!category||!p.raw.trim()||amount===null||amount<0)throw new Error("Each expense category needs a name and a known amount.");
+  if(!category||amount===null||amount<=0)throw new Error("Each expense category needs a name and a positive amount. Record a known zero as the monthly total.");
   return {category,amount};
  });
  if(new Set(result.map(p=>p.category.toLowerCase())).size!==result.length)throw new Error("Use distinct expense categories.");
@@ -70,9 +71,9 @@ export async function saveMonthlyBook(date:string,rows:BalanceRow[],balanceDraft
  return db.transaction("rw",db.tables,async()=>{
   const current=monthFlows(await db.cashFlowRecords.toArray(),month,date);
   for(const f of flows){
-   if(!current[f.kind].editable||JSON.stringify(current[f.kind].rows)!==JSON.stringify(f.baseline))throw new Error("Cash-flow records changed. Reopen the sheet; nothing was saved.");
+   if(!current[f.kind].editable||recordState(current[f.kind].rows)!==recordState(f.baseline))throw new Error("Cash-flow records changed. Reopen the sheet; nothing was saved.");
   }
-  if(parts.length&&(!current.expense.editable||JSON.stringify(current.expense.rows)!==JSON.stringify(reviewedExpenses.rows)))throw new Error("Expense records changed. Reopen the sheet; nothing was saved.");
+  if(parts.length&&(!current.expense.editable||recordState(current.expense.rows)!==recordState(reviewedExpenses.rows)))throw new Error("Expense records changed. Reopen the sheet; nothing was saved.");
   await applyBalanceChanges(db,date,changes);
   if(parts.length){
    const previous=reviewedExpenses.rows[0];
@@ -86,8 +87,12 @@ export async function saveMonthlyBook(date:string,rows:BalanceRow[],balanceDraft
    const fields={name:flowLabels[f.kind]+" — monthly total",kind:f.kind,amount:f.amount,category:"Monthly total",date:month===date.slice(0,7)?date:month+"-01",mode:"actual" as const,essential:false,source};
    validateCashFlow(fields);
    const previous=f.baseline[0];
-   if(previous)await repos.cashFlowRecords.update(previous.id,fields,previous.version);
+   if(previous)await repos.cashFlowRecords.update(previous.id,fields,previous);
    else await repos.cashFlowRecords.create(fields);
+  }
+  if(flows.length||parts.length){
+   try{cashFlowMonth(await db.cashFlowRecords.toArray(),month,"actual");}
+   catch(error){if(error instanceof RangeError)throw new Error("Combined monthly cash flow exceeds the supported amount range. Nothing was saved.");throw error;}
   }
   return changes.length+flows.length+parts.length;
  });

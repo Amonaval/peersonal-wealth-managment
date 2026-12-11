@@ -102,6 +102,7 @@ test("manual aggregate tag triggers overlap review for a later asset", async ({p
   await form.getByLabel("Tags (comma-separated)").fill("aggregate-balance");
   await form.getByRole("button",{name:"Add asset"}).click();
   await expect(page.getByRole("cell",{name:"Combined bank balances",exact:true})).toBeVisible();
+  await expect(form).toBeHidden();
   await page.getByRole("button",{name:"Add asset",exact:true}).click();
   form=page.getByRole("form",{name:"Add asset"});
   await form.getByLabel("Asset name").fill("Separate savings");

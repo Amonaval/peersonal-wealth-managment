@@ -10,7 +10,7 @@ test("monthly book updates balances and household totals without duplicate wealt
  await page.getByRole("button",{name:"Confirm and save"}).click();
  await expect(page.getByTestId("net-worth")).toHaveText("₹1,20,000");
  await page.getByRole("button",{name:"Open monthly wealth book",exact:true}).click();
- await expect(page.getByText(/Surplus needs Income, Living expenses, Additional tax, Loan payments/)).toBeVisible();
+ await expect(page.getByText(/^\d{4}-\d{2} · Surplus needs Income, Living expenses, Additional tax, Loan payments$/)).toBeVisible();
  await expect(page.getByRole("button",{name:/^\d{4}-\d{2} Change\*, read only$/})).toHaveText("—");
  await page.getByRole("button",{name:"Update this month"}).click();
  const dialog=page.getByRole("dialog");
@@ -42,6 +42,21 @@ test("monthly review adds an asset in place and reconciles category expenses",as
  await page.getByRole("button",{name:"Save my starting balances"}).click();
  await page.getByRole("button",{name:"Confirm and save"}).click();
  await page.getByRole("button",{name:"Open monthly wealth book",exact:true}).click();
+ await page.getByRole("button",{name:"Update this month"}).click();
+ const dialog=page.getByRole("dialog",{name:/^Update \d{4}-\d{2}$/});
+ await dialog.getByLabel("Living expenses total (₹)").fill("3000");
+ await dialog.getByRole("button",{name:"Review changes"}).click();
+ await dialog.getByRole("button",{name:"Confirm and save"}).click();
+ await expect(dialog).toBeHidden();
+ await expect(page.getByRole("button",{name:/^\d{4}-\d{2} Living expenses, editable$/})).toHaveText("₹3,000");
+ await page.getByRole("button",{name:"Add asset or loan"}).click();
+ await page.getByRole("dialog",{name:"Add to your wealth book"}).getByRole("button",{name:"Add loan"}).click();
+ const loan=page.getByRole("dialog",{name:"Add liability"});
+ await loan.getByLabel("Liability name").fill("Cancelled synthetic loan");
+ await loan.getByLabel("Outstanding amount").fill("1000");
+ await page.keyboard.press("Escape");
+ await expect(loan).toBeHidden();
+ await expect(page.getByRole("button",{name:/^\d{4}-\d{2} Total loans, read only$/})).toHaveText("—");
  await page.getByRole("button",{name:"Add asset or loan"}).click();
  await page.getByRole("dialog",{name:"Add to your wealth book"}).getByRole("button",{name:"Add asset"}).click();
  const form=page.getByRole("form",{name:"Add asset"});
@@ -54,9 +69,7 @@ test("monthly review adds an asset in place and reconciles category expenses",as
  await expect(page.getByRole("heading",{name:"Monthly Wealth Book"})).toBeVisible();
  await expect(form).toBeHidden();
  await page.getByRole("button",{name:"Update this month"}).click();
- const dialog=page.getByRole("dialog");
  await dialog.getByRole("checkbox",{name:"Confirm unchanged Review deposit"}).check();
- await dialog.getByLabel("Living expenses total (₹)").fill("3000");
  await dialog.getByText("Living expense categories (optional)",{exact:true}).click();
  await dialog.getByRole("button",{name:"Add expense category"}).click();
  await dialog.getByLabel("Expense category 1",{exact:true}).fill("Food");
@@ -76,4 +89,5 @@ test("monthly review adds an asset in place and reconciles category expenses",as
  await dialog.getByText("Living expense categories (optional)",{exact:true}).click();
  await expect(dialog.getByText("Food",{exact:true})).toBeVisible();
  await expect(dialog.getByText("Travel",{exact:true})).toBeVisible();
+ await expect(dialog.getByText("Cancelled synthetic loan",{exact:true})).toHaveCount(0);
 });

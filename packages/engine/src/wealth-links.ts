@@ -1,5 +1,6 @@
 import type { Asset, Instrument, InvestmentAccount, InvestmentEvent, InvestmentPrice, PortfolioLink, Valuation } from "@wealth/domain";
-import { portfolioAnalysis } from "./portfolio";
+import { latestPrices, pricedPosition } from "./portfolio";
+import { replayInvestment } from "./investment";
 import { latestValuations } from "./networth";
 
 export interface WealthLinkInput {
@@ -12,7 +13,7 @@ export interface WealthLinkInput {
   prices: InvestmentPrice[];
 }
 
-type Position = ReturnType<typeof portfolioAnalysis>["rows"][number];
+type Position = ReturnType<typeof pricedPosition>;
 export interface LinkEvidence {
   link: PortfolioLink;
   manual: Valuation | null;
@@ -32,15 +33,30 @@ export function resolveWealthLinks(data: WealthLinkInput, date: string, inspect 
   const manual = latestValuations(data.valuations, date);
   const issues: string[] = [];
   const links: LinkEvidence[] = [];
-  let positions: Position[] = [];
+  const positions: Position[] = [];
   let reviewUnavailable = false;
+  let replayFailed = false;
+  const positionKey = (p: { accountId: string; instrumentId: string }) => JSON.stringify([p.accountId, p.instrumentId]);
+  const linkedPositions = new Set(active.map(positionKey));
+  const failedPositions = new Set<string>();
+  const instruments = new Map(data.instruments.filter(i => !i.deletedAt).map(i => [i.id, i]));
   try {
-    positions = portfolioAnalysis(data.events, data.prices, data.instruments, date).rows;
+    const prices = latestPrices(data.prices, date);
+    for (const position of replayInvestment(data.events.filter(event => event.date <= date)).positions) {
+      const key = positionKey(position);
+      if (!inspect && !linkedPositions.has(key)) continue;
+      try {
+        positions.push(pricedPosition(position, prices.get(position.instrumentId), instruments.get(position.instrumentId)?.kind, date));
+      } catch {
+        reviewUnavailable = true;
+        failedPositions.add(key);
+      }
+    }
   } catch {
     reviewUnavailable = true;
+    replayFailed = true;
     if (active.length) issues.push("Ledger replay failed; linked balances excluded.");
   }
-  const positionKey = (p: { accountId: string; instrumentId: string }) => JSON.stringify([p.accountId, p.instrumentId]);
   const assetCounts = new Map<string, number>(), positionCounts = new Map<string, number>();
   for (const link of active) {
     assetCounts.set(link.assetId, (assetCounts.get(link.assetId) ?? 0) + 1);
@@ -50,7 +66,6 @@ export function resolveWealthLinks(data: WealthLinkInput, date: string, inspect 
   const byPosition = new Map(positions.map(p => [positionKey(p), p]));
   const assets = new Map(data.assets.map(a => [a.id, a]));
   const accounts = new Set(data.accounts.filter(a => !a.deletedAt).map(a => a.id));
-  const instruments = new Map(data.instruments.filter(i => !i.deletedAt).map(i => [i.id, i]));
   for (const link of active) {
     const asset = assets.get(link.assetId);
     const mark = manual.get(link.assetId);
@@ -74,7 +89,11 @@ export function resolveWealthLinks(data: WealthLinkInput, date: string, inspect 
       issues.push(asset.name + ": invalid linked account, instrument or class.");
       continue;
     }
-    if (reviewUnavailable) { evidence.status = "replay_failed"; continue; }
+    if (replayFailed || failedPositions.has(positionKey(link))) {
+      if (!replayFailed) issues.push(asset.name + ": priced position exceeds the supported range; linked balance excluded.");
+      evidence.status = "replay_failed";
+      continue;
+    }
     if (!position || position.value === null) {
       evidence.status = "missing_value";
       issues.push(asset.name + ": ledger value missing; excluded, not replaced with stale manual balance.");
