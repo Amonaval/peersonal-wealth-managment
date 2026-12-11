@@ -3,8 +3,9 @@
 Install using the Node/pnpm versions in package.json, then run pnpm install --frozen-lockfile and pnpm dev.
 
 To practice with the Rao family, select **Try a sample household** on the
-welcome screen or **More → Guide & What's new → Playground**. Follow either
-activity or select **Explore freely**. Sample edits survive reload. Use
+welcome screen to open the sample Home immediately, or **More → Guide &
+What's new → Playground** to open the guided activities. From sample Home,
+select **Playground** to follow either activity or select **Explore freely**. Sample edits survive reload. Use
 **Reset example** to start over or **Exit playground** to return to your
 personal workspace. See the [family guide](examples/FAMILY_VERIFICATION.md)
 for a manual backup transfer exercise in separate browser profiles.
@@ -31,6 +32,26 @@ workspace is empty. Existing records bypass welcome. The example is not a
 forecast, nor a record; browser-local records require independent backups.
 
 [Mission and verification](missions/GROW01A_WELCOME.md).
+
+## GROW01B — First useful result
+
+Start from welcome → **Understand my money**. Enter one known amount and
+see the unsaved net-worth estimate. Optional assets and monthly amounts stay
+in the same form; Back retains them while you remain on welcome/setup.
+Unknown is blank; zero is a known balance. Monthly inputs provide a preview
+of surplus/shortfall and bank-savings runway only and are never posted by
+quick setup. **Save my starting balances** lists the exact known records,
+including zero and collapsed optional assets. **Edit amounts** cancels review
+without saving; **Confirm and save** uses the existing atomic save and opens
+Home. **Continue without saving** exits without posting any amounts.
+Reloading or leaving discards an unsaved setup draft.
+
+Sample welcome entry now opens Rao Home directly (fresh sample net worth
+₹1,21,07,131). The **Playground** button opens ownership and monthly editing
+activities; existing sample edits persist, and **Reset example** restores
+the synthetic records. Exit returns to personal data without copying anything.
+
+[Mission and verification](missions/GROW01B_ACTIVATION.md).
 
 ## Synthetic validation walkthrough
 In a clean browser profile, add a cash asset of ₹100,000 and a property of ₹500,000 (illiquid), plus ₹200,000 outstanding loan. Expected household net worth ₹400,000; assets ₹600,000, liabilities ₹200,000, liquid ₹100,000. Capture a snapshot; change property valuation to ₹550,000 and confirm the snapshot stays ₹400,000. Archive/restore the property and export/restore JSON. Use a separate test browser profile rather than mixing example balances with your own.

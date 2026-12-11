@@ -28,6 +28,8 @@ environment (no network checkout or pinned pnpm); authored tests are not
 evidence of passing. Actual visual review, real-device cold start and novice
 10-second comprehension are unmeasured.
 
+Subsequent remote evidence: [Quality gates run 48870817746](https://github.com/Amonaval/peersonal-wealth-managment/actions/runs/48870817746) passed against 70bfd157, including install, typecheck, lint, docs, fixture, units, build, production E2E and high-severity audit. GROW01B later changes welcome sample entry to the existing sample Home.
+
 ## Owner review
 Fresh browser: inspect welcome at narrow and wide widths; click each entry
 using separate clean profiles or reopen Quick setup from empty Home. Confirm

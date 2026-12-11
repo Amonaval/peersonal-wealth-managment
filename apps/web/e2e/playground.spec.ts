@@ -12,8 +12,11 @@ test("sample is discoverable from mobile welcome and can be explored before star
   const entry = page.getByRole("link", { name: "Try a sample household", exact: true });
   await entry.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Meet the Rao family" })).toBeVisible();
+  await expect(page.getByTestId("net-worth")).toHaveText("₹1,21,07,131");
+  await expect(page.getByText("Fictional Rao family · separate from your records")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await button(page, "Playground").click();
+  await expect(page.getByRole("heading", { name: "Meet the Rao family" })).toBeVisible();
 
   // A cached app shell can reopen the sample URL without network access.
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
@@ -21,6 +24,8 @@ test("sample is discoverable from mobile welcome and can be explored before star
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
   await context.setOffline(true);
   await page.reload();
+  await expect(page.getByTestId("net-worth")).toHaveText("₹1,21,07,131");
+  await button(page, "Playground").click();
   await button(page, "Explore freely").click();
   await expect(page.getByTestId("net-worth")).toHaveText("₹1,21,07,131");
   await context.setOffline(false);

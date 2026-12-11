@@ -12,17 +12,22 @@ Candidate hosted verification and owner approval remain pending.
 ## Current execution baseline (December 12, 2026)
 
 PR #4 merged at f005fee; the final integrity branch CI on d17b8b7 passed
-(run 48855521932). Main push CI 48870098578 was in progress at inspection.
+(run 48855521932). Main push CI 48870098578 subsequently passed.
 The owner authorized the next mission. Hosted QA05 security-header, smoke,
 two-build PWA, rollback and physical-device evidence is still unconfirmed in
 this session and remains required before broader distribution.
 
 [GROW01A](missions/GROW01A_WELCOME.md): benefit-led responsive welcome,
 isolated illustrative preview and direct question entry to the existing
-Explore hub; personal save and Playground paths unchanged. Regression authored;
-full candidate CI, visual and physical-device review pending. No new
-dependencies, schema, calculation or backend. Next: GROW01B, WOW01, GROW02A
-after owner review.
+Explore hub; personal save and Playground paths unchanged in that mission.
+Full CI on 70bfd157 passed (run 48870817746, all quality steps successful).
+Physical-device and novice visual review remain unmeasured.
+
+[GROW01B](missions/GROW01B_ACTIVATION.md): live unsaved starting-balance
+preview, in-session draft retention, exact save review and direct sample
+Home from welcome. Existing save, database and Playground isolation contracts
+unchanged; regression authored, candidate CI pending. Continue on
+swadhan-consumer / PR #5. Next: WOW01, GROW02A, BETA01.
 
 ### Historical pre-merge inspection
 

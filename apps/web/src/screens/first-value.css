@@ -42,3 +42,15 @@
   .welcome-layout { grid-template-columns: minmax(0, 1fr); }
   .welcome-card { padding: 18px; }
 }
+
+/* GROW01B: keep preview, review and optional data visibly distinct. */
+.first-run-empty-result, .first-run-monthly-preview { padding: 12px; border: 1px solid var(--mantine-color-default-border); border-radius: var(--mantine-radius-md); }
+.first-run-review { margin: 0; padding: 4px 12px; border: 1px solid var(--mantine-color-default-border); border-radius: var(--mantine-radius-md); }
+.first-run-review > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 9px 0; font-size: var(--mantine-font-size-sm); }
+.first-run-review > div + div { border-top: 1px solid var(--mantine-color-default-border); }
+.first-run-review dt { overflow-wrap: anywhere; }
+.first-run-review dd { margin: 0; font-weight: 650; text-align: right; overflow-wrap: anywhere; }
+@media (max-width: 400px) {
+  .first-run-review > div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .first-run-review dd { text-align: left; }
+}
