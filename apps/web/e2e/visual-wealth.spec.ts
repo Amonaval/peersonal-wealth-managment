@@ -49,7 +49,7 @@ test("direct desktop menu and hierarchical chart exploration reconcile",async({p
     await page.screenshot({path:join(screenshots,"wealth-treemap-desktop.png"),animations:"disabled",fullPage:true});
   }
   await page.setViewportSize({width:390,height:844});
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);
   if(screenshots)await page.screenshot({path:join(screenshots,"wealth-treemap-mobile.png"),animations:"disabled",fullPage:true});
   await page.getByRole("button",{name:"Hide balances"}).click();
   await expect(page.getByTestId("allocation-total")).toHaveCount(0);
