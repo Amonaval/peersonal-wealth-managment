@@ -24,6 +24,11 @@ test("Swadhan identity, local data explanation and sample isolation", async ({ p
   await navigate(page, "Guide & What's new");
   await expect(page.getByRole("heading", { name: "About Swadhan" })).toBeVisible();
   await expect(page.getByText(/exported backups are unencrypted/)).toBeVisible();
+  await expect(page.getByTestId("release-identity")).toHaveText(/Personal alpha · v0\.1\.0 · Build (?:[a-f0-9]{7,12}(?:-dirty)?|unidentified|dev)/);
+  const identity=await page.getByTestId("release-identity").innerText();
+  await page.reload();
+  await navigate(page,"Guide & What\u0027s new");
+  await expect(page.getByTestId("release-identity")).toHaveText(identity);
   await page.getByRole("link", { name: "Playground", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Swadhan", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Exit playground" }).click();
