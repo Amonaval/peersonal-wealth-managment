@@ -88,8 +88,8 @@ and [ESLint](eslint.config.js) enforce strict types and selected pure imports.
 - [Schema declarations](packages/data/src/db.ts) and [backup table types](packages/domain/src/entities.ts) are canonical.
 - [Repo](packages/data/src/repo.ts) increments versions and preserves tombstones.
 - Existing-record updates compare the observed version inside the write transaction.
-- JSON retains IDs, timestamps, versions, history and tombstones. Restore validates and replaces atomically.
-- Excel edits a registry subset. Investment CSV/XLSX imports route to a separate event ledger.
+- JSON and Excel template v2 retain IDs, timestamps, versions, history and tombstones. Complete restore validates and replaces atomically.
+- Excel registry edits use the row preview pipeline. Investment CSV/XLSX imports route to a separate event ledger.
 - Settings and exported scenarios have a lifecycle independent of persisted financial records.
 
 ## Financial invariants

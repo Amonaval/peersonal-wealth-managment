@@ -145,7 +145,8 @@ export interface Snapshot extends RecordMeta {
 
 /** Append-only, user-reported historical household sheet cell. Never a live valuation. */
 export interface MonthlyObservation extends RecordMeta {
-  month: string;
+  /** Earlier sheet builds could save an observation without its reporting month. */
+  month?: string;
   subjectKey: string;
   name: string;
   kind: "asset" | "liability" | "category";

@@ -48,14 +48,14 @@ export function MonthlyBook({confirmLeave,onRecords,onFlows}:{confirmLeave:Mutab
  try{n=liveBook(data,selected);}catch{return <Alert color="red">Review recorded balances before opening the sheet.</Alert>;}
  const liveScope=captureScope(data.wealth,n);
  const historicalScope=(s:typeof history[number]|undefined):SnapshotScope|undefined=>selected?s?.details?.profiles.find(p=>p.id===selected)?.scope:s?.details?.household;
- const months=[...new Set([currentMonth,...history.map(s=>s.date.slice(0,7)),...data.observations.map(o=>o.month),...addedMonths,...data.flows.filter(r=>!r.deletedAt&&r.mode==="actual"&&r.date<=today()).map(r=>r.date.slice(0,7))])].filter(m=>m<=currentMonth).sort().reverse();
+ const months=[...new Set([currentMonth,...history.map(s=>s.date.slice(0,7)),...data.observations.flatMap(o=>o.month?[o.month]:[]),...addedMonths,...data.flows.filter(r=>!r.deletedAt&&r.mode==="actual"&&r.date<=today()).map(r=>r.date.slice(0,7))])].filter(m=>m<=currentMonth).sort().reverse();
  const editMap=new Map(drafts.map(d=>[cellId(d.month,d.key),d]));
  function draftValue(month:string,key:string,fallback:Paise|null){const d=editMap.get(cellId(month,key));return d?parseSheetAmount(d.raw):fallback;}
  const relevant=new Set<string>();
  for(const a of liveScope.accounts)relevant.add(detail==="accounts"?a.kind+":"+a.id:a.kind==="asset"?"category:"+a.classKey:"liability:captured-total");
  for(const s of history){if(detail==="category"){for(const k of Object.keys(selected?historicalScope(s)?.byClass??{}:s.byClass))relevant.add("category:"+k);}else for(const a of historicalScope(s)?.accounts??[])relevant.add(a.kind+":"+a.id);}
  if(!selected){
- for(const o of data.observations)relevant.add(detail==="accounts"?o.subjectKey:o.kind==="liability"?"liability:captured-total":"category:"+o.classKey);
+ for(const o of data.observations)if(o.month&&!o.deletedAt)relevant.add(detail==="accounts"?o.subjectKey:o.kind==="liability"?"liability:captured-total":"category:"+o.classKey);
  for(const r of data.balances)if(detail==="accounts"&&!r.blocked)relevant.add(r.key);
  }
  const keys=[...relevant].filter(k=>k!=="liability:captured-total"&&(detail==="accounts"?!k.startsWith("category:"):k.startsWith("category:")));

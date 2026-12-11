@@ -1,7 +1,29 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { navigate } from "./navigation";
 
-test("exports saved monthly reports and imports the registry into a seeded workspace", async ({ page, browser }, testInfo) => {
+async function savedWorkspace(page: Page): Promise<Record<string, unknown[]>> {
+  return page.evaluate(async () => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("wealth-os");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      const names = Array.from(database.objectStoreNames);
+      const tx = database.transaction(names);
+      const entries = await Promise.all(names.map(name => new Promise<[string, unknown[]]>((resolve, reject) => {
+        const request = tx.objectStore(name).getAll();
+        request.onsuccess = () => resolve([name, request.result]);
+        request.onerror = () => reject(request.error);
+      })));
+      return JSON.parse(JSON.stringify(Object.fromEntries(entries))) as Record<string, unknown[]>;
+    } finally {
+      database.close();
+    }
+  });
+}
+
+test("restores the complete Excel workspace even after registry rows match", async ({ page, browser }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.goto("/");
   await page.getByRole("button", { name: "Understand my money" }).click();
@@ -47,6 +69,7 @@ test("exports saved monthly reports and imports the registry into a seeded works
   await page.getByRole("button", { name: "Export to Excel" }).click();
   const workbook = testInfo.outputPath("synthetic-registry.xlsx");
   await (await download).saveAs(workbook);
+  const source = await savedWorkspace(page);
 
   const context = await browser.newContext({ viewport: { width: 1440, height: 960 } });
   try {
@@ -54,13 +77,35 @@ test("exports saved monthly reports and imports the registry into a seeded works
     await fresh.goto("/");
     await fresh.getByRole("button", { name: "Skip for now" }).click();
     await navigate(fresh, "Backup & export");
-    const chooser = fresh.waitForEvent("filechooser");
-    await fresh.getByRole("button", { name: "Import from Excel" }).click();
-    await (await chooser).setFiles(workbook);
+    async function openWorkbook() {
+      const chooser = fresh.waitForEvent("filechooser");
+      await fresh.getByRole("button", { name: "Import from Excel" }).click();
+      await (await chooser).setFiles(workbook);
+      await expect(fresh.getByText("Complete workspace ready to restore", { exact: true })).toBeVisible();
+    }
+    await openWorkbook();
+    await fresh.getByRole("button", { name: "Preview registry edits" }).click();
     await fresh.getByRole("button", { name: "Apply 3 change(s)", exact: true }).click();
     await expect(fresh.getByRole("status").filter({ hasText: "Imported 3 created, 0 updated and 0 skipped." })).toBeVisible();
+    const before = await savedWorkspace(fresh);
+    expect(before.monthlyObservations).toEqual([]);
+
+    await openWorkbook();
+    await expect(fresh.getByText(/1 legacy balance record without a reporting month/)).toBeVisible();
+    expect(await savedWorkspace(fresh)).toEqual(before);
+    await fresh.getByRole("button", { name: "Cancel", exact: true }).click();
+    expect(await savedWorkspace(fresh)).toEqual(before);
+
+    await openWorkbook();
+    await fresh.getByRole("button", { name: "Replace local workspace" }).click();
+    await expect(fresh.getByRole("status").filter({ hasText: /Restored \d+ records from Excel/ })).toBeVisible();
+    expect(await savedWorkspace(fresh)).toEqual(source);
+    await fresh.reload();
+    expect(await savedWorkspace(fresh)).toEqual(source);
     await navigate(fresh, "Home");
     await expect(fresh.getByTestId("net-worth")).toHaveText("₹50,500.25");
+    await fresh.getByRole("button", { name: "Open monthly wealth book", exact: true }).click();
+    await expect(fresh.getByRole("button", { name: month + " Cash & bank, editable", exact: true })).toHaveText("₹30,000.50");
   } finally {
     await context.close();
   }

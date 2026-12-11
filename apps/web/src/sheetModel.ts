@@ -49,7 +49,7 @@ export function historicalColumns(data:MonthlyData):Map<string,HistoricalColumn>
  const columns=new Map<string,HistoricalColumn>();
  for(const c of data.wealth.classes.filter(c=>!c.deletedAt&&c.countsTowardsNetWorth&&!c.parentKey))columns.set("category:"+c.key,{subjectKey:"category:"+c.key,name:c.name,kind:"category",classKey:c.key});
  for(const s of data.wealth.snapshots)for(const a of s.details?.household.accounts??[]){const key=a.kind+":"+a.id;columns.set(key,{subjectKey:key,name:a.name,kind:a.kind,classKey:a.classKey});}
- for(const a of data.observations)columns.set(a.subjectKey,{subjectKey:a.subjectKey,name:a.name,kind:a.kind,classKey:a.classKey});
+ for(const a of data.observations)if(a.month&&!a.deletedAt)columns.set(a.subjectKey,{subjectKey:a.subjectKey,name:a.name,kind:a.kind,classKey:a.classKey});
  const classes=new Map(data.wealth.classes.map(c=>[c.key,c]));
  for(const row of data.balances){
   if(row.kind==="liability"){columns.set(row.key,{subjectKey:row.key,name:row.record.name,kind:"liability"});continue;}

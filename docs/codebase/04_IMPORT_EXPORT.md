@@ -7,8 +7,12 @@ v5 and validates every table before writing. V5 includes historical revisions,
 frozen profile snapshots and explicitly recorded zero summaries. Backup restore is atomic and the UI checks the local review baseline.
 Backups contain plaintext personal data.
 
-[Excel](../../packages/io/src/excel.ts) expects README template version 1
-and recognized registry sheets. [Sheet schemas](../../packages/io/src/sheets.ts)
+[Excel](../../packages/io/src/excel.ts) restores complete workspace data from
+template v2. The [workspace worksheet](../../packages/io/src/workspace-sheet.ts)
+contains the canonical backup envelope, split into Excel-safe Base64 cells.
+The same database snapshot supplies the visible report tabs. Complete import uses
+the checksummed payload and the standard backup validator. Template v1 and the
+explicit registry edits action use the row pipeline. [Sheet schemas](../../packages/io/src/sheets.ts)
 own required headers and conversions. [Workbook loader](../../packages/io/src/workbook.ts)
 checks compressed and streamed expanded sizes before ExcelJS and QA01's prefix
 retry. Registry export writes formula-like text as text.
@@ -23,9 +27,9 @@ sheet fields and hand them to event replay. Registry workbooks include reference
 tabs for saved monthly balances, original wealth snapshots and actual cash flow.
 Entries with missing or unusable dates go to the Rows to review tab with their
 stored amounts. Some early Monthly Wealth Book builds saved observations without
-a reporting month. Export keeps those amounts available and leaves the month unknown.
-Excel import skips the reference tabs and reuses identical built-in categories
-by key when IDs differ. JSON restores planning, snapshots, ledger and historical records.
+a reporting month. Both backup formats preserve those records as undated with
+no revision links. They remain available in the Rows to review worksheet.
+Registry edits reuse identical built-in categories by key when IDs differ.
 
 See [strategy](../IMPORT_EXPORT_STRATEGY.md), [QA01](../missions/QA01_FOUNDATION_HARDENING.md)
 and [QA02 integrity tests](../../packages/io/src/qa02-integrity.test.ts).

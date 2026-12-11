@@ -3,14 +3,14 @@
 | Format | Purpose and coverage | Integrity |
 | --- | --- | --- |
 | JSON backup | All 18 schema-v5 tables, tombstones, timestamps and versions | SHA-256 over canonical tables, schema migrations, field/replay/reference validation and atomic overwrite |
-| Excel registry | Editable registry tabs plus reference tabs for saved monthly balances, original snapshots and actual cash flow | Template v1, required headers, row diff, version checks and projected references |
+| Excel workbook | Template v2 contains the full workspace, editable registry tabs and visible reports | Complete restore uses the JSON backup checks. Registry edits use row diff, version checks and projected references |
 | Registry CSV | Programmatic import of one sheet via mapping | Sheet validation and the same row pipeline |
 | Investment CSV/XLSX | Separate investment mapping UI for the first worksheet or CSV | Stable external IDs, explicit account and instrument, replay before append |
 | Scenario JSON | Read-only scenario interchange, where a planner offers it | Module-format validation. Does not restore financial records |
 
 Amounts in registry spreadsheets use rupees and dates use YYYY-MM-DD or Excel date
 cells. Formula-like exported text remains text. Import editable cells as plain
-values. Excel is an editable subset and regenerates metadata when importing new rows.
+values. Registry edits are an explicit import mode and regenerate metadata when creating new rows. Template v1 remains available through registry import.
 
 ## Registry review and apply
 
@@ -32,7 +32,7 @@ See [QA01](missions/QA01_FOUNDATION_HARDENING.md) and [QA02](audits/QA02_ENGINEE
 ## Recovery and adapter scope
 
 JSON restore checks v1–v5 backups and compares the reviewed local state before
-replacing rows. The UI caps restore files at 50 MiB. Backups are plaintext and
+replacing rows. The UI caps JSON restore files at 50 MiB. Excel template v2 contains the same checksummed envelope, with a download limited to sizes its reader accepts. Both formats preserve legacy observations without a known month for review. Backups are plaintext and
 checksums detect corruption. There is no encryption/authentication envelope.
 
 Mapped investment imports cover buy, sell, opening, dividend and fee. Record

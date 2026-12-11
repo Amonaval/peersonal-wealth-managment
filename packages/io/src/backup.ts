@@ -178,6 +178,7 @@ export interface BackupSummary {
   schemaVersion: number;
   createdAt: string;
   counts: Record<string, number>;
+  undatedMonthlyObservations: number;
 }
 
 /** Validate without writing anything (use for a "preview before restore" step). */
@@ -258,13 +259,17 @@ export async function inspectBackup(json: string): Promise<{ envelope: BackupEnv
   const policyShape=RecordShape.extend({name:z.string(),kind:z.enum(["term_life","health","disability","other"]),provider:z.string(),cover:nonnegative,annualPremium:nonnegative,startDate:dateShape,endDate:dateShape,insured:z.string(),notes:z.string()});
   if(!z.array(cashShape).safeParse(full.cashFlowRecords).success||!z.array(policyShape).safeParse(full.protectionPolicies).success)throw new BackupError("invalid_format","Invalid planning records.");
   try{for(const row of full.cashFlowRecords as CashFlowRecord[])validateCashFlow(row);const groups=new Map<string,CashFlowRecord[]>();for(const row of full.cashFlowRecords as CashFlowRecord[]){if(row.deletedAt||row.mode!=="actual")continue;const key=row.date.slice(0,7)+":"+row.kind;const group=groups.get(key)??[];group.push(row);groups.set(key,group);}if([...groups.values()].some(g=>g.length>1&&g.some(r=>r.source==="monthly wealth book")))throw new Error("Overlapping monthly totals and detailed cash-flow records.");for(const row of full.protectionPolicies as ProtectionPolicy[])validatePolicy(row);}catch(e){throw new BackupError("invalid_format","Invalid planning records: "+(e as Error).message);}
-  const historicalShape=RecordShape.extend({month:z.string().refine(m=>/^\d{4}-\d{2}$/.test(m)&&isInvestmentDate(m+"-01")),subjectKey:nonempty,name:nonempty,kind:z.enum(["asset","liability","category"]),classKey:nonempty.optional(),value:nonnegative,supersedesId:nonempty.optional()});
+  const historicalShape=RecordShape.extend({month:z.string().refine(m=>/^\d{4}-\d{2}$/.test(m)&&isInvestmentDate(m+"-01")).optional(),subjectKey:nonempty,name:nonempty,kind:z.enum(["asset","liability","category"]),classKey:nonempty.optional(),value:nonnegative,supersedesId:nonempty.optional()});
   const historical=parseRows(historicalShape,full.monthlyObservations,"monthly observation");
-  const historicalIds=new Map(historical.map(r=>[r.id,r]));
+  const historicalIds=new Map(historical.filter(r=>r.month!==undefined).map(r=>[r.id,r]));
   const successors=new Map<string,string>(),roots=new Map<string,string>();
   for(const r of historical){
     const key=JSON.stringify([r.month,r.subjectKey]);
     if(r.deletedAt||!Number.isSafeInteger(r.value)||!r.subjectKey.startsWith(r.kind+":")||r.subjectKey===r.kind+":"||(r.kind==="liability"?r.classKey!==undefined:!r.classKey)||r.kind==="category"&&r.subjectKey!=="category:"+r.classKey)throw new BackupError("invalid_format","Invalid historical balance observation.");
+    if(r.month===undefined){
+      if(r.supersedesId)throw new BackupError("invalid_format","An undated historical observation cannot revise another balance.");
+      continue;
+    }
     if(r.supersedesId){const p=historicalIds.get(r.supersedesId);if(!p||p.month!==r.month||p.subjectKey!==r.subjectKey||p.kind!==r.kind||p.classKey!==r.classKey||successors.has(p.id))throw new BackupError("invalid_format","Invalid historical revision chain.");successors.set(p.id,r.id);
     }else{if(roots.has(key))throw new BackupError("invalid_format","Duplicate historical balance root.");roots.set(key,r.id);}
   }
@@ -272,10 +277,13 @@ export async function inspectBackup(json: string): Promise<{ envelope: BackupEnv
   // A remaining row therefore belongs to a cycle. Count each revision once.
   let reachable=0;
   for(const root of roots.values())for(let id:string|undefined=root;id;id=successors.get(id))reachable++;
-  if(reachable!==historical.length)throw new BackupError("invalid_format","Cyclic historical revision.");
+  if(reachable!==historicalIds.size)throw new BackupError("invalid_format","Cyclic historical revision.");
   const counts: Record<string, number> = {};
   for (const t of BACKUP_TABLES) counts[t] = full[t].length;
-  return { envelope: { ...env, tables: full, checksum: await sha256Hex(stableStringify(full)), schemaVersion: DB_SCHEMA_VERSION }, summary: { schemaVersion: env.schemaVersion, createdAt: env.createdAt, counts } };
+  return {
+    envelope: { ...env, tables: full, checksum: await sha256Hex(stableStringify(full)), schemaVersion: DB_SCHEMA_VERSION },
+    summary: { schemaVersion: env.schemaVersion, createdAt: env.createdAt, counts, undatedMonthlyObservations: historical.length - historicalIds.size },
+  };
 }
 
 /** Replace ALL local data with the backup, atomically (all-or-nothing). */
