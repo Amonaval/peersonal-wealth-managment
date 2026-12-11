@@ -4,6 +4,12 @@
 branch evidence for UX02A–UX04 and the Monthly Wealth Book. The historical CI
 entries below retain their original results.
 
+Excel follow-up: the registry importer reuses identical built-in categories
+across separately seeded workspaces. The workbook includes reference tabs for
+saved monthly balances, original wealth snapshots and actual cash flow. The
+production browser export/import regression and synthetic report checks passed.
+A complete workspace is restored through JSON.
+
 QA02 revalidated the application from remote main at 5a79bb4fde3572268961e315fcecdeb3a876b5e9.
 [Audit evidence](audits/QA02_ENGINEERING_AUDIT.md) covers the scope of the
 independent runtime, financial, data, security and visual checks.

@@ -108,7 +108,7 @@ export function Backup() {
         </Group>
       </Card>
       <Card title="Excel (human-readable)">
-        <p className="muted">Editable spreadsheet of your wealth registry. Investment ledger, cash-flow records and protection policies are included in JSON backup only. Re-importing shows a preview first; nothing changes until you confirm.</p>
+        <p className="muted">Includes editable registry sheets and reference tabs for saved monthly balances, original wealth snapshots and actual cash flow. Excel import applies registry edits. Use the complete JSON backup to restore your whole workspace, including monthly history and cash flow.</p>
         <Group>
           <Button disabled={busy} onClick={excelExport}>Export to Excel</Button>
           <FileButton onChange={excelPreview} accept=".xlsx">{props =>

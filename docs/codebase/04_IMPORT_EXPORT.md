@@ -19,8 +19,10 @@ Omitted optional fields are retained. References and ownership are checked
 against the transaction's projected state.
 
 [Investment imports](../../packages/io/src/investment.ts) map CSV/first XLSX
-sheet fields and hand them to event replay. Excel exports cover the registry
-only. JSON includes planning, snapshots, ledger and historical records.
+sheet fields and hand them to event replay. Registry workbooks include reference
+tabs for saved monthly balances, original wealth snapshots and actual cash flow.
+Excel import skips the reference tabs and reuses identical built-in categories
+by key when IDs differ. JSON restores planning, snapshots, ledger and historical records.
 
 See [strategy](../IMPORT_EXPORT_STRATEGY.md), [QA01](../missions/QA01_FOUNDATION_HARDENING.md)
 and [QA02 integrity tests](../../packages/io/src/qa02-integrity.test.ts).

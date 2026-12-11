@@ -2,7 +2,7 @@ import ExcelJS from "exceljs";
 import { loadWorkbook } from "./workbook";
 import { BACKUP_TABLES } from "@wealth/domain";
 import { DB_SCHEMA_VERSION, type WealthDb } from "@wealth/data";
-import { SHEETS } from "./sheets";
+import { excelRupees, SHEETS } from "./sheets";
 import { applyImport, hashFile, previewImport, type ImportPreview, type SheetRows } from "./pipeline";
 import { csvToObjects, parseCsv } from "./csv";
 
@@ -29,12 +29,23 @@ export async function exportExcel(db: WealthDb, now: Date = new Date()): Promise
     ["• To delete a record put Y in the deleted column. (Deletion is a soft-delete and can be undone.)"],
     ["• If a row's version is older than the app's stored version, the row is reported as a conflict and is NOT applied."],
     ["• This file is a convenience export. For a complete, lossless backup use the JSON backup."],
+    ["• Monthly balances shows saved household observations. Wealth snapshots shows original household captures."],
+    ["• Actual cash flow lists saved income, expenses and other actual entries. Current registry balances are in Valuations and Liabilities."],
+    ["• The three report tabs are for reference and are skipped by Excel import. Restore monthly history and cash flow from a JSON backup."],
   ]);
   readme.getColumn(1).width = 24;
   readme.getRow(1).font = { bold: true, size: 14 };
 
-  const rowsBySheet = await db.transaction("r", SHEETS.map(spec => db.table(spec.table)), () =>
-    Promise.all(SHEETS.map(spec => db.table(spec.table).toArray())));
+  const registryTables = SHEETS.map(spec => db.table(spec.table));
+  const [rowsBySheet, observations, snapshots, cashFlows] = await db.transaction(
+    "r", [...registryTables, db.monthlyObservations, db.snapshots, db.cashFlowRecords],
+    () => Promise.all([
+      Promise.all(registryTables.map(table => table.toArray())),
+      db.monthlyObservations.filter(row => !row.deletedAt).toArray(),
+      db.snapshots.filter(row => !row.deletedAt).toArray(),
+      db.cashFlowRecords.filter(row => !row.deletedAt && row.mode === "actual").toArray(),
+    ]),
+  );
   for (const [index, spec] of SHEETS.entries()) {
     const ws = wb.addWorksheet(spec.sheet);
     ws.addRow(spec.headers).font = { bold: true };
@@ -47,6 +58,26 @@ export async function exportExcel(db: WealthDb, now: Date = new Date()): Promise
     spec.headers.forEach((h, i) => {
       ws.getColumn(i + 1).width = h === "id" ? 38 : h === "notes" ? 40 : 18;
     });
+  }
+  function report(name: string, headers: string[]) {
+    const sheet = wb.addWorksheet(name, { views: [{ state: "frozen", ySplit: 1 }] });
+    sheet.addRow(headers).font = { bold: true };
+    for (const column of sheet.columns) column.width = 22;
+    return sheet;
+  }
+  const balanceSheet = report("Monthly balances", ["Month", "Record", "Kind", "Category key", "Balance (INR)"]);
+  const superseded = new Set(observations.map(row => row.supersedesId));
+  for (const row of observations.filter(row => !superseded.has(row.id)).sort((a, b) =>
+    a.month.localeCompare(b.month) || a.subjectKey.localeCompare(b.subjectKey))) {
+    balanceSheet.addRow([row.month, row.name, row.kind, row.classKey ?? "", excelRupees(row.value)]);
+  }
+  const snapshotSheet = report("Wealth snapshots", ["Capture date", "Assets (INR)", "Loans (INR)", "Net worth (INR)"]);
+  for (const row of snapshots.sort((a, b) => a.date.localeCompare(b.date))) {
+    snapshotSheet.addRow([row.date, excelRupees(row.totalAssets), excelRupees(row.totalLiabilities), excelRupees(row.netWorth)]);
+  }
+  const cashFlowSheet = report("Actual cash flow", ["Month", "Date", "Entry", "Kind", "Category", "Amount (INR)", "Source"]);
+  for (const row of cashFlows.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))) {
+    cashFlowSheet.addRow([row.date.slice(0, 7), row.date, row.name, row.kind, row.category, excelRupees(row.amount), row.source]);
   }
   const buf = await wb.xlsx.writeBuffer();
   return new Uint8Array(buf as ArrayBuffer);

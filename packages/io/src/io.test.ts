@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import ExcelJS from "exceljs";
 import { paise } from "@wealth/domain";
 import { WealthDb, createRepos, seedDefaults, type Clock } from "@wealth/data";
 import { BackupError, applyImport, createBackup, csvToObjects, exportExcel, inspectBackup, parseCsv, previewCsvImport, previewExcelImport, restoreBackup, toCsv } from "./index";
@@ -81,6 +82,75 @@ describe("JSON backup/restore", () => {
 });
 
 describe("Excel export/import", () => {
+  it("reuses matching built-in keys in a seeded workspace and keeps monthly reports separate from registry import", async () => {
+    const db = await freshDb();
+    const target = await freshDb();
+    try {
+      const { a1 } = await populate(db);
+      await seedDefaults(target, clock);
+      const classes = await target.assetClasses.toArray();
+      const repos = createRepos(db, clock);
+      const report = { month: "2026-03", subjectKey: "asset:" + a1.id, name: a1.name, kind: "asset", classKey: "equity" } as const;
+      const root = await repos.monthlyObservations.create({ ...report, value: paise(1025) });
+      await repos.monthlyObservations.create({ ...report, value: paise(0), supersedesId: root.id });
+      await repos.cashFlowRecords.create({ name: "Synthetic expenses", kind: "expense", category: "Monthly total", date: "2026-03-01", mode: "actual", amount: paise(50125), essential: false, source: "monthly wealth book" });
+      await repos.cashFlowRecords.create({ name: "Synthetic budget", kind: "income", category: "Salary", date: "2026-03-01", mode: "monthly_plan", amount: paise(200000), essential: false, source: "test" });
+      await repos.snapshots.create({ date: "2026-03-31", totalAssets: paise(12050), totalLiabilities: paise(5123), netWorth: paise(6927), byClass: { equity: paise(12050) }, completeness: 1 });
+      const bytes = await exportExcel(db);
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(bytes as unknown as ExcelJS.Buffer);
+      const balances = workbook.getWorksheet("Monthly balances")!;
+      expect(balances.rowCount).toBe(2);
+      expect(balances.getCell("A2").value).toBe("2026-03");
+      expect(balances.getCell("E2").value).toBe(0);
+      expect(workbook.getWorksheet("Actual cash flow")?.rowCount).toBe(2);
+      expect(workbook.getWorksheet("Actual cash flow")?.getCell("F2").value).toBe(501.25);
+      expect(workbook.getWorksheet("Wealth snapshots")?.getCell("D2").value).toBe(69.27);
+      const preview = await previewExcelImport(target, bytes);
+      expect(preview.counts.invalid + preview.counts.conflict).toBe(0);
+      expect(preview.outcomes.filter(row => row.sheet === "AssetClasses").map(row => row.status)).toEqual(classes.map(() => "unchanged"));
+      await applyImport(target, preview, "synthetic.xlsx", clock);
+      expect(await target.assetClasses.toArray()).toEqual(classes);
+      expect((await target.assets.get(a1.id))?.classKey).toBe("equity");
+      expect(await target.monthlyObservations.count()).toBe(0);
+      expect(await target.cashFlowRecords.count()).toBe(0);
+      expect(await target.snapshots.count()).toBe(0);
+    } finally {
+      await db.delete();
+      await target.delete();
+    }
+  });
+
+  it("previews category collisions and rolls back if a category key is claimed after preview", async () => {
+    const db = await freshDb();
+    try {
+      await seedDefaults(db, clock);
+      const header = ["id", "name", "key", "valuationMethod", "countsTowardsNetWorth", "builtIn"];
+      const cash = (await db.assetClasses.where("key").equals("cash").first())!;
+      const alias = await previewCsvImport(db, "AssetClasses", toCsv([
+        header, ["foreign-id", cash.name, cash.key, cash.valuationMethod, "Y", "Y"],
+      ]));
+      expect(alias.outcomes[0]).toMatchObject({ status: "unchanged", id: cash.id });
+      await createRepos(db, clock).assetClasses.update(cash.id, { name: "Renamed locally" }, cash.version);
+      await expect(applyImport(db, alias, "stale.csv", clock)).rejects.toThrow(/preview is stale/);
+      expect(await db.importBatches.count()).toBe(0);
+
+      const rows = toCsv([header, ["foreign-id", "Changed definition", "cash", "manual", "Y", "Y"]]);
+      const conflict = await previewCsvImport(db, "AssetClasses", rows);
+      expect(conflict.outcomes[0]).toMatchObject({ status: "invalid", message: expect.stringContaining("already exists") });
+      const duplicate = await previewCsvImport(db, "AssetClasses", toCsv([
+        header, ["", "Synthetic class", "synthetic", "manual", "Y", ""], ["", "Duplicate key", "synthetic", "manual", "Y", ""],
+      ]));
+      expect(duplicate.outcomes.map(row => row.status)).toEqual(["new", "invalid"]);
+      await createRepos(db, clock).assetClasses.create({ name: "Existing category", key: "synthetic", valuationMethod: "manual", countsTowardsNetWorth: true, builtIn: false });
+      const before = await dump(db);
+      await expect(applyImport(db, duplicate, "synthetic.csv", clock)).rejects.toThrow(/changed after preview/);
+      expect(await dump(db)).toEqual(before);
+    } finally {
+      await db.delete();
+    }
+  });
+
   it("round-trip: export → import into the same DB is a complete no-op (idempotent)", async () => {
     const db = await freshDb();
     await populate(db);

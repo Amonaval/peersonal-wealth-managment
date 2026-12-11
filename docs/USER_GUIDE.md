@@ -23,7 +23,7 @@ Choose instrument and enter observed price per unit with date/source. Select ana
 Open Asset intelligence from the sidebar. Choose Real estate, Prepayment, Gold & silver or Fixed income. Start with synthetic defaults; select a recorded property/loan to copy values into the property model. Review dates, debt tenure, costs, basis, rent, appreciation, taxes and alternative return; selections are not automatic loan links. Read the separate financial, risk/liquidity and lifestyle lenses. Use Export scenario to save assumptions and outputs as JSON. Scenario state is temporary, does not alter your actual wealth, and is not included in the database backup. For deterministic examples see docs/examples/m04-validation.md.
 
 ## M05 — Financial planning and preferences
-Settings → Scenario value controls: Both (default), Sliders or Numbers. The preference persists on this device and is shared by M04/M05 scenarios; slider-only mode has an exact-entry option. Financial planning → Cash flow: choose reporting month and Actual transactions or Monthly budget, add/edit/archive rows; monthly plans are not posted as transactions. Use consistent net/gross salary treatment. Tax estimator: enter a verified schedule with the year/source; defaults are fictional. Protection: record policies, review expiry, manually enter applicable coverage and earmarked assets. Copy household debt/planned outgo if helpful. New registers are included in full JSON backups, not Excel exports. Tax and needs scenarios are temporary; coverage never increases net worth.
+Settings → Scenario value controls: Both (default), Sliders or Numbers. The preference persists on this device and is shared by M04/M05 scenarios; slider-only mode has an exact-entry option. Financial planning → Cash flow: choose reporting month and Actual transactions or Monthly budget, add/edit/archive rows; monthly plans are not posted as transactions. Use consistent net/gross salary treatment. Tax estimator: enter a verified schedule with the year/source; defaults are fictional. Protection: record policies, review expiry, manually enter applicable coverage and earmarked assets. Copy household debt/planned outgo if helpful. Full JSON backups include the planning registers. Excel reports show actual cash flow. Tax and needs scenarios are temporary; coverage never increases net worth.
 
 ## M06 — Retirement & FIRE
 Open Retirement & FIRE. Use the synthetic example or explicitly select eligible recorded assets to copy accessible capital, copy monthly budget into first stage, or copy a recorded retirement balance into a locked bucket. Verify net income, expenses, debt, release dates and overlap. Adjust ages, inflation and return; the live summary updates. Add stages and obligations; end age is exclusive. Review detailed yearly cash flow, first shortfall, reserve breach and required capital. Pin a plan to compare changes or find the earliest funded final-stage age. Set shock age and rate; run seeded Monte Carlo explicitly after assumptions change. Use Retirement instruments for a separate generic accumulation projection. Export scenario JSON to retain assumptions; import it to restore the model (not portfolio data). Scenario state is temporary, files contain financial data, not included in wealth backup. No statutory or live rates.
@@ -33,8 +33,10 @@ Open Retirement & FIRE. Use the synthetic example or explicitly select eligible 
 Use **Backup & export** to download a complete JSON backup before starting a large
 edit or moving devices. Restore checks the file before replacing local records and
 asks you to review changes again if the workspace changed. Keep plaintext backup
-files private. Excel works with the editable registry and a README template
-version. Use JSON for history, investment records and planning data.
+files private. The Excel download has editable registry tabs and reference tabs
+for saved monthly balances, original wealth snapshots and actual cash flow.
+Save sheet edits before exporting. Excel import reads registry tabs. Use the
+complete JSON backup to restore monthly history, cash flow and investment records.
 
 Use **Hide balances** to hide named records, allocation figures, charts and
 snapshot history. Shared device access is controlled by the OS/browser profile.
