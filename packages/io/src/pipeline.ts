@@ -1,3 +1,4 @@
+import { validateWealthRange } from "@wealth/engine";
 import { BACKUP_TABLES, parseRupeesString, type BackupTable } from "@wealth/domain";
 import { newId, systemClock, type Clock, type WealthDb } from "@wealth/data";
 import { SHEETS, type Cells, type SheetSpec } from "./sheets";
@@ -193,6 +194,11 @@ export async function applyImport(db: WealthDb, preview: ImportPreview, fileName
         throw new Error("Unlink the portfolio position before changing the linked asset class.");
       }
     }
+    const now = clock.now();
+    const asOf = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+    validateWealthRange({ classes, assets, liabilities, valuations, links, instruments,
+      accounts: await db.investmentAccounts.toArray(), events: await db.investmentEvents.toArray(),
+      prices: await db.investmentPrices.toArray() }, asOf);
     const skipped = preview.counts.conflict + preview.counts.invalid;
     await db.importBatches.add({
       id: batchId, version: 1, createdAt: ts, updatedAt: ts, deletedAt: null,
