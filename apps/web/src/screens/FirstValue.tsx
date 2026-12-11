@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Alert, Box, Button, Card, Group, Stack, Text, TextInput, Title, ThemeIcon, UnstyledButton } from "@mantine/core";
-import { ArrowRight, ArrowLeft, Wallet, ShieldCheck, PiggyBank, ChevronDown } from "lucide-react";
+import { ArrowRight, ArrowLeft, ShieldCheck, PiggyBank, ChevronDown } from "lucide-react";
 import { Money } from "@wealth/ui";
 import { paise, type AssetClassDef } from "@wealth/domain";
 import { fields, preview, readAmount, type Amounts } from "../firstValue";
@@ -60,7 +60,7 @@ export function FirstValue({classes,onExit}:{classes:AssetClassDef[];onExit:()=>
 
   return <Box className="first-run-wrap">
     <Group justify="space-between" mb="lg">
-      <Group gap="xs"><ThemeIcon variant="light" color="teal" size="lg" radius="md"><Wallet size={19}/></ThemeIcon><Title order={1} size="h3" aria-label="Wealth OS">wealth.</Title></Group>
+      <Group gap="xs"><img src="/icon.svg" width={36} height={36} alt="" aria-hidden="true"/><Title order={1} size="h3" aria-label="Swadhan">swadhan.</Title></Group>
       <Group gap={5}><ShieldCheck size={16}/><Text size="xs" c="dimmed">Private & local</Text></Group>
     </Group>
     <AppUpdate/>
