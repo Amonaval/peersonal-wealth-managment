@@ -33,6 +33,19 @@ const RecordShape = z.object({
   deletedAt: instant.nullish(),
 }).passthrough();
 
+const snapshotAccountShape=z.object({id:nonempty,name:nonempty,kind:z.enum(["asset","liability"]),classKey:nonempty.optional(),value:nonnegative,asOf:dateShape.optional()});
+const snapshotScopeShape=z.object({accounts:z.array(snapshotAccountShape),totalAssets:nonnegative,totalLiabilities:nonnegative,netWorth:signed,byClass:z.record(nonempty,nonnegative)});
+const snapshotDetailsShape=z.object({household:snapshotScopeShape,profiles:z.array(z.object({id:nonempty,name:nonempty,scope:snapshotScopeShape}))});
+function validScope(s:z.output<typeof snapshotScopeShape>,date:string){
+ const seen=new Set<string>(),byClass=new Map<string,bigint>();let assets=0n,debt=0n;
+ for(const a of s.accounts){
+  const key=a.kind+":"+a.id;if(seen.has(key)||a.asOf&&a.asOf>date)return false;seen.add(key);
+  if(a.kind==="asset"){if(!a.classKey)return false;assets+=BigInt(a.value);byClass.set(a.classKey,(byClass.get(a.classKey)??0n)+BigInt(a.value));}
+  else{if(a.classKey!==undefined)return false;debt+=BigInt(a.value);}
+ }
+ return assets===BigInt(s.totalAssets)&&debt===BigInt(s.totalLiabilities)&&assets-debt===BigInt(s.netWorth)&&
+ byClass.size===Object.keys(s.byClass).length&&[...byClass].every(([k,v])=>Object.hasOwn(s.byClass,k)&&BigInt(s.byClass[k]!)===v);
+}
 const registryShapes = {
   profiles: RecordShape.extend({ name: nonempty, relation: z.enum(["self", "spouse", "child", "parent", "other"]) }),
   assetClasses: RecordShape.extend({
@@ -69,7 +82,7 @@ const registryShapes = {
   }),
   snapshots: RecordShape.extend({
     date: dateShape, netWorth: signed, totalAssets: nonnegative, totalLiabilities: nonnegative,
-    byClass: z.record(nonempty, nonnegative), completeness: z.number().min(0).max(1),
+    byClass: z.record(nonempty, nonnegative), completeness: z.number().min(0).max(1), details:snapshotDetailsShape.optional(),
   }),
 };
 
@@ -113,6 +126,9 @@ function validateRegistryTables(full: BackupEnvelope["tables"]) {
         row.netWorth !== row.totalAssets - row.totalLiabilities) {
       throw new BackupError("invalid_format", "Invalid or duplicate wealth snapshot.");
     }
+    if(row.details){const h=row.details.household;
+      if(!validScope(h,row.date)||h.totalAssets!==row.totalAssets||h.totalLiabilities!==row.totalLiabilities||h.netWorth!==row.netWorth||stableStringify(h.byClass)!==stableStringify(row.byClass)||new Set(row.details.profiles.map(p=>p.id)).size!==row.details.profiles.length||row.details.profiles.some(p=>!validScope(p.scope,row.date)))throw new BackupError("invalid_format","Invalid captured account or profile details.");
+    }
     dates.add(row.date);
   }
   return { profiles, assets };
@@ -132,6 +148,7 @@ export const BACKUP_MIGRATIONS: Record<number, TablesMigration> = {
   1: tables => ({ ...tables, investmentAccounts: [], instruments: [], investmentEvents: [] }),
   2: tables => ({ ...tables, investmentPrices: [], holdingObservations: [], portfolioLinks: [] }),
   3: tables => ({...tables,cashFlowRecords:[],protectionPolicies:[]}),
+  4: tables => ({...tables,monthlyObservations:[]}),
 };
 
 async function readTables(db: WealthDb): Promise<BackupEnvelope["tables"]> {
@@ -161,6 +178,7 @@ export interface BackupSummary {
   schemaVersion: number;
   createdAt: string;
   counts: Record<string, number>;
+  undatedMonthlyObservations: number;
 }
 
 /** Validate without writing anything (use for a "preview before restore" step). */
@@ -183,7 +201,7 @@ export async function inspectBackup(json: string): Promise<{ envelope: BackupEnv
   if (env.schemaVersion > DB_SCHEMA_VERSION) {
     throw new BackupError("newer_version", `Backup was made by a newer app version (schema ${env.schemaVersion} > ${DB_SCHEMA_VERSION}). Update the app first.`);
   }
-  const originalTableCount = [0, 9, 12, 15, BACKUP_TABLES.length][env.schemaVersion];
+  const originalTableCount = [0, 9, 12, 15, 17, BACKUP_TABLES.length][env.schemaVersion];
   const missing = BACKUP_TABLES.slice(0, originalTableCount).find(table => !Object.hasOwn(env.tables, table));
   if (missing) throw new BackupError("invalid_format", "Missing backup table: " + missing);
   if (Object.keys(env.tables).length !== originalTableCount) {
@@ -240,10 +258,32 @@ export async function inspectBackup(json: string): Promise<{ envelope: BackupEnv
   const cashShape=RecordShape.extend({name:z.string(),kind:z.enum(["income","expense","tax","debt_payment","investment","withdrawal","transfer"]),amount:nonnegative,category:z.string(),date:dateShape,mode:z.enum(["actual","monthly_plan"]),endDate:dateShape.nullable().optional(),essential:z.boolean(),source:z.string()});
   const policyShape=RecordShape.extend({name:z.string(),kind:z.enum(["term_life","health","disability","other"]),provider:z.string(),cover:nonnegative,annualPremium:nonnegative,startDate:dateShape,endDate:dateShape,insured:z.string(),notes:z.string()});
   if(!z.array(cashShape).safeParse(full.cashFlowRecords).success||!z.array(policyShape).safeParse(full.protectionPolicies).success)throw new BackupError("invalid_format","Invalid planning records.");
-  try{for(const row of full.cashFlowRecords as CashFlowRecord[])validateCashFlow(row);for(const row of full.protectionPolicies as ProtectionPolicy[])validatePolicy(row);}catch(e){throw new BackupError("invalid_format","Invalid planning records: "+(e as Error).message);}
+  try{for(const row of full.cashFlowRecords as CashFlowRecord[])validateCashFlow(row);const groups=new Map<string,CashFlowRecord[]>();for(const row of full.cashFlowRecords as CashFlowRecord[]){if(row.deletedAt||row.mode!=="actual")continue;const key=row.date.slice(0,7)+":"+row.kind;const group=groups.get(key)??[];group.push(row);groups.set(key,group);}if([...groups.values()].some(g=>g.length>1&&g.some(r=>r.source==="monthly wealth book")))throw new Error("Overlapping monthly totals and detailed cash-flow records.");for(const row of full.protectionPolicies as ProtectionPolicy[])validatePolicy(row);}catch(e){throw new BackupError("invalid_format","Invalid planning records: "+(e as Error).message);}
+  const historicalShape=RecordShape.extend({month:z.string().refine(m=>/^\d{4}-\d{2}$/.test(m)&&isInvestmentDate(m+"-01")).optional(),subjectKey:nonempty,name:nonempty,kind:z.enum(["asset","liability","category"]),classKey:nonempty.optional(),value:nonnegative,supersedesId:nonempty.optional()});
+  const historical=parseRows(historicalShape,full.monthlyObservations,"monthly observation");
+  const historicalIds=new Map(historical.filter(r=>r.month!==undefined).map(r=>[r.id,r]));
+  const successors=new Map<string,string>(),roots=new Map<string,string>();
+  for(const r of historical){
+    const key=JSON.stringify([r.month,r.subjectKey]);
+    if(r.deletedAt||!Number.isSafeInteger(r.value)||!r.subjectKey.startsWith(r.kind+":")||r.subjectKey===r.kind+":"||(r.kind==="liability"?r.classKey!==undefined:!r.classKey)||r.kind==="category"&&r.subjectKey!=="category:"+r.classKey)throw new BackupError("invalid_format","Invalid historical balance observation.");
+    if(r.month===undefined){
+      if(r.supersedesId)throw new BackupError("invalid_format","An undated historical observation cannot revise another balance.");
+      continue;
+    }
+    if(r.supersedesId){const p=historicalIds.get(r.supersedesId);if(!p||p.month!==r.month||p.subjectKey!==r.subjectKey||p.kind!==r.kind||p.classKey!==r.classKey||successors.has(p.id))throw new BackupError("invalid_format","Invalid historical revision chain.");successors.set(p.id,r.id);
+    }else{if(roots.has(key))throw new BackupError("invalid_format","Duplicate historical balance root.");roots.set(key,r.id);}
+  }
+  // Every reachable chain is linear: each row has at most one predecessor and one successor.
+  // A remaining row therefore belongs to a cycle. Count each revision once.
+  let reachable=0;
+  for(const root of roots.values())for(let id:string|undefined=root;id;id=successors.get(id))reachable++;
+  if(reachable!==historicalIds.size)throw new BackupError("invalid_format","Cyclic historical revision.");
   const counts: Record<string, number> = {};
   for (const t of BACKUP_TABLES) counts[t] = full[t].length;
-  return { envelope: { ...env, tables: full, checksum: await sha256Hex(stableStringify(full)), schemaVersion: DB_SCHEMA_VERSION }, summary: { schemaVersion: env.schemaVersion, createdAt: env.createdAt, counts } };
+  return {
+    envelope: { ...env, tables: full, checksum: await sha256Hex(stableStringify(full)), schemaVersion: DB_SCHEMA_VERSION },
+    summary: { schemaVersion: env.schemaVersion, createdAt: env.createdAt, counts, undatedMonthlyObservations: historical.length - historicalIds.size },
+  };
 }
 
 /** Replace ALL local data with the backup, atomically (all-or-nothing). */

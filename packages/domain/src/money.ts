@@ -37,6 +37,14 @@ export function toRupees(p: Paise): number {
   return p / 100;
 }
 
+/** Exact decimal text for editable inputs and interchange. */
+export function formatRupeesDecimal(value: Paise): string {
+  const absolute = Math.abs(value);
+  const remainder = absolute % 100;
+  const whole = (absolute - remainder) / 100;
+  return `${value < 0 ? "-" : ""}${whole}${remainder ? `.${String(remainder).padStart(2, "0")}` : ""}`;
+}
+
 export function addPaise(...xs: Paise[]): Paise {
   let s = 0;
   for (const x of xs) s += x;

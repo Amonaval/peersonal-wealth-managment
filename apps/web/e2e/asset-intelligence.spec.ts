@@ -1,8 +1,10 @@
+import { navigate, openGroup } from "./navigation";
 import { expect,test } from "@playwright/test";
 test("asset intelligence opens scenario tabs without changing actual wealth",async({page})=>{
  await page.goto("/");
+ await page.getByRole("button",{name:"Skip for now",exact:true}).click();
  const before=await page.getByTestId("net-worth").textContent();
- await page.getByRole("button",{name:"Asset intelligence",exact:true}).click();
+ await navigate(page,"Asset intelligence");
  await expect(page.getByRole("heading",{name:"Financial lens"})).toBeVisible();
  await expect(page.getByRole("img",{name:"Property decision terminal wealth"})).toBeVisible();
  await page.getByRole("tab",{name:"Prepayment"}).click();
@@ -11,8 +13,41 @@ test("asset intelligence opens scenario tabs without changing actual wealth",asy
  await expect(page.getByRole("heading",{name:"Estimated terminal proceeds"})).toBeVisible();
  await page.getByRole("tab",{name:"Fixed income"}).click();
  await expect(page.getByRole("heading",{name:"After-tax projection"})).toBeVisible();
- await page.getByRole("button",{name:"Overview",exact:true}).click();
+ await navigate(page,"Overview");
  await expect(page.getByTestId("net-worth")).toHaveText(before??"");
  await page.getByRole("button",{name:"Hide balances"}).click();
+ await openGroup(page,"Explore");
  await expect(page.getByRole("button",{name:"Asset intelligence",exact:true})).toBeDisabled();
+});
+
+
+test("Explore opens the selected question directly and progressively reveals assumptions",async({page})=>{
+ await page.goto("/");
+ await page.getByRole("button",{name:"Skip for now",exact:true}).click();
+ await expect(page.getByTestId("net-worth")).toHaveText("Not recorded");
+ await openGroup(page,"Explore");
+ await page.getByRole("button",{name:"Explore my deposit"}).click();
+ await expect(page.getByRole("tab",{name:"Fixed income"})).toHaveAttribute("aria-selected","true");
+ await expect(page.getByRole("heading",{name:"After-tax projection"})).toBeVisible();
+ await expect(page.getByLabel("Assumed effective interest tax (%)",{exact:true})).toHaveCount(0);
+ await page.getByRole("button",{name:"Change additional assumptions"}).click();
+ await expect(page.getByLabel("Assumed effective interest tax (%)",{exact:true})).toBeVisible();
+ await page.getByLabel("Assumed effective interest tax (%)",{exact:true}).fill("0");
+ await page.getByRole("button",{name:"Hide additional assumptions"}).click();
+ await expect(page.getByText(/Assumed interest tax: 0%/)).toBeVisible();
+ await page.getByRole("button",{name:"See growth chart and purchasing power"}).click();
+ await expect(page.getByRole("img",{name:"Fixed-income accumulation"})).toBeVisible();
+ await openGroup(page,"Explore");
+ await page.getByRole("button",{name:"Compare my options"}).click();
+ await expect(page.getByRole("tab",{name:"Prepayment"})).toHaveAttribute("aria-selected","true");
+ await expect(page.getByRole("heading",{name:"Equal-budget comparison"})).toBeVisible();
+ await expect(page.getByLabel("Alternative net annual return (%)",{exact:true})).toHaveCount(0);
+ await page.getByRole("button",{name:"Change additional assumptions"}).click();
+ await expect(page.getByLabel("Alternative net annual return (%)",{exact:true})).toBeVisible();
+ await navigate(page,"Home");
+ await expect(page.getByTestId("net-worth")).toHaveText("Not recorded");
+ await page.getByRole("button",{name:"Hide balances"}).click();
+ await openGroup(page,"Explore");
+ await expect(page.getByRole("button",{name:"Explore my deposit"})).toBeDisabled();
+ await expect(page.getByRole("button",{name:"Compare my options"})).toBeDisabled();
 });

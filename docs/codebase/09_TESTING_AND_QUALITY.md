@@ -8,6 +8,9 @@ browser and high-severity dependency audit. The link checker uses Node only.
 [fake-indexeddb setup](../../vitest.setup.ts) enables persistence tests.
 [Playwright](../../playwright.config.ts) uses a production preview and bundled
 Chromium by default. [Browser cases](../../apps/web/e2e) use isolated local data.
+The [family verification guide](../examples/FAMILY_VERIFICATION.md) documents
+the reusable synthetic backup, headed Chrome and slow motion, the flow coverage
+matrix, and the checks for each user-facing round.
 
 Independently derive financial values. Check rounding, timing, stale data,
 missing data and extreme values. Exercise historic schemas, checksum validation

@@ -1,15 +1,17 @@
+import { navigate } from "./navigation";
 import { expect,test } from "@playwright/test";
 test("scenario control preference persists and cash flow records stay out of net worth",async({page})=>{
  await page.goto("/");
+ await page.getByRole("button",{name:"Skip for now",exact:true}).click();
  const before=await page.getByTestId("net-worth").textContent();
- await page.getByRole("button",{name:"Settings",exact:true}).click();
+ await navigate(page,"Settings");
  await page.getByText("Numbers",{exact:true}).click();
  await expect(page.getByRole("slider",{name:"Illustrative annual return (%) slider"})).toHaveCount(0);
- await page.reload();await page.getByRole("button",{name:"Settings",exact:true}).click();
+ await page.reload();await navigate(page,"Settings");
  await expect(page.getByRole("slider",{name:"Illustrative annual return (%) slider"})).toHaveCount(0);
  await page.getByText("Both",{exact:true}).click();
  await expect(page.getByRole("slider",{name:"Illustrative annual return (%) slider"})).toBeVisible();
- await page.getByRole("button",{name:"Financial planning",exact:true}).click();
+ await navigate(page,"Financial planning");
  await page.getByRole("button",{name:"Add transaction"}).click();
  const drawer = page.getByRole("dialog", {name:"Add cash flow"});
  await drawer.getByRole("textbox",{name:"Name",exact:true}).fill("Synthetic salary");
@@ -21,6 +23,8 @@ test("scenario control preference persists and cash flow records stay out of net
  await expect(page.getByRole("heading",{name:"Estimated tax"})).toBeVisible();
  await page.getByRole("tab",{name:"Protection"}).click();
  await expect(page.getByRole("heading",{name:"Independent protection gaps"})).toBeVisible();
- await page.getByRole("button",{name:"Overview",exact:true}).click();
+ await navigate(page,"Overview");
  await expect(page.getByTestId("net-worth")).toHaveText(before??"");
+ await expect(page.getByRole("heading",{name:"Money this month"})).toBeVisible();
+ await expect(page.getByText("Recorded cash movement",{exact:true})).toBeVisible();
 });

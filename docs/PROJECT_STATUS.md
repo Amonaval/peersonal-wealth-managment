@@ -1,5 +1,51 @@
 # Project status
 
+[QA03 consolidated review](reviews/QA03_CONSOLIDATED_REVIEW.md) is the current
+branch evidence for UX02A–UX04 and the Monthly Wealth Book. The historical CI
+entries below retain their original results.
+
+Excel follow-up: the registry importer reuses identical built-in categories
+across separately seeded workspaces. The workbook includes reference tabs for
+saved monthly balances, original wealth snapshots and actual cash flow. The
+production browser export/import regression and synthetic report checks passed.
+The browser regression also reproduced the export crash using an observation
+from the early sheet format with no reporting month. The fixed export preserves
+the undated amount in Rows to review and downloads the valid reports.
+Excel template v2 carries the same complete workspace as JSON. Import previews
+a replacement of the local financial records. Template v1 remains a registry
+import format. Known undated historical observations survive complete restore
+and remain available in the Rows to review worksheet.
+The Excel transfer tests matched all 18 populated tables and verified checksum
+and stale-preview rejection. The Chromium case restored over an already seeded
+destination, compared every stored table again after reload, and opened the
+transferred historical balance in the sheet.
+
+The [Rao family verification guide](examples/FAMILY_VERIFICATION.md) includes a
+reproducible sample with five ownership profiles and records in every backup
+table. The browser journeys exercise registry, ownership, cash flow, protection,
+investment valuation, scenarios, and Monthly Wealth Book actions. The transfer
+cases compare all saved tables and the checksum after restore and reload in
+isolated browser contexts. The guide records the checks to run after each round,
+the manual transfer steps and the headed browser commands.
+
+Family verification passed `pnpm install --frozen-lockfile`, `pnpm typecheck`,
+`pnpm lint`, `pnpm docs:check`, `node scripts/generate-family-demo.mjs --check`,
+`pnpm test` (157 cases), `pnpm build`, and `pnpm test:e2e --workers=2`
+(31 cases, including six family journeys). The transfer also passed in headed
+bundled Chromium at 125 ms slow motion. The production build emitted its
+bundle-size and mixed-import warnings. The documented Google Chrome channel
+and physical devices were outside this run.
+
+The Playground uses the same sample from welcome and Guide. Two activities
+practice ownership filtering and a historical sheet correction in the normal
+screens. Free exploration, reload, and reset all use a separate local database.
+The four focused Chromium cases passed, covering mobile offline reopen, both
+activities, reset, and unchanged personal backup tables and checksum. The
+full run also exposed a responsive-chart check that sampled the viewport
+before the chart resized. The test now waits for the same width assertion.
+See [PR #2](https://github.com/Amonaval/peersonal-wealth-managment/pull/2) for
+release verification.
+
 QA02 revalidated the application from remote main at 5a79bb4fde3572268961e315fcecdeb3a876b5e9.
 [Audit evidence](audits/QA02_ENGINEERING_AUDIT.md) covers the scope of the
 independent runtime, financial, data, security and visual checks.
@@ -18,7 +64,12 @@ independent runtime, financial, data, security and visual checks.
 | QA02 | Runtime and data remediation, independent scenario checks, browser validation and knowledge synchronization |
 | M07A | Source and regression cases delivered; runtime gates and screenshots pending. See [mission](missions/M07A_FINANCIAL_PROVENANCE.md) |
 | M07B–M09 | Frozen opportunity backlog. |
-| UX02A | Planned: first value and novice onboarding; see [consumer-first direction](CONSUMER_FIRST.md). |
+| UX02A | Focused onboarding and atomic starting balances; CI 48652350417 passed all gates. Device performance and novice observation remain open. |
+| UX02B | Consumer home and four primary destinations; CI 48654260075 passed. |
+| UX02C | Chart drill-down, responsive navigation and masking exercised in QA03. The mobile resize and disabled-state regressions were corrected. |
+| UX03 | Reviewed batch and individual balance maintenance, exact split and stale checks exercised in QA03. Broker-specific adapters remain deferred. |
+| UX04 | FD and prepayment question routes and progressive assumptions exercised in QA03. Uncoached household review is pending. |
+| D01/B/C | Current and historical sheet workflows, v4 upgrade, v5 round-trip and chart controls exercised in QA03. Remembered sheet settings, per-balance copy selection, draft undo and in-sheet record creation remain open. |
 
 ## Open release risks
 
@@ -40,3 +91,31 @@ on bb74c5e passed frozen install, typecheck, lint, docs, unit tests and build;
 heading. Commit 0a3fc73 changes the assertion to stable Getting started;
 rerun required, security audit previously skipped. Main merge is gated on
 successful checks and review. UX02A is planned, not implemented.
+
+Baseline CI 48645870720 passed all gates (8 browser cases and high severity audit). PR #1 merged into main at 772f076; UX02A branched from that revision. First slice intentionally leaves existing overview/navigation accessible and preview read-only; no financial records are written. Full welcome layout, explicit atomic save, novice usability and device performance remain open. New test authored; CI pending.
+
+First preview CI 48648200631 passed. UX02A follow-up removes onboarding from Overview and unmounts workspace until exit; existing financial/archived records bypass welcome. Skip is local preference and reversible in an empty workspace. Example cannot write. Personal save uses one transaction and rechecks emptiness, records dated estimates, and labels possible incompleteness. Monthly preview remains unsaved by design. Browser cases updated to take the explicit skip path; new focused/isolated/persistence cases authored, not yet executed. No new dependencies or schema. Main unchanged. Mobile screenshots and actual cold-start measurement remain open.
+
+UX02A CI 48650687608: install/typecheck/lint/docs/unit/build passed; Chromium 9/10. Save and reload total assertions passed before a locator matched both the FD name and class cells in one row. Narrowed regression to count matching rows; rerun pending, high-severity audit skipped in failed run. Next three iterations after UX02A closure: UX02B calm comprehensive Home + four destinations, UX02C chart switching and class drill-down, UX03 low-effort balance updates/refinement/import. Heatmap deferred unless comparable data and need exist. See CONSUMER_FIRST.md. No dashboard feature code in this planning change.
+
+UX02B mission: [Home and navigation](missions/UX02B_CONSUMER_HOME.md). Uses canonical counted balances, one adaptive next step, combined allocation and detail, actual monthly records only, real captures only, and four primary destinations with child screens loaded on demand. No new schema/dependencies or financial engine. Existing workflow tests use normal grouped navigation; new home regressions authored. Runtime verification pending. UX02C remains next only after review.
+
+UX02C starts from verified UX02B commit fe9f647, CI 48654260075. Direct desktop child links and mobile All pages menu avoid mandatory hub navigation, while preserving four primary groups and privacy restrictions. One allocation component offers donut, bars, treemap and a shared hierarchy of actual counted asset lines with drill-up breadcrumbs. No new engine, schema or dependency. Independent hierarchy/link/ownership tests and browser chart/menu tests authored. See [UX02C mission](missions/UX02C_VISUAL_WEALTH.md). Heatmaps remain deferred until reliable comparable data. Latest gates and screenshot inspection pending.
+
+UX03: [mission](missions/UX03_EFFORTLESS_BALANCES.md). Active/last used menu group opens, others collapse; chevron changes visibility without navigation. Home and registry share a reviewed atomic balance editor. Assets append dated marks, debts update latest records with optimistic versions, linked assets blocked. Same-class aggregate refinement restricted to eligible quick-setup records without ownership, transactions or links; exact sum required; original id/marks retained with disclosed historical-label limitation. Excel shortcut reuses existing preview importer; broker-specific formats remain pending redacted samples. No new schema or dependencies. Latest CI pending; prior UX02C e2e 13/14, failing test reopened drawer before close, now waits for form to disappear.
+
+UX03 initial CI 48658382389 passed install/typecheck and failed lint on an unused import; removed that import. Remaining gates not rerun by user request. User validates incremental missions locally; full quality workflow retained for main pushes, PR ready-for-review and manual dispatch instead of automatic checks on every development push. Consolidate checks at significant risk/review boundaries. This does not imply UX02C/UX03 runtime verification or release readiness.
+
+UX04: direct Explore entry to the existing FD and prepayment tabs, familiar primary inputs, visible summary of collapsed assumptions, live results, optional detail charts and exports. Other scenario tools retained. No new formulas, persistence, dependencies or navigation destinations. Authored regression for direct routing, assumption editing, chart reveal and masking. No tests/CI manually requested per batched validation agreement. Next: [novice beta protocol](BETA_REVIEW.md), consolidated Codex review and observed blockers rather than new modules. See [UX04 mission](missions/UX04_FINANCIAL_DISCOVERY.md).
+
+Consumer depth ideas captured in [proposed roadmap](CONSUMER_DEPTH_ROADMAP.md). D01 monthly review proposed next, followed by canonical money movement and reconciled insight. Contextual tips require verified primary sources; statement adapters require redacted format samples. Planning only; no application changes or tests requested.
+
+D01 initial Monthly Wealth Book delivered in source: one configurable month-row category/account sheet, household and captured economic profile views, current balance + monthly total edits in one reviewed transaction, actual cash-flow totals and frozen account/profile details on new snapshots. Old captures remain category-only; no backdated wealth fabrication. Zero monthly summaries and overlap guards in engine/entry/restore. No new tables or dependencies. Detailed category entry uses existing Income & spending; arbitrary historical balance backfill, inline creation of accounts, investment-return attribution and statement imports remain deferred. Authored targeted regressions; not executed per batched verification agreement.
+
+User D01 feedback captured: sheet-first inline editing, past-month balances/corrections, alternate orientations, linked multi-line/full-screen charts, optional skippable spotlight guidance, and contextual advanced options. Prioritize D01B then D01C then UX05 before D02. [Depth roadmap](CONSUMER_DEPTH_ROADMAP.md) records safeguards and scope. Documentation only; no application changes or checks requested.
+
+D01B source delivered: inline draft editing, desktop double-click/pencil/touch, keyboard navigation, rectangular paste, transposed sheet, explicit multi-month review/save; historical household balances and corrections isolated in v5 monthlyObservations with backup migration and append-only revisions. Existing detailed entry and registry navigation remain fallback. No inline account creation or expense category replacement yet; planned follow-up before D02. No CI/test execution requested. D01C must use the same historicalView projection, not reconstruct history.
+
+D01B repair + D01C: user reported inline values disappearing on confirm/save. Source inspection identified active editor buffer separate from reviewed drafts and stale post-save live-query rendering. Active cell flushes before review/view changes; failed saves preserve drafts; transaction verifies each requested cell against authoritative persisted records before commit; refreshed result displayed until new-generation query resolves. D01C adds optional multi-line trend panel, relative/absolute balances, time window, full-screen and month jump from the same sheet matrix (including draft values, no fabricated gaps). Regression authored for mixed historical/current edits with last cell not explicitly applied, save, chart, reload. Not executed; actual cause of user's prior data loss and recovery not verified. In-sheet account creation and expense refinement remain pending.
+
+D01B/C follow-up: user reported verification failure with a few edited cells. Verification now reads authoritative tables directly inside the write transaction (historical revision tip, actual cash flow, latest manual mark or loan), rather than the nested projected balance reader. Errors identify the month and human-readable asset; failed drafts remain visibly unsaved beside the sheet. Copy month previews eligible asset/loan values from any visible month, fills missing values by default, optional replacement of saved values, protects existing drafts, excludes income/expenses and derived totals. New past month offers copy from an earlier known month where available. Targeted regressions authored, not executed. Original failure not reproduced in browser; direct-table verification is a candidate repair, not a proven root cause. Inline creation and expense detail remain pending.

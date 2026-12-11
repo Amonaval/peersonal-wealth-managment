@@ -1,0 +1,17 @@
+.first-run-page {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 5vw, 48px);
+  background: var(--mantine-color-body);
+}
+.first-run-wrap { width: min(100%, 500px); min-width: 0; }
+.first-run-card { box-shadow: 0 12px 42px rgba(30, 55, 78, .07); }
+.first-run-title { font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; letter-spacing: -.035em; }
+.first-run-result { padding: 16px; border-radius: var(--mantine-radius-md); background: var(--mantine-color-teal-light); }
+.first-run-wrap button { white-space: normal; height: auto; min-height: 44px; }
+@media (max-width: 480px) {
+  .first-run-page { align-items: flex-start; padding: 16px; }
+  .first-run-card { padding: 20px; }
+}

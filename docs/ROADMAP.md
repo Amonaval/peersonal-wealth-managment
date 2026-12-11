@@ -3,8 +3,9 @@
 ## Active direction — consumer first
 [Consumer-first product contract and detailed work plan](CONSUMER_FIRST.md)
 supersedes the expansion sequence below. Priorities: close M07A gates and
-merge stable baseline; UX02A first value; UX02B home/navigation; UX03 easier
-updates/import; UX04 question-led exploration; novice beta; release review.
+merge stable baseline (done); UX02A first value (CI green); UX02B home/navigation (CI green);
+UX02C interactive dashboard charts, drill-down and direct grouped navigation (source delivered); UX03 easier updates/import (source delivered, verification pending);
+UX04 question-led exploration (source delivered); [consumer depth roadmap](CONSUMER_DEPTH_ROADMAP.md) (D01 initial monthly review delivered; D01B sheet-first editing and historical correction source delivered (follow-up entry refinements pending); D01C linked charts (source delivered); UX05 optional contextual tour; then D02–D05 money movements, attribution/retirement, verified contextual knowledge, statement reconciliation); novice beta and consolidated review; release readiness.
 One mission at a time with review. No new financial modules. M07B–M09 and
 P3 are frozen opportunity backlog, not delivery commitments.
 

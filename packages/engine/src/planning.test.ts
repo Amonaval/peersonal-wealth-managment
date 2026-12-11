@@ -31,3 +31,10 @@ it("protection needs stay independent and reserves have no zero denominator",()=
  const p=protectionNeeds({annualFamilyNeed:r(600000),years:10,debt:r(1000000),oneOffGoals:r(500000),earmarkedAssets:r(1500000),existingLifeCover:r(2000000),healthTarget:r(1000000),existingHealthCover:r(400000),liquidReserve:r(100000),essentialMonthly:r(50000),reserveMonths:6});
  expect(p.lifeNeed).toBe(r(6000000));expect(p.lifeGap).toBe(r(4000000));expect(p.healthGap).toBe(r(600000));expect(p.reserveGap).toBe(r(200000));expect(p.reserveCoverage).toBe(2);
 });
+
+it("keeps known-zero monthly totals and rejects duplicate detail",()=>{
+ const total=row("income",0,{source:"monthly wealth book"});
+ expect(cashFlowMonth([total],"2026-01","actual").rows).toHaveLength(1);
+ expect(()=>cashFlowMonth([total,row("income",100)],"2026-01","actual")).toThrow(/overlaps/);
+ expect(()=>validateCashFlow(row("expense",0))).toThrow();
+});

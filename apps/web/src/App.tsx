@@ -1,38 +1,254 @@
-import { useState } from "react";
-import { AppShell,Burger,Group,Button,NavLink,Text,Title,Stack,ActionIcon,useMantineColorScheme,Tooltip,ScrollArea } from "@mantine/core";
-import { LayoutDashboard,Wallet,ChartNoAxesCombined,ChartPie,History as HistoryIcon,Users,Database,BookOpen,Sun,Moon,ShieldCheck,Eye,EyeOff,Building2,Settings as SettingsIcon,CalendarRange,Flag } from "lucide-react";
-import { Retirement } from "./screens/Retirement";
-import { FinancialPlanning } from "./screens/FinancialPlanning";
-import { ScenarioPreferences,Settings } from "./components/ScenarioControls";
-import { AssetIntelligence } from "./screens/AssetIntelligence";
+import { lazy, Suspense, useRef, useState } from "react";
+import { useLiveQuery } from "dexie-react-hooks";
+import { ActionIcon, Alert, AppShell, Button, Drawer, Group, Modal, NavLink, Paper, ScrollArea, SimpleGrid, Stack, Text, Title, Tooltip, useMantineColorScheme } from "@mantine/core";
+import { ArrowLeft, ChevronRight, ChevronDown, Home, Wallet, Compass, Menu, ChartNoAxesCombined, ChartPie, History as HistoryIcon, Users, Database, BookOpen, Sun, Moon, ShieldCheck, Eye, EyeOff, Building2, Settings as SettingsIcon, CalendarRange, Flag } from "lucide-react";
+import { FirstValue } from "./screens/FirstValue";
+import { firstRunState, readWelcomeDismissed, writeWelcomeDismissed } from "./firstRun";
+import { ScenarioPreferences } from "./components/ScenarioControls";
 import { MoneyPrivacy } from "@wealth/ui";
-import { Registry } from "./screens/Registry";
-import { Backup } from "./screens/Backup";
 import { Overview } from "./screens/Overview";
-import { History } from "./screens/History";
-import { Portfolio } from "./screens/Portfolio";
-import { Investments } from "./screens/Investments";
+import type { AssetScenario } from "./screens/AssetIntelligence";
 import { AppUpdate } from "./components/AppUpdate";
-import { Ownerships } from "./screens/Ownerships";
-type Tab="overview"|"registry"|"investments"|"portfolio"|"history"|"ownership"|"backup"|"guide"|"asset_intelligence"|"financial_planning"|"settings"|"retirement";
-const nav=[{key:"overview",label:"Overview",Icon:LayoutDashboard},{key:"registry",label:"Assets & liabilities",Icon:Wallet},{key:"investments",label:"Investments",Icon:ChartNoAxesCombined},{key:"portfolio",label:"Portfolio intelligence",Icon:ChartPie},{key:"history",label:"Wealth history",Icon:HistoryIcon},{key:"asset_intelligence",label:"Asset intelligence",Icon:Building2},{key:"financial_planning",label:"Financial planning",Icon:CalendarRange},{key:"retirement",label:"Retirement & FIRE",Icon:Flag},{key:"ownership",label:"Ownership",Icon:Users},{key:"backup",label:"Backup & export",Icon:Database},{key:"settings",label:"Settings",Icon:SettingsIcon},{key:"guide",label:"Guide & What's new",Icon:BookOpen}] as const;
-export function App(){
- const [tab,setTab]=useState<Tab>("overview"),[opened,setOpened]=useState(false),[privateMode,setPrivateMode]=useState(false);
- const {colorScheme,toggleColorScheme}=useMantineColorScheme();
- const blocked = (target:Tab) => privateMode && !["overview","history","guide","settings"].includes(target);
- const go=(t:Tab)=>{if(blocked(t))return;setTab(t);setOpened(false);};
- const navItem=(n:typeof nav[number])=><NavLink key={n.key} component="button" type="button" label={n.label} leftSection={<n.Icon size={18} strokeWidth={1.65}/>} active={tab===n.key} aria-current={tab===n.key?"page":undefined} disabled={blocked(n.key)} aria-disabled={blocked(n.key) || undefined} tabIndex={blocked(n.key) ? -1 : undefined} onClick={()=>go(n.key)} className="workspace-link"/>;
- return <ScenarioPreferences><AppShell header={{height:64}} navbar={{width:248,breakpoint:"sm",collapsed:{mobile:!opened}}} padding={{base:"md",lg:"xl"}}>
- <AppShell.Header className="workspace-header"><Group h="100%" px="lg" justify="space-between" wrap="nowrap">
- <Group gap="sm" wrap="nowrap"><Burger opened={opened} onClick={()=>setOpened(v=>!v)} hiddenFrom="sm" size="sm" aria-label="Toggle navigation" aria-expanded={opened} aria-controls="workspace-navigation"/><div className="brand-mark"><ChartNoAxesCombined size={22}/></div><Title order={1} size="h3" className="brand-word" aria-label="Wealth OS">wealth<span>.</span></Title><Text visibleFrom="md" size="sm" c="dimmed" ml="md">Workspace / {nav.find(n=>n.key===tab)?.label}</Text></Group>
- <Group gap="xs" wrap="nowrap"><Text visibleFrom="md" size="xs" c="teal" className="local-status"><ShieldCheck size={14}/> Private & local</Text><Button variant="subtle" size="compact-sm" leftSection={privateMode?<Eye size={16}/>:<EyeOff size={16}/>} aria-pressed={privateMode} onClick={()=>{setPrivateMode(v=>!v);if(!privateMode){setTab("overview");setOpened(false);}}}>{privateMode?"Show balances":"Hide balances"}</Button><Tooltip label="Switch appearance"><ActionIcon variant="subtle" size="lg" aria-label="Switch appearance" onClick={()=>toggleColorScheme()}>{colorScheme==="dark"?<Sun size={19}/>:<Moon size={19}/>}</ActionIcon></Tooltip></Group>
- </Group></AppShell.Header>
- <AppShell.Navbar p="md" id="workspace-navigation" className="workspace-nav" aria-label="Workspace navigation"><AppShell.Section grow component={ScrollArea} type="auto"><Stack gap={5}><Text className="nav-label">WORKSPACE</Text>{nav.slice(0,8).map(navItem)}<Text className="nav-label" mt="xl">MANAGE</Text>{nav.slice(8).map(navItem)}</Stack></AppShell.Section><div className="sidebar-bottom"><ShieldCheck size={18}/><div><strong>Local workspace</strong><Text size="xs" c="dimmed">Your data stays on this device</Text></div></div></AppShell.Navbar>
- <MoneyPrivacy.Provider value={privateMode}><AppShell.Main className="workspace-main"><div className="workspace-content"><AppUpdate/>
- {privateMode&&<p role="status" className="muted">Balance masking is on. This is not an app lock.</p>}
- {tab==="overview"&&<Overview onNavigate={go}/>}
- {tab==="registry"&&<Registry/>}{tab==="investments"&&<Investments/>}{tab==="portfolio"&&<Portfolio/>}{tab==="history"&&<History/>}{tab==="asset_intelligence"&&<AssetIntelligence/>}{tab==="financial_planning"&&<FinancialPlanning/>}{tab==="retirement"&&<Retirement/>}{tab==="settings"&&<Settings/>}{tab==="ownership"&&<Ownerships/>}{tab==="backup"&&<Backup/>}
- {tab==="guide"&&<section className="card"><h2>Getting started</h2><p>Add assets and liabilities or import a Wealth OS workbook in Backup & export. Record prices and transactions in Investments and Portfolio intelligence. Capture dated wealth snapshots, and export JSON backups regularly.</p><h2>What's new — M07A</h2><p>Open View calculation on Overview to inspect counted and excluded balances, dated sources, ownership shares and explicit portfolio replacements. Review unlinked positions before adding overlapping manual balances.</p><h3>QA02</h3><p>Backup restore validates registry records, their references and recorded snapshots. Workbook imports check file sizes and required headers. Balance masking hides allocation, named records and snapshot history. App updates wait for you to reload. Retirement & FIRE models phased income, locked capital and future obligations. Use Settings to choose sliders, numeric inputs or both.</p></section>}
- <footer className="disclaimer">Local record-keeping and educational analysis. Not investment, tax or legal advice. Back up regularly.</footer>
- </div></AppShell.Main></MoneyPrivacy.Provider></AppShell></ScenarioPreferences>;
+import { resetExample } from "./db";
+import { exampleMonth, isPlayground, personalUrl, playgroundUrl } from "./playground";
+import { Playground, PlaygroundHint, type Activity } from "./components/Playground";
+import "./workspace.css";
+
+const Registry = lazy(()=>import("./screens/Registry").then(m=>({default:m.Registry})));
+const Investments = lazy(()=>import("./screens/Investments").then(m=>({default:m.Investments})));
+const Portfolio = lazy(()=>import("./screens/Portfolio").then(m=>({default:m.Portfolio})));
+const MonthlyBook = lazy(()=>import("./screens/MonthlyBook").then(m=>({default:m.MonthlyBook})));
+const History = lazy(()=>import("./screens/History").then(m=>({default:m.History})));
+const AssetIntelligence = lazy(()=>import("./screens/AssetIntelligence").then(m=>({default:m.AssetIntelligence})));
+const FinancialPlanning = lazy(()=>import("./screens/FinancialPlanning").then(m=>({default:m.FinancialPlanning})));
+const Retirement = lazy(()=>import("./screens/Retirement").then(m=>({default:m.Retirement})));
+const Ownerships = lazy(()=>import("./screens/Ownerships").then(m=>({default:m.Ownerships})));
+const Backup = lazy(()=>import("./screens/Backup").then(m=>({default:m.Backup})));
+const Settings = lazy(()=>import("./components/ScenarioControls").then(m=>({default:m.Settings})));
+
+const primary = [
+  {key:"overview",label:"Home",Icon:Home},
+  {key:"money",label:"My Money",Icon:Wallet},
+  {key:"explore",label:"Explore",Icon:Compass},
+  {key:"more",label:"More",Icon:Menu},
+] as const;
+const destinations = [
+  {key:"registry",parent:"money",label:"Assets & liabilities",title:"What I own and owe",description:"Bank balances, deposits, property and loans.",Icon:Wallet},
+  {key:"investments",parent:"money",label:"Investments",title:"My investment records",description:"Accounts, holdings and transactions.",Icon:ChartNoAxesCombined},
+  {key:"financial_planning",parent:"money",label:"Financial planning",title:"Income, spending and budget",description:"Record money in and out; explore tax and protection estimates.",Icon:CalendarRange},
+  {key:"monthly_book",parent:"money",label:"Monthly Wealth Book",title:"Review my month",description:"Update balances, income and expenses in one sheet.",Icon:CalendarRange},
+  {key:"history",parent:"money",label:"Wealth history",title:"How my money changes",description:"Save dated balances and see progress.",Icon:HistoryIcon},
+  {key:"asset_intelligence",parent:"explore",label:"Asset intelligence",title:"What if I buy a home or invest?",description:"Compare home, loan, deposit and gold scenarios.",Icon:Building2},
+  {key:"retirement",parent:"explore",label:"Retirement & FIRE",title:"When could I stop working?",description:"Explore retirement and phased financial freedom.",Icon:Flag},
+  {key:"portfolio",parent:"explore",label:"Portfolio intelligence",title:"Understand my investments in detail",description:"Review returns, prices and linked holdings.",Icon:ChartPie},
+  {key:"ownership",parent:"more",label:"Ownership",title:"Family and ownership",description:"Manage whose money and property is recorded.",Icon:Users},
+  {key:"backup",parent:"more",label:"Backup & export",title:"Keep a copy of my data",description:"Export, import or restore local financial records.",Icon:Database},
+  {key:"settings",parent:"more",label:"Settings",title:"Make Wealth OS yours",description:"Choose how scenario inputs work.",Icon:SettingsIcon},
+  {key:"guide",parent:"more",label:"Guide & What's new",title:"Help and updates",description:"Learn how the app works.",Icon:BookOpen},
+] as const;
+type Primary = typeof primary[number]["key"];
+type Destination = typeof destinations[number]["key"];
+type Tab = Primary | Destination | "playground";
+const headings = {money:"My Money",explore:"Explore your possibilities",more:"More"} as const;
+const introductions = {
+  money:"Keep your financial picture up to date, in one place.",
+  explore:"Start with a question. Explore possibilities without changing your records.",
+  more:"Manage your data, preferences and help.",
+} as const;
+
+export function App() {
+  return isPlayground ? <Workspace canStart={false}/> : <PersonalWorkspace/>;
+}
+
+function PersonalWorkspace() {
+  const state = useLiveQuery(firstRunState);
+  const [dismissed,setDismissed] = useState(readWelcomeDismissed);
+  function finish(){writeWelcomeDismissed(true);setDismissed(true);}
+  function reopen(){writeWelcomeDismissed(false);setDismissed(false);}
+  if(!state)return <Text role="status" p="xl">Opening your private workspace…</Text>;
+  if(state.empty&&!dismissed)return <main className="first-run-page"><FirstValue classes={state.classes} onExit={finish}/></main>;
+  return <Workspace canStart={state.empty} onStart={reopen}/>;
+}
+
+function Workspace({canStart,onStart}:{canStart:boolean;onStart?:()=>void}){
+  const [tab,setTab]=useState<Tab>(isPlayground?"playground":"overview");
+  const [scenario,setScenario]=useState<AssetScenario>("property");
+  const [privateMode,setPrivateMode]=useState(false);
+  const [menuOpened,setMenuOpened]=useState(false);
+  const [expandedGroup,setExpandedGroup]=useState<Exclude<Primary,"overview">|null>("money");
+  const confirmLeaveBook = useRef<(() => boolean) | null>(null);
+  const [activity,setActivity]=useState<Activity>();
+  const [complete,setComplete]=useState(false);
+  const [resetOpen,setResetOpen]=useState(false);
+  const [resetting,setResetting]=useState(false);
+  const [resetError,setResetError]=useState("");
+  const resetInProgress=useRef(false);
+  const availableDestinations=isPlayground?destinations.filter(item=>item.key!=="backup"):destinations;
+  function startActivity(next:Activity){
+    if(!go(next==="ownership"?"overview":"monthly_book"))return;
+    setActivity(next);
+    setComplete(false);
+  }
+  async function reset(){
+    if(resetInProgress.current)return;
+    resetInProgress.current=true;
+    setResetting(true);
+    setResetError("");
+    try {
+      await resetExample();
+      setActivity(undefined);
+      setComplete(false);
+      setTab("playground");
+      setResetOpen(false);
+    } catch {
+      setResetError("Could not reset the sample. Close other sample tabs and try again.");
+    } finally {
+      resetInProgress.current=false;
+      setResetting(false);
+    }
+  }
+  const {colorScheme,toggleColorScheme}=useMantineColorScheme();
+  const destination=destinations.find(n=>n.key===tab);
+  const active=destination?.parent??tab;
+  const blocked=(target:Tab)=>(isPlayground&&target==="backup")||privateMode&&destinations.some(n=>n.key===target)&&!["history","guide","settings"].includes(target);
+  function go(t:Tab,initialScenario:AssetScenario="property"){
+    if(blocked(t)||tab==="monthly_book"&&t!==tab&&confirmLeaveBook.current?.()===false)return false;
+    if(t==="asset_intelligence")setScenario(initialScenario);
+    if(t!==tab){setActivity(undefined);setComplete(false);}
+    const group=destinations.find(d=>d.key===t)?.parent??t;
+    if(group==="money"||group==="explore"||group==="more")setExpandedGroup(group);
+    setMenuOpened(false);setTab(t);window.scrollTo(0,0);
+    return true;
+  }
+  function navItem(n:typeof primary[number]){
+    return <NavLink key={n.key} component="button" type="button" label={n.label}
+      leftSection={<n.Icon size={20} strokeWidth={1.8}/>} active={active===n.key}
+      aria-current={tab===n.key?"page":undefined} data-primary="true" onClick={()=>go(n.key)} className="workspace-link primary-link"/>;
+  }
+  function directItem(n:typeof destinations[number]){
+    const label=n.key==="financial_planning"?"Income & spending":n.key==="asset_intelligence"?"Home, loans & deposits":n.key==="retirement"?"Retirement":n.label;
+    return <NavLink key={n.key} component="button" type="button" label={label}
+      aria-label={"Open "+label+(label!==n.label?" ("+n.label+")":"")}
+      data-testid={"direct-"+n.key} leftSection={<n.Icon size={16} strokeWidth={1.7}/>}
+      active={tab===n.key} aria-current={tab===n.key?"page":undefined}
+      disabled={blocked(n.key)} aria-disabled={blocked(n.key)||undefined} onClick={()=>go(n.key)} className="workspace-link child-link"/>;
+  }
+  function groupedMenu(prefix:string){
+    return <Stack gap={6}>{primary.map(n=>{
+      const expanded=expandedGroup===n.key;
+      const panelId=prefix+"-"+n.key;
+      return <div key={n.key}>
+        <Group gap={2} wrap="nowrap" className="menu-group-heading">
+          <div style={{flex:1,minWidth:0}}>{navItem(n)}</div>
+          {n.key!=="overview"&&<ActionIcon variant="subtle" color="gray" size="lg" className="menu-disclosure"
+            aria-label={(expanded?"Collapse ":"Expand ")+n.label} aria-expanded={expanded} aria-controls={panelId}
+            onClick={()=>setExpandedGroup(v=>v===n.key?null:n.key as Exclude<Primary,"overview">)}>
+            {expanded?<ChevronDown size={18}/>:<ChevronRight size={18}/>}
+          </ActionIcon>}
+        </Group>
+        {n.key!=="overview"&&<div id={panelId} hidden={!expanded}>
+          {expanded&&<Stack gap={1} className="menu-children">{availableDestinations.filter(d=>d.parent===n.key).map(directItem)}</Stack>}
+        </div>}
+      </div>;
+    })}</Stack>;
+  }
+  function hub(parent:Exclude<Primary,"overview">){
+    return <Stack gap="lg" className="hub-page">
+      <div><Title order={2}>{headings[parent]}</Title><Text c="dimmed" mt={4}>{introductions[parent]}</Text></div>
+      {parent==="explore"&&<Stack gap="sm">
+        <Text fw={600} size="sm">Start with a question</Text>
+        <SimpleGrid cols={{base:1,sm:2}} spacing="md">
+          <Paper withBorder radius="lg" p="md"><Stack gap="xs"><Wallet size={23} className="destination-icon" aria-hidden="true"/><Title order={3} size="h5">How much will my FD grow?</Title><Text c="dimmed" size="sm">See how interest, time and assumed taxes affect your savings.</Text><Button variant="light" disabled={blocked("asset_intelligence")} rightSection={<ChevronRight size={16}/>} onClick={()=>go("asset_intelligence","fixed")}>Explore my deposit</Button></Stack></Paper>
+          <Paper withBorder radius="lg" p="md"><Stack gap="xs"><Building2 size={23} className="destination-icon" aria-hidden="true"/><Title order={3} size="h5">Repay my loan or invest?</Title><Text c="dimmed" size="sm">Compare using the same extra money to reduce a loan or invest.</Text><Button variant="light" disabled={blocked("asset_intelligence")} rightSection={<ChevronRight size={16}/>} onClick={()=>go("asset_intelligence","prepay")}>Compare my options</Button></Stack></Paper>
+        </SimpleGrid>
+        <Text fw={600} size="sm" mt="sm">More ways to explore</Text>
+      </Stack>}
+      <SimpleGrid cols={{base:1,md:2}} spacing="md">
+        {availableDestinations.filter(n=>n.parent===parent).map(n=><Paper key={n.key} withBorder radius="lg" p="md" className="destination-card">
+          <Group align="start" wrap="nowrap"><n.Icon size={22} className="destination-icon" aria-hidden="true"/>
+            <Stack gap={6} style={{flex:1,minWidth:0}}>
+              <Text fw={650}>{n.title}</Text><Text size="sm" c="dimmed">{n.description}</Text>
+              <Button variant="subtle" size="sm" justify="space-between" rightSection={<ChevronRight size={16}/>}
+                disabled={blocked(n.key)} onClick={()=>go(n.key)}>{n.label}</Button>
+            </Stack>
+          </Group>
+        </Paper>)}
+      </SimpleGrid>
+      {privateMode&&<Text size="sm" c="dimmed">Show balances to use tools that access financial records.</Text>}
+    </Stack>;
+  }
+  return <ScenarioPreferences>
+    <AppShell header={{height:64}} navbar={{width:216,breakpoint:"sm",collapsed:{mobile:true}}} padding={{base:"md",lg:"xl"}} transitionDuration={0}>
+      <AppShell.Header className="workspace-header"><Group h="100%" px={{base:"md",sm:"lg"}} justify="space-between" wrap="nowrap">
+        <Group gap="sm" wrap="nowrap"><ActionIcon hiddenFrom="sm" variant="subtle" size="lg" aria-label="Open all pages" aria-expanded={menuOpened} onClick={()=>setMenuOpened(true)}><Menu size={22}/></ActionIcon><div className="brand-mark"><ChartNoAxesCombined size={22}/></div>
+          <Title order={1} size="h3" className="brand-word" aria-label="Wealth OS">wealth<span>.</span></Title>
+          <Text visibleFrom="md" size="sm" c="dimmed" ml="md">{primary.find(n=>n.key===active)?.label}{destination?" / "+destination.label:""}</Text>
+        </Group>
+        <Group gap="xs" wrap="nowrap"><Text visibleFrom="md" size="xs" c="teal" className="local-status"><ShieldCheck size={14}/> {isPlayground?"Sample workspace":"Private & local"}</Text>
+          <Button variant="subtle" size="compact-sm" leftSection={privateMode?<Eye size={16}/>:<EyeOff size={16}/>} aria-pressed={privateMode}
+            onClick={()=>{if(privateMode||go("overview"))setPrivateMode(v=>!v);}}>{privateMode?"Show balances":"Hide balances"}</Button>
+          <Tooltip label="Switch appearance"><ActionIcon variant="subtle" size="lg" aria-label="Switch appearance" onClick={()=>toggleColorScheme()}>{colorScheme==="dark"?<Sun size={19}/>:<Moon size={19}/>}</ActionIcon></Tooltip>
+        </Group>
+      </Group></AppShell.Header>
+      <AppShell.Navbar p="md" className="workspace-nav" visibleFrom="sm">
+        <AppShell.Section grow component={ScrollArea} type="auto"><nav aria-label="Primary navigation">{groupedMenu("sidebar")}</nav></AppShell.Section>
+        <div className="sidebar-bottom"><ShieldCheck size={18}/><div><strong>Local workspace</strong><Text size="xs" c="dimmed">Your data stays on this device</Text></div></div>
+      </AppShell.Navbar>
+      <MoneyPrivacy.Provider value={privateMode}>
+        <AppShell.Main className="workspace-main"><div className="workspace-content consumer-content"><AppUpdate/>
+          {isPlayground&&<Paper withBorder p="sm" mb="md">
+            <Group justify="space-between" gap="xs">
+              <Text fw={600} size="sm">Sample workspace</Text>
+              <Group gap="xs">
+                {tab!=="playground"&&<Button variant="subtle" size="compact-sm" onClick={()=>go("playground")}>Playground</Button>}
+                <Button variant="subtle" size="compact-sm" onClick={()=>{
+                  if(tab==="monthly_book"&&confirmLeaveBook.current?.()===false)return;
+                  setResetError("");setResetOpen(true);
+                }}>Reset example</Button>
+                <Button component="a" href={personalUrl} variant="default" size="compact-sm">Exit playground</Button>
+              </Group>
+            </Group>
+          </Paper>}
+          {activity&&!privateMode&&<PlaygroundHint activity={activity} complete={complete}/>}
+          {privateMode&&<Text role="status" c="dimmed" size="sm" mb="md">Balance masking is on. This is not an app lock.</Text>}
+          {destination&&<Button variant="subtle" size="sm" mb="md" leftSection={<ArrowLeft size={16}/>} onClick={()=>go(destination.parent)}>Back to {primary.find(n=>n.key===destination.parent)?.label}</Button>}
+          <Suspense fallback={<Text role="status">Opening screen…</Text>}>
+            {tab==="playground"&&<Playground onStart={startActivity} onExplore={()=>go("overview")}/>}
+            {tab==="overview"&&<Overview onNavigate={go} onStart={canStart&&!privateMode?onStart:undefined}
+              onOwnershipChange={activity==="ownership"?(id)=>setComplete(Boolean(id)):undefined}/>}
+            {tab==="money"&&hub("money")}{tab==="explore"&&hub("explore")}{tab==="more"&&hub("more")}
+            {tab==="registry"&&<Registry onImport={isPlayground?undefined:()=>go("backup")}/> }{tab==="investments"&&<Investments/>}{tab==="portfolio"&&<Portfolio/>}
+            {tab==="monthly_book"&&<MonthlyBook confirmLeave={confirmLeaveBook} onRecords={()=>go("registry")} onFlows={()=>go("financial_planning")}
+              onSave={activity==="monthly"?edits=>{if(edits.some(edit=>edit.month===exampleMonth&&edit.key==="category:cash"))setComplete(true);}:undefined}/>}{tab==="history"&&<History/>}{tab==="asset_intelligence"&&<AssetIntelligence key={scenario} initialScenario={scenario}/>}
+            {tab==="financial_planning"&&<FinancialPlanning/>}{tab==="retirement"&&<Retirement/>}
+            {tab==="settings"&&<Settings/>}{tab==="ownership"&&<Ownerships/>}{tab==="backup"&&<Backup/>}
+            {tab==="guide"&&<section className="card"><h2>Getting started</h2>
+              {isPlayground?<Button mb="md" variant="light" onClick={()=>go("playground")}>Playground</Button>
+                :!privateMode&&<Button component="a" href={playgroundUrl} mb="md" variant="light">Playground</Button>}
+              {canStart&&!privateMode&&<Button onClick={onStart} mb="md">Quick setup</Button>}
+              <p>Start at Home to understand your money. My Money contains records and history. Explore contains decision tools. More contains backup and settings.</p>
+              <h2>What's new — D01</h2><p>Monthly Wealth Book combines current balances, captured history and monthly income and expenses in a configurable sheet.</p><h3>UX04 — Explore</h3><p>Explore starts with everyday questions about deposits and loan repayment. Change a few familiar inputs, inspect additional assumptions, and open detailed projections when needed. Scenarios never change your recorded wealth.</p><h3>UX03 — Easier updates</h3><p>Update recorded balances together from Home or My Money. Review amounts before saving; earlier asset observations remain. Split an eligible starting balance without adding the same money twice. Menu groups expand one at a time; use the chevron without leaving your screen.</p>
+              <h3>Earlier releases</h3><p>Backups validate references and snapshots. Masking hides balances and records. Retirement models phased income and obligations. Settings supports sliders, numbers or both.</p>
+            </section>}
+          </Suspense>
+          <footer className="disclaimer">Local record-keeping and educational analysis. Not investment, tax or legal advice. Back up regularly.</footer>
+        </div></AppShell.Main>
+      </MoneyPrivacy.Provider>
+      {isPlayground&&<Modal opened={resetOpen} onClose={()=>setResetOpen(false)} title="Reset the sample workspace?"
+        closeOnClickOutside={!resetting} closeOnEscape={!resetting} withCloseButton={!resetting}>
+        <Stack>
+          <Text size="sm">Restore the Rao family’s starting records and clear your edits in this sample.</Text>
+          {resetError&&<Alert color="red" role="alert">{resetError}</Alert>}
+          <Group justify="end">
+            <Button variant="default" disabled={resetting} onClick={()=>setResetOpen(false)}>Cancel</Button>
+            <Button loading={resetting} onClick={()=>void reset()}>Reset sample</Button>
+          </Group>
+        </Stack>
+      </Modal>}
+      <Drawer opened={menuOpened} onClose={()=>setMenuOpened(false)} title="All pages" position="left" size="min(330px, 90vw)" padding="md"><nav aria-label="All pages navigation">{groupedMenu("drawer")}</nav></Drawer>
+      <nav className="mobile-primary" aria-label="Primary navigation">
+        {primary.map(n=><button key={n.key} type="button" data-primary="true" aria-current={active===n.key?"page":undefined} onClick={()=>go(n.key)}><n.Icon size={21} aria-hidden="true"/><span>{n.label}</span></button>)}
+      </nav>
+    </AppShell>
+  </ScenarioPreferences>;
 }

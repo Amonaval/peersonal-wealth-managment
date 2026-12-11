@@ -10,6 +10,7 @@ ledger and read-only scenario planners. INR is the supported currency.
 - [Historical product plan](docs/PRODUCT_PLAN.md) retains the original catalogue.
 - [Status](docs/PROJECT_STATUS.md) distinguishes delivered and deferred scope.
 - [QA02 audit](docs/audits/QA02_ENGINEERING_AUDIT.md) records executed evidence and risks.
+- [QA03 consolidated review](docs/reviews/QA03_CONSOLIDATED_REVIEW.md) records branch, migration, financial and browser evidence.
 - [Engineering instructions](AGENTS.md) define mission and knowledge-sync requirements.
 - Read the linked subsystem guide and inspect its source before editing.
 
@@ -27,7 +28,12 @@ ledger and read-only scenario planners. INR is the supported currency.
 | M05 | Actual cash flow, monthly plans, custom marginal tax, policies and protection estimates |
 | M06 | Phased FIRE, deferred capital, obligations, reserves, corpus inversion, stress and seeded risk |
 | QA02 | Dependency, runtime, financial, persistence, import, browser and documentation audit |
-| M07A | Contribution evidence, explicit link reconciliation and Overview calculation drawer; runtime gates pending |
+| M07A | Contribution evidence, explicit link reconciliation and Overview calculation drawer |
+| UX02A/B | Focused onboarding and consumer home; CI verified |
+| UX02C | Direct grouped navigation and interactive allocation explorer, exercised in Chromium |
+| UX03 | Accordion navigation, reviewed balance updates and restricted same-class aggregate split, exercised in Chromium |
+| UX04 | Question-led FD and prepayment, exercised in Chromium |
+| D01/B/C | Monthly book, isolated historical revisions and linked trends, exercised with v5 migration and restore coverage |
 
 See the [roadmap](docs/ROADMAP.md) for active UX priorities and frozen opportunities. Market
 feeds, cloud sync and comprehensive statutory data are deferred.
@@ -60,7 +66,9 @@ and [ESLint](eslint.config.js) enforce strict types and selected pure imports.
 ## Runtime entry points
 
 - [main.tsx](apps/web/src/main.tsx) initializes the local database and mounts Mantine.
-- [App.tsx](apps/web/src/App.tsx) owns tabs, navigation, appearance, masking and What's New.
+- [App.tsx](apps/web/src/App.tsx) gates first run; owns Home / My Money / Explore / More, contextual destinations, lazy screens, appearance and masking.
+- [Overview.tsx](apps/web/src/screens/Overview.tsx) assembles the consumer home from counted wealth, recorded cash flow and real snapshots; masked home unmounts financial content.
+- [FirstValue.tsx](apps/web/src/screens/FirstValue.tsx) is the focused onboarding screen; [firstRun.ts](apps/web/src/firstRun.ts) checks workspace emptiness and saves confirmed starting balances atomically.
 - [AppUpdate.tsx](apps/web/src/components/AppUpdate.tsx) offers to apply a waiting worker.
 - [db.ts](apps/web/src/db.ts) creates and seeds the singleton database.
 - [wealth.ts](apps/web/src/wealth.ts) assembles projections and captures snapshots.
@@ -71,16 +79,17 @@ and [ESLint](eslint.config.js) enforce strict types and selected pure imports.
 
 ## Database and migration
 
-- Database name is wealth-os. Current Dexie schema version is 4.
+- Database name is wealth-os. Current Dexie schema version is 5.
 - V1 introduced profiles, asset classes, registry, valuations, ownership, legacy transactions, import batches and snapshots.
 - V2 added accounts, instruments and investment events.
 - V3 added observed prices, statement holdings and explicit portfolio links.
 - V4 added cash-flow records and protection policies.
+- V5 added monthly observations indexed by month and by month plus subject. Historical corrections append revisions.
 - [Schema declarations](packages/data/src/db.ts) and [backup table types](packages/domain/src/entities.ts) are canonical.
 - [Repo](packages/data/src/repo.ts) increments versions and preserves tombstones.
 - Existing-record updates compare the observed version inside the write transaction.
-- JSON retains IDs, timestamps, versions, history and tombstones. Restore validates and replaces atomically.
-- Excel edits a registry subset. Investment CSV/XLSX imports route to a separate event ledger.
+- JSON and Excel template v2 retain IDs, timestamps, versions, history and tombstones. Complete restore validates and replaces atomically.
+- Excel registry edits use the row preview pipeline. Investment CSV/XLSX imports route to a separate event ledger.
 - Settings and exported scenarios have a lifecycle independent of persisted financial records.
 
 ## Financial invariants
@@ -153,3 +162,26 @@ point. Follow the [knowledge-sync checklist](docs/codebase/10_EXTENSION_PLAYBOOK
 See [QA02 evidence](docs/audits/QA02_ENGINEERING_AUDIT.md) before claiming verification.
 
 M07A review hardening: the calculation drawer distinguishes pre-acquisition observations and ledger-derived closed-position zero, provides same-class household overlap hints without automatic deductions, and inspects unlinked positions on demand when no links are active. Runtime verification remains pending; see the M07A mission record.
+
+UX02C entry points: [allocation hierarchy](apps/web/src/allocationTree.ts),
+[allocation explorer](apps/web/src/components/AllocationExplorer.tsx), and
+[App shell](apps/web/src/App.tsx). UI grouping uses counted lines, not another
+financial calculation. See [mission](docs/missions/UX02C_VISUAL_WEALTH.md).
+
+UX03: [QuickBalances](apps/web/src/components/QuickBalances.tsx) is shared by
+Home and registry; [balanceUpdates](apps/web/src/balanceUpdates.ts) validates
+review baselines and writes atomically through existing repositories. See
+[mission](docs/missions/UX03_EFFORTLESS_BALANCES.md).
+
+UX04: App passes initial scenario into AssetIntelligence. FD and prepayment
+reuse existing engines and ScenarioValue inputs, with extra assumptions and
+charts disclosed on demand. Tabs mount on first selection and retain state
+within a visit; leaving the lab discards temporary drafts unless exported.
+
+D01: [MonthlyBook](apps/web/src/screens/MonthlyBook.tsx) and [monthlyBook](apps/web/src/monthlyBook.ts) combine existing balances and cash flows. Snapshot.details is optional frozen account/profile evidence captured in wealth.ts and validated by backup.ts; no new table. Monthly summary cash flows use source `monthly wealth book`, explicit zero allowed, overlapping detail rejected. Existing backups without details remain readable; do not assume old application versions understand new zero summaries.
+
+D01B: [SheetGrid](apps/web/src/components/SheetGrid.tsx) renders the shared cell model in either orientation; [sheetModel](apps/web/src/sheetModel.ts) handles historical overlays, paste validation and atomic multi-month writes. DB v5 monthlyObservations is append-only and included in JSON backup; historical overlays never alter live balances or original captures. D01C should reuse historicalView and current canonical overview. See [mission](docs/missions/D01B_SHEET_EXPERIENCE.md).
+
+D01B persistence repair: SheetGrid exposes flush/cancel; MonthlyBook flushes active input before review, and saveSheet returns a verified read-back from inside the atomic transaction. A generation-tagged live query avoids reverting to stale pre-save data. D01C SheetTrends reads the same month-oriented GridRow matrix before transpose; missing periods remain gaps and chart point IDs identify sheet months.
+
+Sheet follow-up: `sheetCopy.ts` plans same-key balance copies from the month-oriented matrix; the screen protects staged target cells. `saveSheet` verifies direct table values before commit, independent of display projection. Failed drafts remain unsaved; no automatic copying of cash flows or derived totals.

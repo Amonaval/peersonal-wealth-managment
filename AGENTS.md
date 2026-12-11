@@ -17,14 +17,46 @@ plain-language contextual education; advanced tools on demand. Prefer removing
 complexity and reusing engines to adding features. No new financial modules
 without observed need and explicit reprioritization. Protect mobile startup,
 accessibility, privacy, exact financial semantics and offline use.
+Depth means completing a valuable user journey, not exposing more features.
+Favor immediate, meaningful outcomes and voluntary repeat use: clear answers,
+minimal entry and taps, trust, useful context and effortless maintenance.
+Do not pursue engagement through artificial urgency, streaks, notifications or
+financial anxiety. Judge enhancements by user outcomes and observed friction,
+not feature count or session length.
+Prefer contextual progressive disclosure over a global advanced mode. Keep
+common workflows complete without advanced controls; retain essential caveats.
+Sheet editing must support keyboard and touch, review and safe historical
+correction. Optional tours follow first value, are skippable and replayable;
+no mandatory walkthrough or hover-only action.
 
 ## Mission-based delivery
 
 Inspect the current remote HEAD and local changes. Prefer one cohesive mission
 commit. Use a small number of independently verifiable commits when a mission
 spans distinct batches. Preserve unrelated work and never force-push. Use the
-pinned toolchain and frozen install. Report commands and outcomes actually
-observed, including gates that could not run.
+pinned toolchain and frozen install when running checks. User reviews each
+mission locally. Batch verification across the edits in each round. Keep
+targeted tests for new financial invariants and fix known defects. Full CI
+runs on main push, PR ready-for-review, or manual dispatch.
+Report observed results and distinguish authored tests from executed checks.
+
+## Verification after every round
+
+For each user-facing flow added or changed, add or update a Playwright case
+that executes the normal screen action. Cover the visible result, applicable
+create, edit, archive, restore or correction actions, and a meaningful rejection
+or cancel path. For a saved change, verify the result after reload. When a
+persistence or backup contract changes, extend the clean-browser round-trip to
+verify the affected records after import and compare the re-export. Use targeted
+engine tests for financial invariants beyond the UI matrix.
+
+Before handing off a user-facing round, run typecheck, lint, docs check, unit
+tests, and the full production Playwright suite. Playwright starts a production
+build. Use the synthetic family sample for populated paths and maintain its
+integrity check when schema or restore contracts change. For docs-only changes,
+run docs check. Record commands, outcomes and coverage gaps in the relevant
+status or review notes. Keep headed and slow-motion runs available for human
+review. [Family verification guide](docs/examples/FAMILY_VERIFICATION.md).
 
 ## Lean knowledge synchronization
 
@@ -33,7 +65,7 @@ or the affected area guide only when navigation, contracts or architecture
 change; update the calculation catalogue when financial semantics change.
 Update roadmap/product direction only on priority changes. Other docs only
 when affected. Preserve historical evidence; no repeated boilerplate or
-mandatory per-feature doc set. Run pnpm docs:check.
+mandatory per-feature doc set. Include docs:check in batched review gates.
 
 ## Financial and data safeguards
 
@@ -44,6 +76,6 @@ Reject stale import writes. Cloud calls using user data require explicit consent
 ## Design system
 
 Use Mantine, Apache ECharts and Lucide React. Use existing patterns for forms,
-charts, feedback and navigation. Verify actual populated desktop/mobile and
-keyboard workflows in the running app. Label synthetic examples and keep them
+charts, feedback and navigation. Review actual populated desktop/mobile and keyboard workflows at meaningful
+review boundaries; user validates the incremental experience locally. Label synthetic examples and keep them
 isolated from real workspaces.

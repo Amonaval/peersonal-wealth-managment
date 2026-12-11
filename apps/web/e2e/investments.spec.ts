@@ -1,8 +1,10 @@
+import { navigate } from "./navigation";
 import { expect, test } from "@playwright/test";
 
 test("records investment history and preserves a sold position",async({page})=>{
  await page.goto("/");
- await page.getByRole("button",{name:"Investments",exact:true}).click();
+ await page.getByRole("button",{name:"Skip for now",exact:true}).click();
+ await navigate(page,"Investments");
  await page.getByLabel("Account name").fill("Synthetic demat");
  await page.getByLabel("Provider",{exact:true}).fill("Test broker");
  await page.getByRole("button",{name:"Add account"}).click();
@@ -24,8 +26,8 @@ test("records investment history and preserves a sold position",async({page})=>{
  await form.getByRole("button",{name:"Record event"}).click();
  await expect(page.getByRole("cell",{name:"₹250",exact:true})).toBeVisible();
  await page.reload();
- await page.getByRole("button",{name:"Investments",exact:true}).click();
+ await navigate(page,"Investments");
  await expect(page.getByRole("cell",{name:"₹250",exact:true})).toBeVisible();
- await page.getByRole("button",{name:"Overview",exact:true}).click();
- await expect(page.getByTestId("net-worth")).toHaveText("₹0");
+ await navigate(page,"Overview");
+ await expect(page.getByTestId("net-worth")).toHaveText("Not recorded");
 });

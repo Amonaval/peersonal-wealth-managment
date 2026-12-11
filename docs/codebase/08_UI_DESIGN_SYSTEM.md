@@ -22,3 +22,18 @@ labels and keyboard focus, and review populated narrow layouts. Full AT and
 cross-browser accessibility testing remains open.
 
 M07A uses a Mantine Drawer and existing Money formatting for Overview calculation evidence. Masking removes the entry point and drawer from the rendered tree; populated responsive and keyboard validation remains pending.
+
+UX02C: desktop sidebar has four primary groups with direct child links; mobile
+has four bottom destinations plus All pages drawer. Hub screens remain optional
+entry points. All routes share one privacy gate. [AllocationExplorer](../../apps/web/src/components/AllocationExplorer.tsx)
+uses [allocationTree](../../apps/web/src/allocationTree.ts) to group only counted
+asset lines by actual class ancestry; direct parent records are leaves. One
+chart instance switches donut/bar/treemap and drill path; chart clicks and the
+accessible list share state. Signed contributions disable proportional views.
+No changes to wealth calculation or linked replacement rules.
+
+UX03 uses a single expanded navigation group with a separate chevron, shared
+between desktop sidebar and mobile drawer. [QuickBalances](../../apps/web/src/components/QuickBalances.tsx)
+uses the existing Money formatter, responsive grid, review state and explicit
+save. Blank entries mean unchanged; zero is explicit. Masking unmounts entry
+points. No per-keystroke writes. Linked holdings are edited in portfolio tools.

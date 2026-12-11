@@ -7,11 +7,11 @@ const inr = (value: number) => new Intl.NumberFormat("en-IN", {
   style: "currency", currency: "INR", maximumFractionDigits: 0,
 }).format(value);
 
-export function Chart({ option, label, height = 260 }: { option: EChartsCoreOption; label: string; height?: number }) {
+export function Chart({ option, label, height = 260, onItemClick }: { option: EChartsCoreOption; label: string; height?: number; onItemClick?: (id:string)=>void }) {
   const masked = useContext(MoneyPrivacy);
   if (masked) return <p className="muted">Chart hidden in privacy mode.</p>;
   return <Suspense fallback={<p role="status" style={{ minHeight: height }} className="muted">Loading chart…</p>}>
-    <CanvasChart option={option} label={label} height={height}/>
+    <CanvasChart option={option} label={label} height={height} onItemClick={onItemClick}/>
   </Suspense>;
 }
 export function AllocationChart({items}:{items:{name:string;value:number}[]}){

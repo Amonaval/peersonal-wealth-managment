@@ -11,6 +11,12 @@ details, not through mandatory setup or a separate product.
   take priority over feature count. Reuse existing engines and workflows.
 - No more than four primary navigation destinations: Home, My Money, Explore,
   More (labels subject to usability tests). Advanced tools remain discoverable.
+- Minimize interaction count as well as visual complexity. Group existing child
+  destinations in a directly selectable desktop sidebar and mobile All pages
+  menu. Keep four primary groups, not four mandatory intermediate pages.
+- Only one submenu expands at a time; opening a child selects its group. A
+  separate chevron opens/closes without changing the current page. Avoid hover-
+  only or double-click behaviors; use keyboard and touch-friendly controls.
 - No compulsory sign-in, import, portfolio, financial jargon or multi-step tutorial.
 - A new user can try an isolated example immediately or enter their own amounts.
   Never seed example balances into real data. Label all illustrative results.
@@ -21,12 +27,42 @@ details, not through mandatory setup or a separate product.
   investment recommendations. No unsupported statutory or market assumptions.
 - Show the result before asking for extra configuration; precise numeric input
   is always available. Progressive disclosure, not parallel calculators.
+- Default to the smallest complete journey. Advanced options appear within
+  the relevant task; no global expert mode, duplicate modules or hidden
+  essential assumptions. Remove unnecessary features when evidence supports it.
+- Optional spotlight guidance after first value: short, skippable, replayable
+  via Guide, accessible by keyboard/touch, never recurring nag or mandatory tour.
+- Sheet-first maintenance: inline edit with visible touch/keyboard alternatives,
+  explicit draft/save, historical corrections with original evidence preserved,
+  alternate orientations and linked charts from the same records.
 - Mobile-first, fast startup, lazy-load advanced tools where compatible with
   offline guarantees. Measure actual cold-start performance; no new dependencies
   by default. Preserve accessibility, privacy, backup and financial invariants.
 - A new feature requires an observed user problem, an outcome measure, and a
   reason existing capabilities cannot solve it. Remove/simplify before adding.
 - No new financial modules until beta evidence supports them.
+
+## Depth of value and voluntary return (approved direction)
+Less functionality is not the goal by itself. A small set of complete, genuinely
+useful journeys is the goal. Depth means the user can answer a real question,
+understand why the answer is credible, act on it when appropriate, and return
+later with little effort. Sophistication belongs behind the experience.
+
+Prioritize three recurring outcomes before new modules:
+- Understand: what I own, owe, and can access; what changed and what is unknown.
+- Maintain: update the money I already track without repeating setup or forms.
+- Decide: explore a relevant financial question with editable assumptions and
+  an understandable result; no unsolicited recommendation or prediction.
+
+A meaningful wow moment is personal clarity from existing records, not visual
+complexity. Design for voluntary return when circumstances change (salary,
+expenses, loan balance, valuations, decisions), not daily checking for its own
+sake. Avoid artificial engagement loops, scores, streaks and notifications.
+Before enhancing a journey, identify the exact user need, smallest improvement,
+expected outcome, taps/effort removed, and what can be hidden or removed.
+Review observed first value, comprehension, confidence, update effort and
+willingness to return; do not equate time spent with value. Keep these as
+hypotheses until observed in beta. Preserve privacy and honest data semantics.
 
 ## Primary audience
 1. First salary / modest savings: bank, FD, PF, income, spending, debt; may own no
@@ -67,25 +103,65 @@ keyboard, narrow 360–390px viewport and offline behavior. Obtain actual
 desktop/mobile screenshots and record executed gates. Measure baseline and
 cold start on representative mobile before optimizing. Stop for review.
 
-## UX02B — Home and navigation
-Only after UX02A review. Four top-level destinations, one main question per
-screen, summary and next action first. My Money groups records and updates;
+## UX02B — Home and navigation (CI green)
+Only after UX02A review and green gates. Four top-level destinations, one main
+question per screen, summary and next action first. Home is a full financial
+overview presented in layers, with net worth/assets/debt, accessible money,
+allocation and available history; missing data gets a useful next action rather
+than a wall of empty cards. My Money groups records and updates;
 Explore offers existing calculators as ordinary questions; More contains
 backup/settings/advanced access. Keep old capabilities accessible without
 duplicating them. No history chart until real dated captures exist. Preserve
 masking and all existing workflows; measure task completion and navigation.
 
-## UX03 — Reduce ongoing effort
-Quick edit of recorded balance, simple spreadsheet entry and one actual
-holdings importer after redacted sample files arrive. Preview and reconcile
+## UX02C — Visual wealth exploration and direct navigation (active)
+The dashboard should be a comprehensive overview, not an onboarding screen or
+an exhaustive analytics wall. At a glance: recorded net worth, assets vs debt,
+available money, asset mix and actual dated progress when available. One
+contextual next action. Optional detail below the fold or on interaction.
+- Default allocation chart: donut with plain-language legend and values. Offer
+  a horizontal bar view and a hierarchical treemap via one compact view switch,
+  not three duplicate charts. Treemap is for relative size, not performance.
+- Select a class to drill into its actual child classes and recorded assets;
+  breadcrumb/back, clear level/denominator, and keyboard-accessible list/table
+  equivalent. Example: investments -> recorded stocks or funds, cash -> bank
+  records. Use actual registry hierarchy, not invented groupings. Ledger
+  details only where explicit links support them; never count both a manual
+  balance and linked position. No fake detail for aggregate starting records.
+- Keep dated net-worth line/area trend when at least two real captures exist;
+  actual vs plan monthly income/spending or cash surplus only when data exists,
+  separately labelled. Assets vs loans can use a simple comparison bar.
+- Heatmaps are optional Explore tools only if repeated comparable observations
+  support meaningful time/category or performance patterns. Never imply returns
+  from balance change, and do not add a heatmap merely for decoration. Defer
+  until a real use case and reliable data are demonstrated.
+- Reuse ECharts and canonical counted contribution lines, exact paise and
+  existing source/date/ownership semantics. Sum of drill children must equal
+  displayed parent; include direct parent-class records, exclude unresolved
+  links, archived/unvalued records as engine dictates; show incomplete data
+  honestly. Handle zero/negative wealth without misleading pie slices.
+- On-demand chart loading, no chart placeholders for missing data; preserve
+  privacy masking (including tooltip/labels/table), keyboard/touch, mobile
+  responsiveness and offline behavior. No new chart library.
+Acceptance: independent synthetic hierarchy including linked replacements,
+direct parent records, unknown and zero values; drill down/up, view switching,
+table parity, masking, small viewport and no fabricated history. Review actual
+screenshots and device performance. No new financial engines or primary destinations. Direct grouped menu shortcuts
+are the approved refinement; mobile retains four bottom destinations.
+
+## UX03 — Reduce ongoing effort (active)
+Quick edit of recorded balance, spreadsheet-like bulk entry, explicit review,
+and one actual holdings importer after redacted sample files arrive. Existing
+Excel preview remains accessible directly from the registry. Preview and reconcile
 before applying; aggregate refinement replaces the represented balance, never
 silently adds it. No synthetic cost basis or trade history. Existing import
 and backup safeguards remain mandatory. No more adapters without demand.
 
-## UX04 — Explore and learn
+## UX04 — Explore and learn (source delivered)
 Expose existing FD, loan, home and future/retirement calculators as questions.
-Start with one or two high-use journeys (selected from observed users), not
-all at once. Simple result and editable assumptions; advanced options
+Initial journeys: fixed-deposit growth and loan prepayment versus investing,
+selected as hypotheses for ordinary savers and borrowers (not validated demand).
+Other calculators remain available through the existing scenario labs. Simple result and editable assumptions; advanced options
 contextual. Reuse engine and existing scenario data; no second formula path.
 No automatic advice, unsourced tax rules or guaranteed forecasts.
 

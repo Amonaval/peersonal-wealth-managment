@@ -13,7 +13,8 @@
     "docs:check": "node scripts/check-doc-links.mjs",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:family": "playwright test family-"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

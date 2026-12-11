@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Alert,Badge,Button,Group,NumberInput,Paper,Select,SimpleGrid,Stack,Table,Tabs,Text,TextInput,Title } from "@mantine/core";
-import { Building2,Coins,Landmark,Calculator } from "lucide-react";
+import { Building2,Coins,Landmark,Calculator,ChevronDown,ChevronUp } from "lucide-react";
 import { fromRupees,type Paise } from "@wealth/domain";
 import { analyseProperty,comparePrepayment,compareMetals,projectFixedIncome,type PropertyMode,type PropertyInput,type PrepayInput,type MetalInput,type FixedIncomeInput } from "@wealth/engine";
 import { Money } from "@wealth/ui";
@@ -9,6 +9,7 @@ import { ScenarioValue,InputPreference } from "../components/ScenarioControls";
 import { Chart } from "../components/Charts";
 import { today,wealthData,overview } from "../wealth";
 
+export type AssetScenario="property"|"prepay"|"metals"|"fixed";
 type Values=Record<string,number|string>;
 type InputSpec={key:string;label:string;min?:number;max?:number;step?:number;description?:string};
 const currency=(v:number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(v);
@@ -60,11 +61,32 @@ function Property(){
  <Group justify="flex-end"><Button variant="default" onClick={()=>downloadScenario("property",{input,lifestyle},result)}>Export scenario</Button></Group></>}
  </Stack>;
 }
+function MoreAssumptions({open,onToggle,summary,children}:{open:boolean;onToggle:()=>void;summary:string;children:ReactNode}){
+ return <Stack gap="xs"><Button variant="subtle" justify="space-between" aria-expanded={open} rightSection={open?<ChevronUp size={16}/>:<ChevronDown size={16}/>} onClick={onToggle}>{open?"Hide additional assumptions":"Change additional assumptions"}</Button>
+ <Text size="xs" c="dimmed">{summary}</Text>{open&&children}</Stack>;
+}
 function Prepay(){
  const [v,set]=useState<Values>({balance:4000000,prepayment:1000000,rate:8,remaining:180,months:120,alternative:8});
+ const [advanced,setAdvanced]=useState(false),[details,setDetails]=useState(false);
  let result:ReturnType<typeof comparePrepayment>|null=null,input:PrepayInput|null=null,error="";
  try{input={balance:rupees(v,"balance"),prepayment:rupees(v,"prepayment"),ratePct:numeric(v,"rate"),remainingMonths:integer(v,"remaining"),months:integer(v,"months"),alternativeReturnPct:numeric(v,"alternative")};result=comparePrepayment(input);}catch(e){error=(e as Error).message;}
- return <Stack gap="lg"><Section title="Loan prepayment vs investing"><Inputs values={v} set={set} specs={[{key:"balance",label:"Outstanding principal (₹)"},{key:"prepayment",label:"Available lump sum (₹)"},{key:"rate",label:"Nominal loan rate (%)",max:100},{key:"remaining",label:"Remaining tenure (months)",min:1,max:600},{key:"months",label:"Comparison horizon (months)",min:1,max:600},{key:"alternative",label:"Alternative net annual return (%)",min:-99,max:100}]}/></Section>{error&&<Alert color="red">{error}</Alert>}{result&&input&&<Section title="Equal-budget comparison"><Stack><SimpleGrid cols={{base:1,sm:3}}><Metric label="Interest saved through horizon" value={result.interestSaved}/><Metric label="Prepay minus invest net wealth" value={result.difference}/><Metric label="Original EMI" value={result.emi}/></SimpleGrid><Text size="sm">Prepay strategy debt-free month: {result.payoffMonth===null?"Beyond horizon":result.payoffMonth}. Negative values on the chart indicate remaining debt exceeds invested savings.</Text><Projection label="Loan prepayment versus investment net position" series={["Keep loan & invest","Prepay & invest freed EMI"]} rows={result.rows.map(x=>({month:x.month,values:[x.keep,x.prepay]}))}/><Text size="sm" c="dimmed">The same lump sum and monthly payment capacity are allocated to each option. Original EMI retained after prepayment; freed payments invested. No prepayment fees, loan tax deductions, rate resets or guarantee of returns.</Text><Button variant="default" onClick={()=>downloadScenario("prepayment",input,result)}>Export scenario</Button></Stack></Section>}</Stack>;
+ return <Stack gap="md">
+ <Section title="Should I repay my loan early or invest?"><Stack gap="md">
+ <Text size="sm" c="dimmed">Start with your outstanding loan and extra money available. Compare two possible uses of the same money, not a recommendation.</Text>
+ <Inputs values={v} set={set} specs={[{key:"balance",label:"Outstanding principal (₹)",description:"Loan balance still owed, not original loan size"},{key:"prepayment",label:"Available lump sum (₹)"},{key:"rate",label:"Nominal loan rate (%)",max:100},{key:"remaining",label:"Remaining tenure (months)",min:1,max:600}]}/>
+ <MoreAssumptions open={advanced} onToggle={()=>setAdvanced(x=>!x)} summary={"Comparison: "+(v.months===""?"not entered":v.months+" months")+" · assumed alternative net return: "+(v.alternative===""?"not entered":v.alternative+"% per year")+". Illustrative, not guaranteed."}>
+ <Inputs values={v} set={set} specs={[{key:"months",label:"Comparison horizon (months)",min:1,max:600},{key:"alternative",label:"Alternative net annual return (%)",min:-99,max:100,description:"Assumed return after fees and taxes"}]}/>
+ </MoreAssumptions></Stack></Section>
+ {error&&<Alert color="red" title="Check assumptions">{error}</Alert>}
+ {result&&input&&<Section title="Equal-budget comparison"><Stack gap="md">
+ <Paper radius="md" p="md" bg="var(--mantine-color-default-hover)"><Text size="sm" c="dimmed">Modeled difference after {input.months} months</Text><Text fw={650} size="xl"><Money value={result.difference<0?fromRupees(-result.difference/100):result.difference}/></Text><Text size="sm">{result.difference>0?"Prepaying ends with higher modeled net wealth.":result.difference<0?"Investing ends with higher modeled net wealth.":"Both choices end with the same modeled net wealth."} This depends on the assumptions above.</Text></Paper>
+ <SimpleGrid cols={{base:1,sm:2}}><Metric label="Interest saved through horizon" value={result.interestSaved}/><Metric label="Original EMI" value={result.emi}/></SimpleGrid>
+ <Text size="sm">Prepay strategy debt-free month: {result.payoffMonth===null?"Beyond horizon":result.payoffMonth}. Same lump sum and monthly payment capacity in both choices; original EMI retained after prepayment and freed payments invested.</Text>
+ <Text size="xs" c="dimmed">No prepayment fees, loan tax deductions, rate resets or guaranteed returns. Consider liquidity before locking money into loan repayment.</Text>
+ <Button variant="subtle" aria-expanded={details} onClick={()=>setDetails(x=>!x)}>{details?"Hide projection":"See projection and calculation details"}</Button>
+ {details&&<><Metric label="Prepay minus invest net wealth" value={result.difference}/><Projection label="Loan prepayment versus investment net position" series={["Keep loan & invest","Prepay & invest freed EMI"]} rows={result.rows.map(x=>({month:x.month,values:[x.keep,x.prepay]}))}/><Text size="xs" c="dimmed">Negative net positions indicate remaining debt exceeds invested savings. End positions are not gross portfolio values.</Text></>}
+ <Group><Button variant="default" onClick={()=>downloadScenario("prepayment",input,result)}>Export scenario</Button></Group>
+ </Stack></Section>}</Stack>;
 }
 const vehicles:MetalInput[]=[{label:"Gold jewellery",entryCostPct:12,annualDragPct:0,exitCostPct:5,gainTaxPct:0,couponPct:0,couponTaxPct:0},{label:"Gold coins / bars",entryCostPct:4,annualDragPct:0,exitCostPct:2,gainTaxPct:0,couponPct:0,couponTaxPct:0},{label:"Gold ETF / fund",entryCostPct:.2,annualDragPct:.6,exitCostPct:.2,gainTaxPct:0,couponPct:0,couponTaxPct:0},{label:"Existing / secondary SGB",entryCostPct:0,annualDragPct:0,exitCostPct:1,gainTaxPct:0,couponPct:0,couponTaxPct:0}];
 function Metals(){
@@ -77,10 +99,33 @@ function Metals(){
 }
 function FixedIncome(){
  const [v,set]=useState<Values>({principal:500000,months:24,rate:7,tax:30,inflation:5}),[freq,setFreq]=useState("4"),[mode,setMode]=useState<FixedIncomeInput["mode"]>("cumulative");
+ const [advanced,setAdvanced]=useState(false),[details,setDetails]=useState(false);
+ const frequencies=[{value:"1",label:"Annual"},{value:"2",label:"Half-yearly"},{value:"4",label:"Quarterly"},{value:"12",label:"Monthly"}];
  let result:ReturnType<typeof projectFixedIncome>|null=null,input:FixedIncomeInput|null=null,error="";
  try{input={principal:rupees(v,"principal"),months:integer(v,"months"),annualRatePct:numeric(v,"rate"),taxPct:numeric(v,"tax"),inflationPct:numeric(v,"inflation"),compoundsPerYear:Number(freq) as FixedIncomeInput["compoundsPerYear"],mode};result=projectFixedIncome(input);}catch(e){error=(e as Error).message;}
- return <Stack gap="lg"><Section title="Deposit / fixed-rate instrument assumptions"><Stack><Inputs values={v} set={set} specs={[{key:"principal",label:"Principal (₹)"},{key:"months",label:"Term (months)",min:1,max:600},{key:"rate",label:"Nominal annual interest (%)",max:100,step:.25},{key:"tax",label:"Assumed effective interest tax (%)",max:100},{key:"inflation",label:"Annual inflation (%)",min:-99,max:100}]}/><SimpleGrid cols={{base:1,sm:2}}><Select label="Interest frequency" value={freq} allowDeselect={false} data={[{value:"1",label:"Annual"},{value:"2",label:"Half-yearly"},{value:"4",label:"Quarterly"},{value:"12",label:"Monthly"}]} onChange={x=>{if(x)setFreq(x);}}/><Select label="Interest handling" value={mode} allowDeselect={false} data={[{value:"cumulative",label:"Cumulative — reinvest net interest"},{value:"payout",label:"Payout — retain as cash"}]} onChange={x=>{if(x)setMode(x as FixedIncomeInput["mode"]);}}/></SimpleGrid></Stack></Section>{error&&<Alert color="red">{error}</Alert>}{result&&input&&<Section title="After-tax projection"><Stack><SimpleGrid cols={{base:1,sm:2,lg:4}}><Metric label="Terminal total (incl. payouts)" value={result.terminal}/><Metric label="Net interest earned" value={result.netInterest}/><Metric label="Assumed tax on interest" value={result.tax}/><Metric label="Inflation-adjusted terminal value" value={result.realValue}/></SimpleGrid><Projection label="Fixed-income accumulation" series={["Balance","Total including payouts"]} rows={result.rows.map(x=>({month:x.month,values:[x.balance,x.total]}))}/><Text size="sm">Effective annualised terminal-value growth: {(result.annualised*100).toFixed(2)}%. Payouts held as cash, not assumed reinvested.</Text><Alert color="blue" title="Risk and liquidity">Check credit risk, issuer concentration, deposit-insurance eligibility, lock-in, premature withdrawal penalties and actual tax treatment separately. This is not a bond YTM or credit-risk model.</Alert><Button variant="default" onClick={()=>downloadScenario("fixed-income",input,result)}>Export scenario</Button></Stack></Section>}</Stack>;
+ return <Stack gap="md">
+ <Section title="How much will my fixed deposit grow?"><Stack gap="md">
+ <Text size="sm" c="dimmed">Enter your deposit amount, term and annual interest rate. Start with an illustrative example and adjust to match your actual deposit terms.</Text>
+ <Inputs values={v} set={set} specs={[{key:"principal",label:"Principal (₹)",description:"Amount you plan to deposit"},{key:"months",label:"Term (months)",min:1,max:600},{key:"rate",label:"Nominal annual interest (%)",max:100,step:.25}]}/>
+ <MoreAssumptions open={advanced} onToggle={()=>setAdvanced(x=>!x)} summary={"Assumed interest tax: "+(v.tax===""?"not entered":v.tax+"%")+" · inflation: "+(v.inflation===""?"not entered":v.inflation+"%")+" · "+frequencies.find(f=>f.value===freq)?.label+" · "+(mode==="cumulative"?"net interest reinvested":"payouts held as cash")+". Not verified bank terms."}>
+ <Stack><Inputs values={v} set={set} specs={[{key:"tax",label:"Assumed effective interest tax (%)",max:100,description:"Your own assumed tax rate, not a statutory rate"},{key:"inflation",label:"Annual inflation (%)",min:-99,max:100}]}/>
+ <SimpleGrid cols={{base:1,sm:2}}><Select label="Interest frequency" value={freq} allowDeselect={false} data={frequencies} onChange={x=>{if(x)setFreq(x);}}/><Select label="Interest handling" value={mode} allowDeselect={false} data={[{value:"cumulative",label:"Cumulative — reinvest net interest"},{value:"payout",label:"Payout — retain as cash"}]} onChange={x=>{if(x)setMode(x as FixedIncomeInput["mode"]);}}/></SimpleGrid></Stack>
+ </MoreAssumptions></Stack></Section>
+ {error&&<Alert color="red" title="Check assumptions">{error}</Alert>}
+ {result&&input&&<Section title="After-tax projection"><Stack gap="md">
+ <Paper radius="md" p="md" bg="var(--mantine-color-default-hover)"><Text size="sm" c="dimmed">Estimated total after {input.months} months</Text><Text size="xl" fw={650}><Money value={result.terminal}/></Text><Text size="sm">Includes your original deposit and retained net interest or cash payouts, under the entered assumptions.</Text></Paper>
+ <SimpleGrid cols={{base:1,sm:2}}><Metric label="Net interest earned" value={result.netInterest}/><Metric label="Assumed tax on interest" value={result.tax}/></SimpleGrid>
+ <Text size="sm" c="dimmed">Compounding means earning interest on interest that stays invested. Effective annualised terminal-value growth: {(result.annualised*100).toFixed(2)}%. Payouts held as cash are not reinvested.</Text>
+ <Button variant="subtle" aria-expanded={details} onClick={()=>setDetails(x=>!x)}>{details?"Hide projection":"See growth chart and purchasing power"}</Button>
+ {details&&<><Metric label="Inflation-adjusted terminal value" value={result.realValue}/><Projection label="Fixed-income accumulation" series={["Balance","Total including payouts"]} rows={result.rows.map(x=>({month:x.month,values:[x.balance,x.total]}))}/><Text size="xs" c="dimmed">Inflation-adjusted value estimates what the final money could buy in today's terms.</Text></>}
+ <Text size="xs" c="dimmed">Check issuer credit risk, deposit-insurance eligibility, lock-in, penalties and actual tax treatment separately. Not a bond YTM or credit-risk model.</Text>
+ <Group><Button variant="default" onClick={()=>downloadScenario("fixed-income",input,result)}>Export scenario</Button></Group>
+ </Stack></Section>}</Stack>;
 }
-export function AssetIntelligence(){
- return <Stack gap="lg"><Group justify="space-between"><div><Title order={2}>Asset intelligence</Title><Text c="dimmed" size="sm">Compare financial decisions before committing capital.</Text></div><Badge variant="light" color="blue">Scenario lab · read-only</Badge></Group><Alert variant="light" color="blue" title="Illustrative assumptions">Start with synthetic examples or copy recorded property values. All rates and costs are editable assumptions, not verified statutory rates or live market prices. Nothing is written to your actual portfolio. Export a scenario to retain it.</Alert><Paper withBorder p="md"><InputPreference/></Paper><Tabs defaultValue="property" keepMounted><Tabs.List><Tabs.Tab value="property" leftSection={<Building2 size={16}/>}>Real estate</Tabs.Tab><Tabs.Tab value="prepay" leftSection={<Calculator size={16}/>}>Prepayment</Tabs.Tab><Tabs.Tab value="metals" leftSection={<Coins size={16}/>}>Gold & silver</Tabs.Tab><Tabs.Tab value="fixed" leftSection={<Landmark size={16}/>}>Fixed income</Tabs.Tab></Tabs.List><Tabs.Panel value="property" pt="lg"><Property/></Tabs.Panel><Tabs.Panel value="prepay" pt="lg"><Prepay/></Tabs.Panel><Tabs.Panel value="metals" pt="lg"><Metals/></Tabs.Panel><Tabs.Panel value="fixed" pt="lg"><FixedIncome/></Tabs.Panel></Tabs></Stack>;
+export function AssetIntelligence({initialScenario="property"}:{initialScenario?:AssetScenario}={}){
+ const [controls,setControls]=useState(false);
+ const [tab,setTab]=useState<AssetScenario>(initialScenario);
+ const [visited,setVisited]=useState<AssetScenario[]>([initialScenario]);
+ function choose(value:string|null){if(!value)return;const next=value as AssetScenario;setTab(next);setVisited(old=>old.includes(next)?old:[...old,next]);}
+ return <Stack gap="lg"><Group justify="space-between"><div><Title order={2}>Asset intelligence</Title><Text c="dimmed" size="sm">Compare financial decisions before committing capital.</Text></div><Badge variant="light" color="blue">Scenario lab · read-only</Badge></Group><Alert variant="light" color="blue" title="Illustrative assumptions">Start with synthetic examples or copy recorded property values. All rates and costs are editable assumptions, not verified statutory rates or live market prices. Nothing is written to your actual portfolio. Export a scenario to retain it.</Alert><Button variant="subtle" size="sm" aria-expanded={controls} onClick={()=>setControls(x=>!x)}>{controls?"Hide input preferences":"Input preferences"}</Button>{controls&&<Paper withBorder p="md"><InputPreference/></Paper>}<Tabs value={tab} onChange={choose} keepMounted><Tabs.List><Tabs.Tab value="property" leftSection={<Building2 size={16}/>}>Real estate</Tabs.Tab><Tabs.Tab value="prepay" leftSection={<Calculator size={16}/>}>Prepayment</Tabs.Tab><Tabs.Tab value="metals" leftSection={<Coins size={16}/>}>Gold & silver</Tabs.Tab><Tabs.Tab value="fixed" leftSection={<Landmark size={16}/>}>Fixed income</Tabs.Tab></Tabs.List><Tabs.Panel value="property" pt="lg">{visited.includes("property")&&<Property/>}</Tabs.Panel><Tabs.Panel value="prepay" pt="lg">{visited.includes("prepay")&&<Prepay/>}</Tabs.Panel><Tabs.Panel value="metals" pt="lg">{visited.includes("metals")&&<Metals/>}</Tabs.Panel><Tabs.Panel value="fixed" pt="lg">{visited.includes("fixed")&&<FixedIncome/>}</Tabs.Panel></Tabs></Stack>;
 }
