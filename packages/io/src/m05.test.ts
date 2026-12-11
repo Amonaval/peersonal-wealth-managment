@@ -5,9 +5,9 @@ import { createBackup,inspectBackup,restoreBackup } from "./index";
 import { sha256Hex,stableStringify } from "./hash";
 it("migrates a v3 backup and retains prior records",async()=>{
  const db=new WealthDb("m05-migrate");await db.open();await seedDefaults(db);
- try{const env=await createBackup(db);const tables:Record<string,unknown[]>={...env.tables};delete tables.cashFlowRecords;delete tables.protectionPolicies;
+ try{const env=await createBackup(db);const tables:Record<string,unknown[]>={...env.tables};delete tables.cashFlowRecords;delete tables.protectionPolicies;delete tables.monthlyObservations;
  const p=await inspectBackup(JSON.stringify({...env,schemaVersion:3,tables,checksum:await sha256Hex(stableStringify(tables))}));
- expect(p.envelope.schemaVersion).toBe(4);expect(p.envelope.tables.cashFlowRecords).toEqual([]);expect(p.envelope.tables.profiles).toEqual(env.tables.profiles);
+ expect(p.envelope.schemaVersion).toBe(5);expect(p.envelope.tables.cashFlowRecords).toEqual([]);expect(p.envelope.tables.profiles).toEqual(env.tables.profiles);expect(p.envelope.tables.monthlyObservations).toEqual([]);
  }finally{await db.delete();}
 });
 it("lossless planning backup, including archives; rejects checksummed invalid planning data",async()=>{

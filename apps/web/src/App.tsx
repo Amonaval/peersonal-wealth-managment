@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { ActionIcon, AppShell, Button, Drawer, Group, NavLink, Paper, ScrollArea, SimpleGrid, Stack, Text, Title, Tooltip, useMantineColorScheme } from "@mantine/core";
 import { ArrowLeft, ChevronRight, ChevronDown, Home, Wallet, Compass, Menu, ChartNoAxesCombined, ChartPie, History as HistoryIcon, Users, Database, BookOpen, Sun, Moon, ShieldCheck, Eye, EyeOff, Building2, Settings as SettingsIcon, CalendarRange, Flag } from "lucide-react";
@@ -14,6 +14,7 @@ import "./workspace.css";
 const Registry = lazy(()=>import("./screens/Registry").then(m=>({default:m.Registry})));
 const Investments = lazy(()=>import("./screens/Investments").then(m=>({default:m.Investments})));
 const Portfolio = lazy(()=>import("./screens/Portfolio").then(m=>({default:m.Portfolio})));
+const MonthlyBook = lazy(()=>import("./screens/MonthlyBook").then(m=>({default:m.MonthlyBook})));
 const History = lazy(()=>import("./screens/History").then(m=>({default:m.History})));
 const AssetIntelligence = lazy(()=>import("./screens/AssetIntelligence").then(m=>({default:m.AssetIntelligence})));
 const FinancialPlanning = lazy(()=>import("./screens/FinancialPlanning").then(m=>({default:m.FinancialPlanning})));
@@ -32,6 +33,7 @@ const destinations = [
   {key:"registry",parent:"money",label:"Assets & liabilities",title:"What I own and owe",description:"Bank balances, deposits, property and loans.",Icon:Wallet},
   {key:"investments",parent:"money",label:"Investments",title:"My investment records",description:"Accounts, holdings and transactions.",Icon:ChartNoAxesCombined},
   {key:"financial_planning",parent:"money",label:"Financial planning",title:"Income, spending and budget",description:"Record money in and out; explore tax and protection estimates.",Icon:CalendarRange},
+  {key:"monthly_book",parent:"money",label:"Monthly Wealth Book",title:"Review my month",description:"Update balances, income and expenses in one sheet.",Icon:CalendarRange},
   {key:"history",parent:"money",label:"Wealth history",title:"How my money changes",description:"Save dated balances and see progress.",Icon:HistoryIcon},
   {key:"asset_intelligence",parent:"explore",label:"Asset intelligence",title:"What if I buy a home or invest?",description:"Compare home, loan, deposit and gold scenarios.",Icon:Building2},
   {key:"retirement",parent:"explore",label:"Retirement & FIRE",title:"When could I stop working?",description:"Explore retirement and phased financial freedom.",Icon:Flag},
@@ -67,16 +69,18 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
   const [privateMode,setPrivateMode]=useState(false);
   const [menuOpened,setMenuOpened]=useState(false);
   const [expandedGroup,setExpandedGroup]=useState<Exclude<Primary,"overview">|null>("money");
+  const confirmLeaveBook = useRef<(() => boolean) | null>(null);
   const {colorScheme,toggleColorScheme}=useMantineColorScheme();
   const destination=destinations.find(n=>n.key===tab);
   const active=destination?.parent??tab;
   const blocked=(target:Tab)=>privateMode&&destinations.some(n=>n.key===target)&&!["history","guide","settings"].includes(target);
   function go(t:Tab,initialScenario:AssetScenario="property"){
-    if(blocked(t))return;
+    if(blocked(t)||tab==="monthly_book"&&t!==tab&&confirmLeaveBook.current?.()===false)return false;
     if(t==="asset_intelligence")setScenario(initialScenario);
     const group=destinations.find(d=>d.key===t)?.parent??t;
     if(group==="money"||group==="explore"||group==="more")setExpandedGroup(group);
     setMenuOpened(false);setTab(t);window.scrollTo(0,0);
+    return true;
   }
   function navItem(n:typeof primary[number]){
     return <NavLink key={n.key} component="button" type="button" label={n.label}
@@ -89,7 +93,7 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
       aria-label={"Open "+label+(label!==n.label?" ("+n.label+")":"")}
       data-testid={"direct-"+n.key} leftSection={<n.Icon size={16} strokeWidth={1.7}/>}
       active={tab===n.key} aria-current={tab===n.key?"page":undefined}
-      disabled={blocked(n.key)} onClick={()=>go(n.key)} className="workspace-link child-link"/>;
+      disabled={blocked(n.key)} aria-disabled={blocked(n.key)||undefined} onClick={()=>go(n.key)} className="workspace-link child-link"/>;
   }
   function groupedMenu(prefix:string){
     return <Stack gap={6}>{primary.map(n=>{
@@ -136,7 +140,7 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
     </Stack>;
   }
   return <ScenarioPreferences>
-    <AppShell header={{height:64}} navbar={{width:216,breakpoint:"sm",collapsed:{mobile:true}}} padding={{base:"md",lg:"xl"}}>
+    <AppShell header={{height:64}} navbar={{width:216,breakpoint:"sm",collapsed:{mobile:true}}} padding={{base:"md",lg:"xl"}} transitionDuration={0}>
       <AppShell.Header className="workspace-header"><Group h="100%" px={{base:"md",sm:"lg"}} justify="space-between" wrap="nowrap">
         <Group gap="sm" wrap="nowrap"><ActionIcon hiddenFrom="sm" variant="subtle" size="lg" aria-label="Open all pages" aria-expanded={menuOpened} onClick={()=>setMenuOpened(true)}><Menu size={22}/></ActionIcon><div className="brand-mark"><ChartNoAxesCombined size={22}/></div>
           <Title order={1} size="h3" className="brand-word" aria-label="Wealth OS">wealth<span>.</span></Title>
@@ -144,7 +148,7 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
         </Group>
         <Group gap="xs" wrap="nowrap"><Text visibleFrom="md" size="xs" c="teal" className="local-status"><ShieldCheck size={14}/> Private & local</Text>
           <Button variant="subtle" size="compact-sm" leftSection={privateMode?<Eye size={16}/>:<EyeOff size={16}/>} aria-pressed={privateMode}
-            onClick={()=>{setPrivateMode(v=>!v);if(!privateMode)go("overview");}}>{privateMode?"Show balances":"Hide balances"}</Button>
+            onClick={()=>{if(privateMode||go("overview"))setPrivateMode(v=>!v);}}>{privateMode?"Show balances":"Hide balances"}</Button>
           <Tooltip label="Switch appearance"><ActionIcon variant="subtle" size="lg" aria-label="Switch appearance" onClick={()=>toggleColorScheme()}>{colorScheme==="dark"?<Sun size={19}/>:<Moon size={19}/>}</ActionIcon></Tooltip>
         </Group>
       </Group></AppShell.Header>
@@ -160,13 +164,13 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
             {tab==="overview"&&<Overview onNavigate={go} onStart={canStart&&!privateMode?onStart:undefined}/>}
             {tab==="money"&&hub("money")}{tab==="explore"&&hub("explore")}{tab==="more"&&hub("more")}
             {tab==="registry"&&<Registry onImport={()=>go("backup")}/> }{tab==="investments"&&<Investments/>}{tab==="portfolio"&&<Portfolio/>}
-            {tab==="history"&&<History/>}{tab==="asset_intelligence"&&<AssetIntelligence key={scenario} initialScenario={scenario}/>}
+            {tab==="monthly_book"&&<MonthlyBook confirmLeave={confirmLeaveBook} onRecords={()=>go("registry")} onFlows={()=>go("financial_planning")}/>}{tab==="history"&&<History/>}{tab==="asset_intelligence"&&<AssetIntelligence key={scenario} initialScenario={scenario}/>}
             {tab==="financial_planning"&&<FinancialPlanning/>}{tab==="retirement"&&<Retirement/>}
             {tab==="settings"&&<Settings/>}{tab==="ownership"&&<Ownerships/>}{tab==="backup"&&<Backup/>}
             {tab==="guide"&&<section className="card"><h2>Getting started</h2>
               {canStart&&!privateMode&&<Button onClick={onStart} mb="md">Quick setup</Button>}
               <p>Start at Home to understand your money. My Money contains records and history. Explore contains decision tools. More contains backup and settings.</p>
-              <h2>What's new — UX04</h2><p>Explore starts with everyday questions about deposits and loan repayment. Change a few familiar inputs, inspect additional assumptions, and open detailed projections when needed. Scenarios never change your recorded wealth.</p><h3>UX03 — Easier updates</h3><p>Update recorded balances together from Home or My Money. Review amounts before saving; earlier asset observations remain. Split an eligible starting balance without adding the same money twice. Menu groups expand one at a time; use the chevron without leaving your screen.</p>
+              <h2>What's new — D01</h2><p>Monthly Wealth Book combines current balances, captured history and monthly income and expenses in a configurable sheet.</p><h3>UX04 — Explore</h3><p>Explore starts with everyday questions about deposits and loan repayment. Change a few familiar inputs, inspect additional assumptions, and open detailed projections when needed. Scenarios never change your recorded wealth.</p><h3>UX03 — Easier updates</h3><p>Update recorded balances together from Home or My Money. Review amounts before saving; earlier asset observations remain. Split an eligible starting balance without adding the same money twice. Menu groups expand one at a time; use the chevron without leaving your screen.</p>
               <h3>Earlier releases</h3><p>Backups validate references and snapshots. Masking hides balances and records. Retirement models phased income and obligations. Settings supports sliders, numbers or both.</p>
             </section>}
           </Suspense>

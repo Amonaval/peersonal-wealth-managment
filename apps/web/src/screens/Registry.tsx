@@ -2,7 +2,7 @@ import { Button, Drawer, Group, Alert } from "@mantine/core";
 import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { parseRupeesString, type Asset, type Liability, type Liquidity, type LiabilityKind, type ValuationKind, type Paise } from "@wealth/domain";
+import { formatRupeesDecimal, parseRupeesString, type Asset, type Liability, type Liquidity, type LiabilityKind, type ValuationKind, type Paise } from "@wealth/domain";
 import { Card, Field, Money } from "@wealth/ui";
 import { db, repos } from "../db";
 import { QuickBalancesButton } from "../components/QuickBalances";
@@ -25,7 +25,7 @@ function dateOf(f: FormData, key = "asOf") {
   return d;
 }
 const kinds: [LiabilityKind,string][] = [["home_loan","Home loan"],["vehicle_loan","Vehicle loan"],["personal_loan","Personal loan"],["credit_card","Credit card"],["education_loan","Education loan"],["other","Other"]];
-const moneyInput = (v?: Paise | null) => v == null ? "" : String(v/100);
+const moneyInput = (v?: Paise | null) => v == null ? "" : formatRupeesDecimal(v);
 
 export function Registry({onImport}:{onImport?:()=>void}={}) {
   const data = useLiveQuery(wealthData);
@@ -43,6 +43,7 @@ export function Registry({onImport}:{onImport?:()=>void}={}) {
   if (!data) return <p>Loading…</p>;
   const classes = data.classes.filter(c => !c.deletedAt && c.countsTowardsNetWorth);
   const history = data.valuations.filter(v => v.assetId === historyId && !v.deletedAt).sort((a,b) => b.asOf.localeCompare(a.asOf) || b.updatedAt.localeCompare(a.updatedAt) || b.version-a.version || b.id.localeCompare(a.id));
+  const historyLinked = data.portfolio.links.some(link=>link.assetId===historyId&&!link.deletedAt);
   const latest = (id:string) => data.valuations.filter(v => v.assetId === id && !v.deletedAt && v.asOf <= today()).sort((a,b) => b.asOf.localeCompare(a.asOf) || b.updatedAt.localeCompare(a.updatedAt) || b.version-a.version || b.id.localeCompare(a.id))[0];
   async function run(task: () => Promise<void>, success: string) {
     setBusy(true);setError("");setMsg("");
@@ -92,9 +93,11 @@ export function Registry({onImport}:{onImport?:()=>void}={}) {
     e.preventDefault();const form=e.currentTarget;const f=new FormData(form);
     await run(async()=>{
       const value=amount(f.get("value"))!, asOf=dateOf(f), source=nameOf(f,"source"), kind=String(f.get("kind")) as ValuationKind;
-      await db.transaction("rw",[db.assets,db.valuations],async()=>{
+      await db.transaction("rw",[db.assets,db.valuations,db.portfolioLinks],async()=>{
         const a=await db.assets.get(historyId);
         if(!a || a.deletedAt) throw new Error("Restore the asset before recording a valuation.");
+        const link=await db.portfolioLinks.where("assetId").equals(a.id).first();
+        if(link&&!link.deletedAt)throw new Error("Update this linked holding in Portfolio intelligence.");
         if(a.acquisitionDate && asOf<a.acquisitionDate) throw new Error("Valuation cannot precede acquisition.");
         await repos.valuations.create({assetId:historyId,value,asOf,source,kind});
       });form.reset();
@@ -139,7 +142,7 @@ export function Registry({onImport}:{onImport?:()=>void}={}) {
       {data.assets.length===0 && <p className="muted">No assets yet.</p>}
     </Card>
     <Drawer opened={!!historyId} onClose={()=>{if(!busy)setHistoryId("");}} position="right" size="xl" title={"Valuation history — "+(data.assets.find(a=>a.id===historyId)?.name??"Asset")}>{error&&<Alert color="red" mb="md">{error}</Alert>}
-      {data.assets.some(a=>a.id===historyId && !a.deletedAt) && <form key={historyId} onSubmit={addValuation} aria-label="Record valuation" className="form-grid"><Field label="Value (₹)"><input name="value" required inputMode="decimal"/></Field><Field label="Date"><input name="asOf" type="date" required max={today()} defaultValue={today()}/></Field><Field label="Kind"><select name="kind"><option value="manual">Manual</option><option value="estimated">Estimated</option><option value="market">Observed market price</option></select></Field><Field label="Source"><input name="source" required defaultValue="user"/></Field><button className="btn" disabled={busy}>Record valuation</button></form>}
+      {historyLinked?<p className="muted">The investment ledger supplies this asset’s counted value. Update its price in Portfolio intelligence. Earlier manual values are retained here.</p>:data.assets.some(a=>a.id===historyId && !a.deletedAt) && <form key={historyId} onSubmit={addValuation} aria-label="Record valuation" className="form-grid"><Field label="Value (₹)"><input name="value" required inputMode="decimal"/></Field><Field label="Date"><input name="asOf" type="date" required max={today()} defaultValue={today()}/></Field><Field label="Kind"><select name="kind"><option value="manual">Manual</option><option value="estimated">Estimated</option><option value="market">Observed market price</option></select></Field><Field label="Source"><input name="source" required defaultValue="user"/></Field><button className="btn" disabled={busy}>Record valuation</button></form>}
       <div className="table-scroll"><table><thead><tr><th>Date</th><th>Value</th><th>Kind</th><th>Source</th></tr></thead><tbody>{history.map(v=><tr key={v.id}><td>{v.asOf}</td><td><Money value={v.value}/></td><td>{v.kind}</td><td>{v.source}</td></tr>)}</tbody></table></div><button className="btn secondary" onClick={()=>setHistoryId("")}>Close history</button>
     </Drawer>
     <Card title="Custom categories"><form className="row" onSubmit={addClass}><Field label="Category name"><input name="name" required/></Field><button className="btn" disabled={busy}>Add category</button></form></Card>

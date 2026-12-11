@@ -1,4 +1,4 @@
-import { parseRupeesString, toRupees, type BackupTable, type Paise } from "@wealth/domain";
+import { formatRupeesDecimal, parseRupeesString, toRupees, type BackupTable, type Paise } from "@wealth/domain";
 
 /**
  * Sheet specs: the human-readable Excel/CSV representation of each table.
@@ -33,8 +33,7 @@ const rupees = (p: unknown) => {
   // Excel retains 15 significant digits. Keep unusually large balances as
   // decimal text so a convenience export can still round-trip every paise.
   if (Math.abs(value) <= 999_999_999_999_999) return toRupees(value);
-  const exact = String(Math.abs(value)).padStart(3, "0");
-  return (value < 0 ? "-" : "") + exact.slice(0, -2) + "." + exact.slice(-2);
+  return formatRupeesDecimal(value);
 };
 const yes = (v: boolean) => (v ? "Y" : "");
 

@@ -113,6 +113,26 @@ export interface ImportBatch extends RecordMeta {
   log: string[];
 }
 
+/** Frozen evidence of what was counted at capture time, not historical replay. */
+export interface SnapshotAccount {
+  id: string;
+  name: string;
+  kind: "asset" | "liability";
+  classKey?: string;
+  value: Paise;
+  asOf?: IsoDate;
+}
+export interface SnapshotScope {
+  accounts: SnapshotAccount[];
+  totalAssets: Paise;
+  totalLiabilities: Paise;
+  netWorth: Paise;
+  byClass: Record<string,Paise>;
+}
+export interface SnapshotDetails {
+  household: SnapshotScope;
+  profiles: {id:string;name:string;scope:SnapshotScope}[];
+}
 export interface Snapshot extends RecordMeta {
   date: IsoDate;
   netWorth: Paise;
@@ -120,6 +140,18 @@ export interface Snapshot extends RecordMeta {
   totalLiabilities: Paise;
   byClass: Record<string, Paise>;
   completeness: number; // 0..1: share of assets that had a valuation
+  details?: SnapshotDetails; // optional on older captures
+}
+
+/** Append-only, user-reported historical household sheet cell. Never a live valuation. */
+export interface MonthlyObservation extends RecordMeta {
+  month: string;
+  subjectKey: string;
+  name: string;
+  kind: "asset" | "liability" | "category";
+  classKey?: string;
+  value: Paise;
+  supersedesId?: string;
 }
 
 export const BACKUP_TABLES = [
@@ -140,6 +172,7 @@ export const BACKUP_TABLES = [
   "portfolioLinks",
   "cashFlowRecords",
   "protectionPolicies",
+  "monthlyObservations",
 ] as const;
 export type BackupTable = (typeof BACKUP_TABLES)[number];
 
@@ -161,4 +194,5 @@ export type TableRecordMap = {
   portfolioLinks: PortfolioLink;
   cashFlowRecords: CashFlowRecord;
   protectionPolicies: ProtectionPolicy;
+  monthlyObservations: MonthlyObservation;
 };

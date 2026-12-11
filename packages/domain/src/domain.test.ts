@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
-import { formatInr, formatInrCompact, fromRupees, groupIndian, parseRupeesString, paise, roundPaise, uuidv7, validateOwnership } from "./index";
+import { formatInr, formatInrCompact, formatRupeesDecimal, fromRupees, groupIndian, parseRupeesString, paise, roundPaise, uuidv7, validateOwnership } from "./index";
 import type { Ownership } from "./index";
 
 describe("money", () => {
@@ -27,6 +27,13 @@ describe("money", () => {
         expect(fromRupees(p / 100)).toBe(p);
       }),
     );
+  });
+  it("round-trips exact decimal input across the whole paise range", () => {
+    expect(formatRupeesDecimal(paise(Number.MAX_SAFE_INTEGER))).toBe("90071992547409.91");
+    expect(parseRupeesString("90071992547409.92")).toBeNull();
+    fc.assert(fc.property(fc.maxSafeInteger(), value => {
+      expect(parseRupeesString(formatRupeesDecimal(paise(value)))).toBe(value);
+    }));
   });
 });
 

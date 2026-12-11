@@ -54,8 +54,9 @@ describe("Dexie schema upgrade", () => {
       importBatches: "id, fileHash", snapshots: "id, &date" },
     { investmentAccounts: "id, profileId", instruments: "id, &key", investmentEvents: "id, accountId, instrumentId, date, &[accountId+externalId]" },
     { investmentPrices: "id, instrumentId, date", holdingObservations: "id, accountId, instrumentId, date", portfolioLinks: "id, &assetId, &[accountId+instrumentId]" },
+    { cashFlowRecords: "id, date, mode, kind", protectionPolicies: "id, kind, endDate" },
   ];
-  it.each([1, 2, 3])("upgrades a real v%i store to v4 while preserving existing rows and indexes", async from => {
+  it.each([1, 2, 3, 4])("upgrades a real v%i store to v5 while preserving existing rows and indexes", async from => {
     const name = `upgrade-${++n}`;
     const old = new Dexie(name);
     versions.slice(0, from).forEach((stores, index) => old.version(index + 1).stores(stores));
@@ -73,11 +74,13 @@ describe("Dexie schema upgrade", () => {
       const current = new WealthDb(name);
       try {
         await current.open();
-        expect(current.verno).toBe(4);
-        expect(current.tables).toHaveLength(17);
+        expect(current.verno).toBe(5);
+        expect(current.tables).toHaveLength(18);
         for (const [table, row] of records) expect(await current.table(table).toArray()).toEqual([row]);
-        expect(await current.cashFlowRecords.count()).toBe(0);
-        expect(await current.protectionPolicies.count()).toBe(0);
+        expect(await current.cashFlowRecords.count()).toBe(from === 4 ? 1 : 0);
+        expect(await current.protectionPolicies.count()).toBe(from === 4 ? 1 : 0);
+        expect(await current.monthlyObservations.count()).toBe(0);
+        expect(current.monthlyObservations.schema.indexes.map(index => index.name)).toEqual(["month", "[month+subjectKey]"]);
         expect(await current.investmentEvents.where("[accountId+externalId]").equals(["account", "event"]).count()).toBe(from >= 2 ? 1 : 0);
       } finally { current.close(); }
     } finally { await old.delete(); }

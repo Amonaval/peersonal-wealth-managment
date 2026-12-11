@@ -5,7 +5,7 @@ income/expense tracking, wealth attribution, contextual investment education,
 statement import and retirement decisions. This is planning, not implemented
 functionality. Existing consumer-first rules and release gates remain.
 
-## D01 — Monthly money review (first)
+## D01 — Monthly money review (initial source delivered)
 One month-row, configurable asset/account columns, liabilities, household and
 economic-ownership profile views, consolidated net worth. Support category
 aggregates without invented account detail. Explicit dated observations only;
@@ -18,6 +18,62 @@ consumption expense totals, optional detail. Show change only between comparable
 captured periods; record coverage and date. Monthly totals and category details
 must be alternative representations or reconciled, never added twice.
 Deliver useful review before demanding transaction history.
+
+## D01B — Sheet-first editing and historical corrections (core source delivered)
+The sheet is the primary maintenance interface, not a read-only report plus
+forms. Desktop double-click, visible edit affordance, touch single-tap and
+keyboard Enter/Tab/Escape; preserve focus, exact rupee entry, blank vs zero,
+draft totals, discard and explicit atomic save. Rectangular Excel paste with
+preview, validation, no silent truncation or mixed-account writes. Add an
+account from the sheet using existing registry creation; no duplicate registry.
+Keep current balance editor as accessible fallback. Default category/month rows;
+optional transpose (assets as rows), account detail and configurable columns.
+
+Past-month entry is a first-class need: support explicitly dated user-reported
+balances and corrections, including missing historical months, loans and
+income/expenses. Design a versioned historical observation/revision model
+before writing; original captures remain immutable, corrected views clearly
+identified with provenance, dates and coverage. Never mutate today's balance
+or ledger from historical correction, infer historical ownership from current
+shares, fabricate trades, or silently overwrite linked valuation authority.
+Unknown historical ownership stays unassigned; household totals still useful.
+Review backup/migration, correction conflict, exact sums, duplicate prevention
+and cross-tab writes at a batched risk gate. Start with manual household
+historical records; expand ownership-aware corrections only when supported.
+Optional category-wise expenses in same workflow; quick total and detailed
+entries replace/reconcile, never add twice. Keep categories editable and
+grouped, not a mandatory exhaustive form.
+
+## D01C — Sheet-linked visual exploration (source delivered)
+One shared ECharts trend panel within Monthly Wealth Book, collapsed/on demand
+by default. Select categories or individual accounts from sheet headers or
+legend; compare multiple lines, date ranges, net worth, assets/debt and known
+cash-flow series. Full-screen expansion and chart-point navigation to a sheet
+month; same selected scope and canonical history. Offer absolute balances and
+relative balance change from a valid nonzero baseline (not investment returns);
+do not invent points, interpolate unknown periods or treat missing as zero.
+Keep units consistent and avoid mixing incomparable percentages and amounts.
+Use actual captures or explicitly corrected observations with source labels;
+show gaps and stale dates. No additional chart package or separate dashboard.
+
+## UX05 — Optional contextual tour and progressive disclosure
+After first useful result, offer a short skippable spotlight tour (3–5 steps):
+Home, My Money/monthly sheet, Explore and privacy/backup when relevant.
+Dim background around the focused target, concise explanation, Next/Back,
+Skip/Finish and keyboard Escape. Never block initial value or force a tour.
+Mobile anchors adapt, missing targets skipped, focus restored, screen-reader
+labels, reduced motion, scroll and resize handled; no hover-only interaction.
+Persist completion/dismissal locally, replay via Guide; no auto-repeating
+after upgrades or financial telemetry. Use existing Mantine primitives where
+possible; no new dependency by default. Optional first-use contextual hint
+for inline edits and charts, not a tooltip on every control.
+
+Advanced options stay inside the relevant journey (assumptions, detail,
+filters, export), not a global expert mode or duplicate navigation. Remove
+unused complexity when evidence supports removal; retain meaningful existing
+capability without exposing it by default. Basic workflow must remain
+complete and discoverable without advanced settings. No hiding essential
+assumptions, financial risks, save/undo, provenance or accessibility.
 
 ## D02 — Money movements
 One action from account to account, user-confirmed date and amount. Separate
@@ -68,9 +124,13 @@ Rough monthly entry remains fully supported; imported detail replaces/reconciles
 aggregate, not additive. Never classify an internal investment as consumption.
 
 ## Delivery gate
-Next implement D01 after user local review. D02 requires explicit accounting
+Review D01B locally; complete inline account creation/category expense refinement as needed, D01C next, then UX05 before D02.
+Tour content must reflect the stable sheet interaction. Small progressive
+disclosure improvements apply throughout, not a standalone feature expansion. D02 requires explicit accounting
 design and batched financial checks before D03 attribution claims. D04 can
 ship selectively once sources verified; D05 requires real format samples.
 Beta observations and consolidated Codex review continue in parallel with
 planning; no broad new modules or speculative integrations. No current tests
 run for this planning-only change.
+### Ongoing sheet usability refinement
+Reuse known values instead of repetitive monthly entry: copy an existing month into a target month as editable drafts, default missing-only and protect draft cells. Never silently copy cash flow, invent returns or imply verified balances. Prefer update-only-changed workflow, clear saved/unsaved states, human-readable inline errors and safe one-action confirmation. Next: one-click unchanged-balance review with explicit dates, compact per-row actions, in-sheet account creation and expense breakdown, then contextual tour. Do not add new global modes or duplicate screens.

@@ -23,6 +23,11 @@ minimal entry and taps, trust, useful context and effortless maintenance.
 Do not pursue engagement through artificial urgency, streaks, notifications or
 financial anxiety. Judge enhancements by user outcomes and observed friction,
 not feature count or session length.
+Prefer contextual progressive disclosure over a global advanced mode. Keep
+common workflows complete without advanced controls; retain essential caveats.
+Sheet editing must support keyboard and touch, review and safe historical
+correction. Optional tours follow first value, are skippable and replayable;
+no mandatory walkthrough or hover-only action.
 
 ## Mission-based delivery
 

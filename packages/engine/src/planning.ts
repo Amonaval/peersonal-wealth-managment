@@ -4,7 +4,7 @@ function amount(n:number){if(!Number.isSafeInteger(n)||n<0)throw new Error("Ente
 function positive(n:number){amount(n);if(n===0)throw new Error("Amount must be positive.");}
 function monthKey(s:string){if(!/^\d{4}-\d{2}$/.test(s)||!isInvestmentDate(s+"-01"))throw new Error("Invalid month.");return s;}
 export function validateCashFlow(r:Pick<CashFlowRecord,"name"|"kind"|"amount"|"category"|"date"|"mode"|"endDate"|"essential"|"source">){
- positive(r.amount);if(!r.name.trim()||!r.category.trim()||!r.source.trim()||!FLOW_KINDS.includes(r.kind)||!isInvestmentDate(r.date)||!["actual","monthly_plan"].includes(r.mode))throw new Error("Invalid cash flow details.");
+ if(r.mode==="actual"&&r.source==="monthly wealth book"&&["income","expense","tax","debt_payment"].includes(r.kind))amount(r.amount);else positive(r.amount);if(!r.name.trim()||!r.category.trim()||!r.source.trim()||!FLOW_KINDS.includes(r.kind)||!isInvestmentDate(r.date)||!["actual","monthly_plan"].includes(r.mode))throw new Error("Invalid cash flow details.");
  if(r.endDate&&(!isInvestmentDate(r.endDate)||r.endDate<r.date||r.mode!=="monthly_plan"))throw new Error("Invalid plan end date.");
 }
 export function validatePolicy(p:Pick<ProtectionPolicy,"name"|"kind"|"provider"|"cover"|"annualPremium"|"startDate"|"endDate"|"insured">){
@@ -15,6 +15,10 @@ export function validatePolicy(p:Pick<ProtectionPolicy,"name"|"kind"|"provider"|
 export function cashFlowMonth(records:CashFlowRecord[],month:string,mode:CashFlowRecord["mode"]){
  monthKey(month);
  const rows=records.filter(r=>!r.deletedAt&&r.mode===mode&&(mode==="actual"?r.date.slice(0,7)===month:r.date.slice(0,7)<=month&&(!r.endDate||r.endDate.slice(0,7)>=month)));
+ for(const kind of ["income","expense","tax","debt_payment"] as const){
+  const group=rows.filter(r=>r.kind===kind);
+  if(mode==="actual"&&group.some(r=>r.source==="monthly wealth book")&&group.length>1)throw new Error("Monthly total overlaps detailed "+kind+" entries. Reconcile them before calculating.");
+ }
  let income=paise(0),expense=paise(0),tax=paise(0),debt=paise(0),investment=paise(0),withdrawal=paise(0),essential=paise(0);
  const categories=new Map<string,Paise>();
  for(const r of rows){validateCashFlow(r);switch(r.kind){
