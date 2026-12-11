@@ -103,12 +103,20 @@ export function MonthlyBook({confirmLeave,onRecords,onFlows,onSave}:{confirmLeav
   projectedPast.set(month,changes.length?historicalView(s,data.observations,month,changes):base);
  }
  const summaries=new Map(months.map(m=>[m,totals(m)]));
- // Corrected/category-only history does not prove identical account coverage.
- const period=(month:string)=>{
-  const s=captures.get(month);
-  const revised=!selected&&(data!.observations.some(o=>!o.deletedAt&&o.month===month)||drafts.some(d=>d.month===month&&!d.key.startsWith("flow:")));
-  if(month===currentMonth)return {scope:liveScope,complete:!drafts.some(d=>d.month===month&&!d.key.startsWith("flow:"))&&n.completeness.ratio===1&&!n.completeness.unowned.length&&!n.completeness.stale.length&&!n.completeness.staleLiabilities.length&&!n.portfolioIssues.length};
-  return {scope:historicalScope(s),complete:!!s&&s.completeness===1&&!revised&&!selected};
+ // Compare the projected recorded accounts, not a category total or an unedited capture.
+ const period=(month:string):{scope:SnapshotScope|undefined;complete:boolean}=>{
+  const s=captures.get(month), t=summaries.get(month);
+  if(!t||t.net===null)return {scope:undefined,complete:false};
+  if(month===currentMonth)return {
+   scope:{...liveScope,netWorth:t.net,totalAssets:t.assets??paise(0),totalLiabilities:t.debt??paise(0),byClass:t.byClass,
+    accounts:liveScope.accounts.map(a=>({...a,value:draftValue(month,a.kind+":"+a.id,a.value)!}))},
+   complete:n.completeness.ratio===1&&!n.completeness.unowned.length&&!n.completeness.stale.length&&!n.completeness.staleLiabilities.length&&!n.portfolioIssues.length
+  };
+  if(selected)return {scope:undefined,complete:false};
+  const h=projectedPast.get(month);
+  if(!h||h.categoryOverrides.size||h.totalDebt||s&&s.completeness!==1)return {scope:undefined,complete:false};
+  return {scope:{accounts:[...h.cells.values()].flatMap(c=>c.kind==="category"?[]:[{id:c.subjectKey.slice(c.kind.length+1),kind:c.kind,name:c.name,classKey:c.classKey,value:c.value}]),
+   totalAssets:h.totalAssets,totalLiabilities:h.totalLiabilities,netWorth:h.netWorth,byClass:h.byClass},complete:true};
  };
  matrix=months.map(month=>{
   const t=summaries.get(month)!,s=captures.get(month),past=month!==currentMonth;
@@ -116,8 +124,7 @@ export function MonthlyBook({confirmLeave,onRecords,onFlows,onSave}:{confirmLeav
   const corrected=past&&(data!.observations.some(o=>o.month===month)||drafts.some(d=>d.month===month&&!d.key.startsWith("flow:")));
   const current=period(month),previous=period(priorMonth(month));
   const change=comparableChange(current.scope,previous.scope,current.complete,previous.complete);
-  const missingFlows=selected?[]:flowKinds.filter(k=>draftValue(month,"flow:"+k,original(month,"flow:"+k))===null).map(k=>flowLabels[k]);
-  const note=(past?!selected&&corrected?"Reported / revised":s?s.date:"Not recorded":"Live · "+today())+(change===null?" · Change unavailable":"")+(missingFlows.length?" · Surplus needs "+missingFlows.join(", "):"");
+  const note=(past?!selected&&corrected?"Reported / revised":s?s.date:"Not recorded":"Live · "+today())+(change===null?" · Change unavailable":"");
   return {id:month,label:month,note,cells:fields.map(key=>{
    let v:Paise|null=null,editable=false;
    if(key==="total:assets")v=t.assets;
@@ -171,7 +178,14 @@ export function MonthlyBook({confirmLeave,onRecords,onFlows,onSave}:{confirmLeav
  {customize&&<Group>{available.map(k=><Checkbox key={k} label={label(k)} checked={shown.includes(k)} onChange={e=>{if(grid.current?.flush()!==false)setColumns(e.currentTarget.checked?[...shown,k]:shown.filter(x=>x!==k));}}/>)}<Button variant="subtle" onClick={()=>{if(grid.current?.flush()!==false)setColumns(null);}}>Default columns</Button></Group>}
  {error&&<Alert color="red" role="alert" title="Changes not saved" withCloseButton onClose={()=>setError("")}>{error}</Alert>}
  <div ref={sheetHost}><SheetGrid ref={grid} onBeginEdit={beginEdit} onActiveChange={setActiveCell} headers={headers} rows={matrix} onEdit={queue} dirty={dirty} onError={setError} disabled={busy||review}/></div>
- <Text size="xs" c="dimmed">* Change is shown only for consecutive periods with matching known account coverage; corrected household months, profile history, missing or stale live balances and category-only captures cannot establish that comparison. Recorded balance change is not investment return. Surplus needs income, living expenses, additional tax and loan payments (record 0 only when known). Past edits are reported observations, not changes to original captures. Paste an Excel range starting at an editable cell; blank pasted cells leave values unchanged.</Text>
+ <Text size="xs" c="dimmed">* Change compares matching recorded account identities in consecutive months, including account-level corrections and drafts. Category overrides, profile history and missing or stale live balances cannot establish comparable coverage. Matching records do not prove all household money is recorded. Recorded balance change is not investment return. Past edits do not alter original captures. Paste an Excel range starting at an editable cell; blanks leave values unchanged.</Text>
+ {!selected&&<><Text size="xs" c="dimmed">Surplus needs income, living expenses, additional tax and loan payments (record 0 only when known).</Text>{originalRows.filter(r=>r.id===currentMonth).map(r=>{
+  const missing=flowKinds.filter(k=>draftValue(r.id,"flow:"+k,original(r.id,"flow:"+k))===null);
+  return missing.length?<Text key={r.id} size="xs" c="dimmed">{r.id} · Surplus needs {missing.map(k=>flowLabels[k]).join(", ")}</Text>:null;
+ })}<details><summary>Reporting coverage by month</summary>{originalRows.map(r=>{
+  const missing=flowKinds.filter(k=>draftValue(r.id,"flow:"+k,original(r.id,"flow:"+k))===null);
+  return <Text key={r.id} size="xs">{r.id} · {r.note}{missing.length?" · Surplus needs "+missing.map(k=>flowLabels[k]).join(", "):" · Surplus inputs recorded"}</Text>;
+ })}</details></>}
  {(drafts.length>0||activeCell)&&<Group justify="space-between" className="sheet-save"><Text size="sm" fw={600}>{drafts.length} unsaved cells{activeCell?" · editing":""}</Text><Group gap="xs"><Button variant="subtle" onClick={discard} disabled={busy}>Discard</Button><Button onClick={()=>{if(grid.current?.flush()!==false)setReview(true);}} disabled={busy}>Review & save</Button></Group></Group>}
  </Stack></Paper>
  <SheetTrends rows={originalRows} fields={fields.map(key=>({key,label:label(key)}))} onMonth={jumpMonth}/>

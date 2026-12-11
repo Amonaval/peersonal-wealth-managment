@@ -1,6 +1,6 @@
 import { paise, type Asset, type AssetClassDef, type Paise, type SnapshotScope } from "@wealth/domain";
 
-/** Only known quick-setup aggregates are candidates; never infer a duplicate or deduct it. */
+/** Only explicitly identified aggregates are candidates; never infer a duplicate or deduct it. */
 export function startingBalanceOverlaps(assets: Asset[], classes: AssetClassDef[], classKey: string) {
   const byKey = new Map(classes.map(c => [c.key, c]));
   function root(key: string): string {
@@ -13,7 +13,12 @@ export function startingBalanceOverlaps(assets: Asset[], classes: AssetClassDef[
     }
     return key;
   }
-  return assets.filter(a => !a.deletedAt && a.tags.includes("quick-setup") && root(a.classKey) === root(classKey));
+  return assets.filter(a => !a.deletedAt && (a.tags.includes("quick-setup") || a.tags.includes("aggregate-balance")) && root(a.classKey) === root(classKey));
+}
+
+/** Other active, unlinked same-class manual assets may overlap a proposed link. */
+export function portfolioOverlapCandidates(assets: Asset[], linkedAssetIds: ReadonlySet<string>, selected: Asset) {
+  return assets.filter(a=>!a.deletedAt && a.id!==selected.id && !linkedAssetIds.has(a.id) && a.classKey===selected.classKey);
 }
 
 /** A change is meaningful only with comparable known account coverage. */

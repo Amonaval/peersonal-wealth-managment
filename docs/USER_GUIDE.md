@@ -105,3 +105,11 @@ Normal entry and review are unchanged. If a save would overflow the supported ho
 In a clean synthetic workspace, use quick setup with ₹50,000 Bank savings. Open **My Money → Assets & liabilities → Add asset**, select Cash & bank and enter ₹1,000. The form warns that the starting balance may already include it. Save without confirmation should be rejected. If the new money is truly separate, check the acknowledgement and save; after reload Home should show ₹51,000. If the amount was already included, close the form and use **Update balances → Split starting balance** when eligible instead of adding it twice.
 
 Open **My Money → Monthly Wealth Book**. Change is blank when consecutive periods cannot demonstrate matching recorded account coverage. The row note explains unavailable change and lists missing income/expense/tax/loan inputs when surplus cannot be calculated. Record known zero explicitly. The chart still shows recorded balances, not a comparable performance series. See [SEC01B mission](missions/SEC01B_FINANCIAL_CLARITY.md).
+
+## SEC01B follow-up — Recorded coverage, aggregate tags and stale review
+
+In Assets & liabilities, add the tag `aggregate-balance` to a manually maintained combined balance. Subsequent additions in its root category require acknowledgement that they are separate money. Quick-setup totals behave the same. When linking an investment in Portfolio intelligence, the confirmation names the selected asset and other unlinked manual records of the same class; cancel if they may represent the same holdings. Nothing is deducted automatically.
+
+Monthly Wealth Book Change compares consecutive recorded account identities, including explicit account-level corrections/drafts; it remains unavailable for mismatched coverage, category overrides, incomplete/stale live records and historical profiles. This is not investment performance or proof of full household coverage. Open Reporting coverage by month under the grid for missing surplus inputs in either orientation. The sticky month column is narrower on phones.
+
+If a record changed since review, reopen the form and review it; updates, archive and restore compare the reviewed record contents as well as its version. Try normal save and cancel paths with sample data. See [follow-up mission](missions/SEC01B2_REVIEW_AND_COVERAGE.md).

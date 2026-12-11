@@ -1,5 +1,7 @@
 # Project status
 
+[SEC01B follow-up](missions/SEC01B2_REVIEW_AND_COVERAGE.md): recorded-account comparison including drafts, compact mobile reporting notes, manual aggregate tags, reviewed full-record state and portfolio link confirmation. Prior CI 48803772139: all static/unit/build gates passed, 34/36 browser cases; two corrective changes authored, rerun pending. See [user guide](USER_GUIDE.md).
+
 [SEC01B first slice](missions/SEC01B_FINANCIAL_CLARITY.md): add-asset overlap acknowledgment, conservative monthly change coverage and missing surplus inputs; regressions authored, full CI pending. See [user guide](USER_GUIDE.md). Further overlap and concurrency work remains open.
 
 Mission handoffs: [BRAND01](missions/BRAND01_SWADHAN.md) · [SEC01A](missions/SEC01A_FINANCIAL_INTEGRITY.md) · [User guide](USER_GUIDE.md). Consolidated on a fresh branch; original refs retained. SEC01A CI 48800670163 passed static and fixture checks, 159/160 unit cases; failure was old error wording, corrected in consolidated commit. Full rerun pending.

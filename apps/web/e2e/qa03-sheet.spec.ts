@@ -114,7 +114,9 @@ test("account copy protects drafts and leaves loan subtotals derived; paste and 
   await page.getByRole("button", { name: "Default columns", exact: true }).click();
   await expect(page.getByRole("rowheader", { name: "Fixed deposits", exact: true })).toBeVisible();
   await expect(cell(page, prior, "Change*", false)).toHaveText("—");
+  // Both projected months contain the same three individually reported accounts.
   await expect(cell(page, current, "Change*", false)).toHaveText("₹6,000.07");
+  await expect(cell(page, older, "Change*", false)).toHaveText("—");
   await page.getByRole("button", { name: "Show chart" }).click();
   await expect(page.getByRole("img", { name: "Monthly wealth book balance trends" })).toBeVisible();
   await page.getByText("Relative change", { exact: true }).click();
@@ -250,6 +252,7 @@ test.describe("touch layout", () => {
     const { current } = await months(page);
     await bookButton(page).tap();
     await page.getByText("Accounts", { exact: true }).tap();
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
     await cell(page, current, "Bank savings").tap();
     await editor(page, current, "Bank savings").fill("0");
     await page.getByRole("button", { name: "Apply", exact: true }).tap();

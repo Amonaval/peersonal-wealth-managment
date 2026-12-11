@@ -97,3 +97,22 @@ describe("backupNudge", () => {
     expect(backupNudge("2026-01-01T00:00:00Z", now, 10)).toBe("strong");
   });
 });
+
+
+it("rejects full-record reviewed writes after replacement reuses the version", async () => {
+  const repo = createRepos(db, clock).assets;
+  const a = await repo.create({name:"Reviewed",classKey:"cash",currency:"INR",liquidity:"liquid",tags:[]});
+  const replacement={...a,name:"Restored at same version"};
+  await db.assets.put(replacement);
+  await expect(repo.update(a.id,{name:"Wrong"},a)).rejects.toThrow(/changed since review/);
+  await expect(repo.remove(a.id,a)).rejects.toThrow(/changed since review/);
+  expect(await repo.get(a.id)).toEqual(replacement);
+  await repo.remove(a.id,replacement);
+  const archived=(await repo.get(a.id))!;
+  const different={...archived,name:"Different archived record"};
+  await db.assets.put(different);
+  await expect(repo.restore(a.id,archived)).rejects.toThrow(/changed since review/);
+  expect(await repo.get(a.id)).toEqual(different);
+  await repo.restore(a.id,different);
+  expect((await repo.get(a.id))?.deletedAt).toBeNull();
+});

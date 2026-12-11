@@ -87,3 +87,32 @@ test("starting balance overlap requires explicit review before adding separate m
   await page.reload();
   await expect(page.getByTestId("net-worth")).toHaveText("₹51,000");
 });
+
+
+test("manual aggregate tag triggers overlap review for a later asset", async ({page})=>{
+  await page.setViewportSize({width:1440,height:960});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Skip for now",exact:true}).click();
+  await navigate(page,"Assets & liabilities");
+  await page.getByRole("button",{name:"Add asset",exact:true}).click();
+  let form=page.getByRole("form",{name:"Add asset"});
+  await form.getByLabel("Asset name").fill("Combined bank balances");
+  await form.getByLabel("Asset class").selectOption("cash");
+  await form.getByLabel("Current value").fill("50000");
+  await form.getByLabel("Tags (comma-separated)").fill("aggregate-balance");
+  await form.getByRole("button",{name:"Add asset"}).click();
+  await expect(page.getByRole("cell",{name:"Combined bank balances",exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Add asset",exact:true}).click();
+  form=page.getByRole("form",{name:"Add asset"});
+  await form.getByLabel("Asset name").fill("Separate savings");
+  await form.getByLabel("Asset class").selectOption("cash");
+  await form.getByLabel("Current value").fill("1000");
+  await expect(form.getByText(/An aggregate balance may already include this asset: Combined bank balances/)).toBeVisible();
+  await form.getByRole("button",{name:"Add asset"}).click();
+  await expect(page.getByRole("dialog").getByText(/review possible overlap with a starting balance/i)).toBeVisible();
+  await form.getByLabel("This is separate money, not included in the starting balances").check();
+  await form.getByRole("button",{name:"Add asset"}).click();
+  await expect(page.getByRole("cell",{name:"Separate savings",exact:true})).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId("net-worth")).toHaveText("₹51,000");
+});
