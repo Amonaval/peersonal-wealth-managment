@@ -1,5 +1,16 @@
 # Consumer-first product direction (approved December 2026)
 
+## Current execution priority (December 12, 2026)
+
+Follow [the active roadmap](ROADMAP.md): QA05 → GROW01A → GROW01B → WOW01 →
+GROW02A → BETA01. Earlier UX02–UX05 sections below are delivered capability
+history and design constraints, not a new implementation queue. Improve the
+existing welcome, quick setup, isolated Playground, Home and question-led
+Explore rather than rebuild them. D02B/D02C, new accounting architecture and
+v6 migration remain deferred. No mandatory login, cloud sync, backend or
+speculative infrastructure. Invite initial users as soon as a stable meaningful
+consumer experience is available; use feedback before expanding scope.
+
 ## Product promise
 Understand your money today, take the next useful step, and explore your future.
 Designed first for Indian households with limited financial knowledge and modest
@@ -114,7 +125,7 @@ backup/settings/advanced access. Keep old capabilities accessible without
 duplicating them. No history chart until real dated captures exist. Preserve
 masking and all existing workflows; measure task completion and navigation.
 
-## UX02C — Visual wealth exploration and direct navigation (active)
+## UX02C — Visual wealth exploration and direct navigation (delivered scope)
 The dashboard should be a comprehensive overview, not an onboarding screen or
 an exhaustive analytics wall. At a glance: recorded net worth, assets vs debt,
 available money, asset mix and actual dated progress when available. One
@@ -149,7 +160,7 @@ table parity, masking, small viewport and no fabricated history. Review actual
 screenshots and device performance. No new financial engines or primary destinations. Direct grouped menu shortcuts
 are the approved refinement; mobile retains four bottom destinations.
 
-## UX03 — Reduce ongoing effort (active)
+## UX03 — Reduce ongoing effort (delivered scope)
 Quick edit of recorded balance, spreadsheet-like bulk entry, explicit review,
 and one actual holdings importer after redacted sample files arrive. Existing
 Excel preview remains accessible directly from the registry. Preview and reconcile
@@ -176,7 +187,7 @@ backup/recovery and mobile performance. Verified reference data is a separate
 demand-led task with sourcing and human sign-off.
 
 ## Frozen backlog
-M07B–M09 expansion, new calculators, goals/rebalancing systems, AI, cloud,
+D02B/D02C, M07B–M09 expansion, new calculators, goals/rebalancing systems, AI, cloud,
 family permissions, live prices, international support and journals are
 opportunities, not commitments. No work unless explicitly reprioritized after
 evidence. Existing advanced functionality is retained, not advertised first.

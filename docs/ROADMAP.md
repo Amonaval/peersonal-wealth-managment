@@ -1,17 +1,68 @@
 # Roadmap
 
-## Next delivery sequence (December 2026)
+## Active delivery sequence — consumer first (December 12, 2026)
 
-Main remains the integration baseline. The active swadhan-integrity branch contains BRAND01, SEC01A/B/B2, D01D, DEP01 + REL01, D01E + UX05, SEC02 and D02A design. Source implementation does not imply passed verification. See [status](PROJECT_STATUS.md) and individual mission records. Next: consolidate Codex verification and independent financial/security review; address all failures before merge. Complete hosted smoke and physical-device checks (DEP01), then BETA01 usability and review [D02A](missions/D02A_MONEY_MOVEMENT_ARCHITECTURE.md). D02B1/B2 atomic transfer implementation only after approval, then D02C integrations, D03 insights/retirement, D04 knowledge and D05 reconciliation. Deferred modules remain subject to evidence.
+**QA05 → GROW01A → GROW01B → WOW01 → GROW02A → BETA01.** This is the approved
+execution order and supersedes earlier conflicting sequencing in this repository.
+No implementation mission starts without the owner's instruction.
 
-## Active direction — consumer first
-[Consumer-first product contract and detailed work plan](CONSUMER_FIRST.md)
-supersedes the expansion sequence below. Priorities: close M07A gates and
-merge stable baseline (done); UX02A first value (CI green); UX02B home/navigation (CI green);
-UX02C interactive dashboard charts, drill-down and direct grouped navigation (source delivered); UX03 easier updates/import (source delivered, verification pending);
-UX04 question-led exploration (source delivered); [consumer depth roadmap](CONSUMER_DEPTH_ROADMAP.md) (D01 initial monthly review delivered; D01B sheet-first editing and historical correction source delivered (follow-up entry refinements pending); D01C linked charts (source delivered); UX05 optional contextual tour; then D02–D05 money movements, attribution/retirement, verified contextual knowledge, statement reconciliation); novice beta and consolidated review; release readiness.
-One mission at a time with review. No new financial modules. M07B–M09 and
-P3 are frozen opportunity backlog, not delivery commitments.
+- **QA05 — integration and release:** the six Codex corrective commits are
+  remotely present on swadhan-integrity at b93aafb4 (15 commits ahead of main
+  0966aee at inspection); PR #4 was open and mergeable, not approved or merged.
+  No remote checks were reported for b93aafb4; the previous run on 4f86964 failed.
+  Run Quality gates manually on the final candidate, verify hosted security
+  headers on /, /sw.js and /manifest.webmanifest, candidate smoke, actual
+  two-build PWA update/cancel, rollback and physical-device checks. Resolve
+  critical security, data loss and primary-workflow blockers only. Merge after
+  approval and required gates; branch future development from verified main.
+  Preserve the [Codex evidence](reviews/SWADHAN_INTEGRITY_VERIFICATION.md);
+  no repeat architecture review. Schema stays v5.
+- **GROW01A — first impression and acquisition:** improve the existing
+  FirstValue welcome, not a separate marketing application. One clear promise,
+  benefit-led copy, clearly labelled illustrative preview, one primary action
+  and secondary sample/question entry; accessible mobile layout, local-storage
+  and backup disclosure, returning users bypass welcome. Reuse existing routes;
+  no auth, backend, tracking or new engine. Test personal/sample/skip/returning
+  paths and narrow viewport. Target comprehension within 10 seconds, not a claim.
+- **GROW01B — activation:** streamline the existing quick-setup preview and
+  explicit save, then hand off naturally to Home or a decision tool. Make an
+  immediately usable isolated sample the secondary path, retain the Rao family
+  and its activities for optional depth. Prefer fewer required inputs and
+  progressive disclosure; never conflate unknown with zero, silently persist
+  monthly preview data or copy sample records to personal workspace. Test
+  save/reload, cancel, missing/zero/negative values, sample isolation and mobile.
+  Target first useful personal result within 60 seconds and example within 15.
+- **WOW01 — personal financial clarity:** enhance Overview, using its canonical
+  wealth/coverage, accessible money, monthly records and allocation. Answer
+  what I have/owe, what I can access, and one useful next step. Show a cash
+  cushion only when relevant recorded inputs and scope support it; separate
+  actual from plan and incomplete data, respect masking, avoid composite scores
+  or fabricated trends/returns. Reuse existing charts and navigation; test
+  sparse, debt-only, populated, masked and missing-data cases. No new engine
+  or accounting model by default.
+- **GROW02A — discover decisions:** question-led routes to existing FD,
+  loan prepayment, property and retirement experiences; simple result/assumptions
+  first, advanced controls on demand, no duplicated calculators or automatic
+  copying of personal records. Start with the highest-friction existing paths.
+- **BETA01 — early-user feedback:** invite 5–10 consenting users once the
+  first meaningful consumer journey is stable (do not wait for every later
+  mission). Observe unaided first value, comprehension, completion, update
+  effort, trust and voluntary return. No financial telemetry; prioritize
+  demonstrated friction. Review public distribution compliance and release gates.
+
+Then prioritize WOW02A, WOW02B, public financial tools, sharing,
+privacy-conscious analytics, financial goals, major life decisions, investment
+intelligence lite and monthly retention. Scope these using user evidence, not
+as an automatic commitment to new modules. Optional OAuth and encrypted cloud
+backup are demand-driven future capabilities.
+
+D02A is retained as reviewed design evidence only. D02B, D02C and any v6
+migration are deferred; no new accounting architecture, mandatory authentication,
+cloud sync or dedicated backend. Existing financial features remain available.
+The [consumer contract](CONSUMER_FIRST.md) and [depth backlog](CONSUMER_DEPTH_ROADMAP.md)
+supply constraints, not a competing execution order. One cohesive commit per
+mission; concise guide/status/mission records and affected codebase docs.
+See [status](PROJECT_STATUS.md) for actual verification.
 
 ## Historical scope and deferred opportunities
 

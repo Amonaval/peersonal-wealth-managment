@@ -9,6 +9,23 @@ The headed Rao family run passed seven cases. D02A remains a design proposal.
 The public Vercel origin returns none of the configured security headers tested.
 Candidate hosted verification and owner approval remain pending.
 
+## Current execution baseline (December 12, 2026)
+
+Remote inspection: swadhan-integrity at b93aafb4 contains all six corrective
+commits after 4f86964; main at 0966aee is 15 commits behind. PR #4 was open,
+mergeable, with no submitted review; no remote checks were reported on the
+verified tip. Previous remote CI on 4f86964 failed. Quality gates does not
+trigger on ordinary PR synchronization; manually dispatch on final candidate.
+Hosted security headers, smoke, actual two-build update, rollback and
+physical-device checks remain pending. No merge or deployment was performed.
+
+Approved next sequence: QA05 → GROW01A → GROW01B → WOW01 → GROW02A → BETA01.
+See [roadmap](ROADMAP.md) for bounded scope. D02A is reviewed design only;
+D02B/D02C, schema migration and additional architecture are deferred. The
+documentation-only priority update introduces no runtime changes. Historical
+handoffs below preserve earlier test states; the independent review above
+supersedes conflicting local verification and next-step statements.
+
 ## Historical mission handoffs
 
 [D02A](missions/D02A_MONEY_MOVEMENT_ARCHITECTURE.md): proposed event/observed-balance authority, atomic transfer and reversal contracts, ownership, reconciliation and v6 migration gates. Design only; no runtime or schema changes. D01E, SEC02 and earlier branch verification still outstanding. Next: consolidated Codex review before D02B or merge.
