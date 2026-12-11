@@ -11,6 +11,34 @@ Candidate hosted verification and owner approval remain pending.
 
 ## Current execution baseline (December 12, 2026)
 
+PR #4 merged at f005fee; the final integrity branch CI on d17b8b7 passed
+(run 48855521932). Main push CI 48870098578 subsequently passed.
+The owner authorized the next mission. Hosted QA05 security-header, smoke,
+two-build PWA, rollback and physical-device evidence is still unconfirmed in
+this session and remains required before broader distribution.
+
+[GROW01A](missions/GROW01A_WELCOME.md): benefit-led responsive welcome,
+isolated illustrative preview and direct question entry to the existing
+Explore hub; personal save and Playground paths unchanged in that mission.
+Full CI on 70bfd157 passed (run 48870817746, all quality steps successful).
+Physical-device and novice visual review remain unmeasured.
+
+[GROW01B](missions/GROW01B_ACTIVATION.md): live unsaved starting-balance
+preview, in-session draft retention, exact save review and direct sample
+Home from welcome. Existing save, database and Playground isolation contracts
+unchanged. Full CI passed on 9b657b9 (48872043215).
+
+[WOW01](missions/WOW01_HOME_INSIGHTS.md): read-only Home insight cards,
+planned-outgo cash coverage with scope/data gates, same-view operating
+surplus when all inputs are recorded, contextual next action. Unit and
+production browser regression authored. First candidate a0bdd64 passed static,
+unit and build gates; 44/45 Chromium tests passed, with budget drawer timeout
+(run 48873588454); audit skipped. Consolidated review fixes and fresh CI pending.
+See [consumer review](reviews/CONSUMER_MILESTONE_REVIEW.md). Continue on swadhan-consumer / PR #5. Next: consolidated consumer
+review/release, GROW02A, BETA01.
+
+### Historical pre-merge inspection
+
 Remote inspection: swadhan-integrity at b93aafb4 contains all six corrective
 commits after 4f86964; main at 0966aee is 15 commits behind. PR #4 was open,
 mergeable, with no submitted review; no remote checks were reported on the

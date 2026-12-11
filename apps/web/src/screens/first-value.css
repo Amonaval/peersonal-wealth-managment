@@ -15,3 +15,50 @@
   .first-run-page { align-items: flex-start; padding: 16px; }
   .first-run-card { padding: 20px; }
 }
+
+/* GROW01A: a lightweight, honest preview; no chart bundle or stored example. */
+.welcome-wrap { width: min(100%, 940px); }
+.welcome-card { padding: clamp(20px, 4vw, 36px); }
+.welcome-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 44px); align-items: center; }
+.welcome-intro, .welcome-preview { min-width: 0; }
+.welcome-benefits { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-size: var(--mantine-font-size-sm); }
+.welcome-benefits li { display: flex; align-items: flex-start; gap: 10px; }
+.welcome-benefits svg { flex: none; color: var(--mantine-primary-color-filled); }
+.welcome-preview { padding: clamp(16px, 3vw, 24px); border: 1px solid var(--mantine-color-default-border); border-radius: var(--mantine-radius-lg); background: var(--mantine-color-default); }
+.welcome-example-label { font-size: var(--mantine-font-size-xs); color: var(--mantine-color-dimmed); border: 1px solid var(--mantine-color-default-border); border-radius: 999px; padding: 3px 9px; }
+.welcome-net-worth { font-size: clamp(1.85rem, 4vw, 2.7rem); line-height: 1.25; font-weight: 700; letter-spacing: -.035em; font-variant-numeric: tabular-nums; margin: 4px 0 18px; }
+.welcome-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.welcome-metrics > div { background: var(--mantine-color-body); border: 1px solid var(--mantine-color-default-border); border-radius: var(--mantine-radius-md); padding: 10px; }
+.welcome-allocation { display: flex; height: 12px; border-radius: 999px; overflow: hidden; gap: 2px; }
+.welcome-allocation span:first-child { flex: 1; background: #0d9488; }
+.welcome-allocation span:last-child { flex: 2; background: #3b82f6; }
+.welcome-legend { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; margin-top: 12px; align-items: center; }
+.welcome-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; }
+.welcome-dot.cash { background: #0d9488; }
+.welcome-dot.deposits { background: #3b82f6; }
+.welcome-trust { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--mantine-color-default-border); }
+@media (max-width: 720px) {
+  .welcome-wrap { width: min(100%, 500px); }
+  .welcome-layout { grid-template-columns: minmax(0, 1fr); }
+  .welcome-card { padding: 18px; }
+}
+
+/* GROW01B: keep preview, review and optional data visibly distinct. */
+.first-run-empty-result, .first-run-monthly-preview { padding: 12px; border: 1px solid var(--mantine-color-default-border); border-radius: var(--mantine-radius-md); }
+.first-run-review { margin: 0; padding: 4px 12px; border: 1px solid var(--mantine-color-default-border); border-radius: var(--mantine-radius-md); }
+.first-run-review > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 9px 0; font-size: var(--mantine-font-size-sm); }
+.first-run-review > div + div { border-top: 1px solid var(--mantine-color-default-border); }
+.first-run-review dt { overflow-wrap: anywhere; }
+.first-run-review dd { margin: 0; font-weight: 650; text-align: right; overflow-wrap: anywhere; }
+@media (max-width: 400px) {
+  .first-run-review > div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .first-run-review dd { text-align: left; }
+}
+
+/* Consumer review: Mantine's inner label otherwise stays nowrap and clips. */
+.first-run-wrap .mantine-Button-root { white-space: normal; min-height: 44px; height: auto; padding-block: 9px; }
+.first-run-wrap .mantine-Button-label { white-space: normal; overflow: visible; text-overflow: unset; line-height: 1.3; }
+@media (max-width: 480px) {
+  .welcome-actions .mantine-Button-root { padding-inline: 10px; }
+  .welcome-intro { gap: 12px; }
+}

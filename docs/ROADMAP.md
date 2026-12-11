@@ -6,7 +6,10 @@
 execution order and supersedes earlier conflicting sequencing in this repository.
 No implementation mission starts without the owner's instruction.
 
-- **QA05 — integration and release:** the six Codex corrective commits are
+- **QA05 — integration merged; hosted release checks still unconfirmed:**
+  PR #4 merged at f005fee; integrity CI on d17b8b7 passed. Main push CI passed
+  (48870098578). The owner authorized GROW01A; hosted release evidence
+  remains required before wider distribution. Historical inspection: the six Codex corrective commits are
   remotely present on swadhan-integrity at b93aafb4 (15 commits ahead of main
   0966aee at inspection); PR #4 was open and mergeable, not approved or merged.
   No remote checks were reported for b93aafb4; the previous run on 4f86964 failed.
@@ -17,14 +20,14 @@ No implementation mission starts without the owner's instruction.
   approval and required gates; branch future development from verified main.
   Preserve the [Codex evidence](reviews/SWADHAN_INTEGRITY_VERIFICATION.md);
   no repeat architecture review. Schema stays v5.
-- **GROW01A — first impression and acquisition:** improve the existing
+- **GROW01A — first impression and acquisition (CI passed):** improve the existing
   FirstValue welcome, not a separate marketing application. One clear promise,
   benefit-led copy, clearly labelled illustrative preview, one primary action
   and secondary sample/question entry; accessible mobile layout, local-storage
   and backup disclosure, returning users bypass welcome. Reuse existing routes;
   no auth, backend, tracking or new engine. Test personal/sample/skip/returning
   paths and narrow viewport. Target comprehension within 10 seconds, not a claim.
-- **GROW01B — activation:** streamline the existing quick-setup preview and
+- **GROW01B — activation (CI passed):** streamline the existing quick-setup preview and
   explicit save, then hand off naturally to Home or a decision tool. Make an
   immediately usable isolated sample the secondary path, retain the Rao family
   and its activities for optional depth. Prefer fewer required inputs and
@@ -32,7 +35,7 @@ No implementation mission starts without the owner's instruction.
   monthly preview data or copy sample records to personal workspace. Test
   save/reload, cancel, missing/zero/negative values, sample isolation and mobile.
   Target first useful personal result within 60 seconds and example within 15.
-- **WOW01 — personal financial clarity:** enhance Overview, using its canonical
+- **WOW01 — personal financial clarity (review fixes delivered; CI pending):** enhance Overview, using its canonical
   wealth/coverage, accessible money, monthly records and allocation. Answer
   what I have/owe, what I can access, and one useful next step. Show a cash
   cushion only when relevant recorded inputs and scope support it; separate
