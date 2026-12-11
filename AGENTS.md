@@ -35,12 +35,28 @@ Inspect the current remote HEAD and local changes. Prefer one cohesive mission
 commit. Use a small number of independently verifiable commits when a mission
 spans distinct batches. Preserve unrelated work and never force-push. Use the
 pinned toolchain and frozen install when running checks. User reviews each
-mission locally. Do not routinely run full checks, browser suites or CI for
-small edits or every push; batch verification at substantial risk/mission
-boundaries, explicit review requests or release/Codex review. Keep targeted
-tests for new financial invariants and fix known defects. Full CI runs on main
-push, PR ready-for-review, or manual dispatch, not ordinary draft commits.
+mission locally. Batch verification across the edits in each round. Keep
+targeted tests for new financial invariants and fix known defects. Full CI
+runs on main push, PR ready-for-review, or manual dispatch.
 Report observed results and distinguish authored tests from executed checks.
+
+## Verification after every round
+
+For each user-facing flow added or changed, add or update a Playwright case
+that executes the normal screen action. Cover the visible result, applicable
+create, edit, archive, restore or correction actions, and a meaningful rejection
+or cancel path. For a saved change, verify the result after reload. When a
+persistence or backup contract changes, extend the clean-browser round-trip to
+verify the affected records after import and compare the re-export. Use targeted
+engine tests for financial invariants beyond the UI matrix.
+
+Before handing off a user-facing round, run typecheck, lint, docs check, unit
+tests, and the full production Playwright suite. Playwright starts a production
+build. Use the synthetic family sample for populated paths and maintain its
+integrity check when schema or restore contracts change. For docs-only changes,
+run docs check. Record commands, outcomes and coverage gaps in the relevant
+status or review notes. Keep headed and slow-motion runs available for human
+review. [Family verification guide](docs/examples/FAMILY_VERIFICATION.md).
 
 ## Lean knowledge synchronization
 

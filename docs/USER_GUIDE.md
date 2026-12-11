@@ -2,6 +2,9 @@
 
 Install using the Node/pnpm versions in package.json, then run pnpm install --frozen-lockfile and pnpm dev.
 
+To learn the app with populated data, try the [synthetic Rao family workspace
+and guide](examples/FAMILY_VERIFICATION.md) in a separate browser profile.
+
 1. Open Assets & liabilities. Add assets with a class, liquidity, dated valuation and source. Add outstanding loans separately.
 2. Edit metadata or use Valuations to record a new observation; old observations remain. Archive or restore using Show archived.
 3. Use Ownership to add local profiles and assign legal, economic and tax percentages. Each role must total 100%. Profiles do not restrict access. Select a profile on Overview to see its economic share; unassigned records are excluded in a profile view.
