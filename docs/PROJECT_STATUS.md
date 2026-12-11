@@ -1,5 +1,9 @@
 # Project status
 
+[QA03 consolidated review](reviews/QA03_CONSOLIDATED_REVIEW.md) is the current
+branch evidence for UX02A–UX04 and the Monthly Wealth Book. The historical CI
+entries below retain their original results.
+
 QA02 revalidated the application from remote main at 5a79bb4fde3572268961e315fcecdeb3a876b5e9.
 [Audit evidence](audits/QA02_ENGINEERING_AUDIT.md) covers the scope of the
 independent runtime, financial, data, security and visual checks.
@@ -20,9 +24,10 @@ independent runtime, financial, data, security and visual checks.
 | M07B–M09 | Frozen opportunity backlog. |
 | UX02A | Focused onboarding and atomic starting balances; CI 48652350417 passed all gates. Device performance and novice observation remain open. |
 | UX02B | Consumer home and four primary destinations; CI 48654260075 passed. |
-| UX02C | Interactive charts authored; CI 48656532266 passed typecheck/lint/docs/unit/build, 13/14 browser tests. Asset drawer timing regression corrected, rerun pending. |
-| UX03 | Accordion navigation, batch balance update/review, individual quick edit and restricted same-class refinement authored; verification pending. |
-| UX04 | Question-led Explore entries and progressive FD/prepayment scenario UI authored; local review pending. |
+| UX02C | Chart drill-down, responsive navigation and masking exercised in QA03. The mobile resize and disabled-state regressions were corrected. |
+| UX03 | Reviewed batch and individual balance maintenance, exact split and stale checks exercised in QA03. Broker-specific adapters remain deferred. |
+| UX04 | FD and prepayment question routes and progressive assumptions exercised in QA03. Uncoached household review is pending. |
+| D01/B/C | Current and historical sheet workflows, v4 upgrade, v5 round-trip and chart controls exercised in QA03. Remembered sheet settings, per-balance copy selection, draft undo and in-sheet record creation remain open. |
 
 ## Open release risks
 

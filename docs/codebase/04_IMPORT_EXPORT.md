@@ -2,8 +2,9 @@
 
 [Backup screen](../../apps/web/src/screens/Backup.tsx) lazy-loads IO.
 [Backup functions](../../packages/io/src/backup.ts) read and replace every
-financial table. Tables are checksummed, migrated v1–v4 and validated before
-a write. Backup restore is atomic and the UI checks the local review baseline.
+financial table. Restore verifies the checksum, migrates v1–v4 envelopes to
+v5 and validates every table before writing. V5 includes historical revisions,
+frozen profile snapshots and explicitly recorded zero summaries. Backup restore is atomic and the UI checks the local review baseline.
 Backups contain plaintext personal data.
 
 [Excel](../../packages/io/src/excel.ts) expects README template version 1
@@ -23,5 +24,6 @@ only. JSON includes planning, snapshots, ledger and historical records.
 
 See [strategy](../IMPORT_EXPORT_STRATEGY.md), [QA01](../missions/QA01_FOUNDATION_HARDENING.md)
 and [QA02 integrity tests](../../packages/io/src/qa02-integrity.test.ts).
-Extend adapters with synthetic fixtures. Keep size limits and transaction
+The [QA03 review](../reviews/QA03_CONSOLIDATED_REVIEW.md) records native v4
+upgrade, all-table v5 round-trip and rollback evidence. Extend adapters with synthetic fixtures. Keep size limits and transaction
 revalidation intact. Original user workbooks are outside the repository.

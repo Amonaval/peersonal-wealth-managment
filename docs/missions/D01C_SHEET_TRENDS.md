@@ -18,3 +18,9 @@ categorized expense refinement deferred. Browser regression authored for
 mixed-month save, active input, chart and reload. Not executed; no confirmed
 runtime fix or recovery of prior unsaved amounts. User local verification and
 consolidated review required.
+
+QA03 exercised chart mounting from draft rows, relative mode, full-screen and
+reopen persistence. Absolute trend points use integer paise with exact formatted
+tooltips. Missing periods remain gaps and a positive starting balance is
+required in relative mode. See the [QA03 review](../reviews/QA03_CONSOLIDATED_REVIEW.md)
+for executed coverage and open chart accessibility checks.
