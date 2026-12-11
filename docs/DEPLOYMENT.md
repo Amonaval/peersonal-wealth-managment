@@ -3,8 +3,9 @@
 ## Scope
 Static Vite PWA; no server, OAuth, telemetry or financial-data upload. Use the
 existing production project at https://swadhan.vercel.app. A different hostname,
-browser profile or scheme has a different IndexedDB workspace. Never clear
-site data to install an update. Backups are still plaintext.
+browser profile or scheme has a different IndexedDB workspace. Keep site data
+when installing an update. The Encrypted backup option protects a complete
+export file. The live database and ordinary JSON/Excel exports are plaintext.
 
 ## Release gate
 From a clean reviewed commit, Node 26 and pinned pnpm 12.21.0:
@@ -13,6 +14,7 @@ pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm lint
 pnpm docs:check
+node scripts/generate-family-demo.mjs --check
 pnpm test
 pnpm build
 pnpm test:e2e
@@ -42,7 +44,7 @@ a static upload, confirm it updates the existing project and configure/verify
 headers independently. Do not upload real data. No Vercel secrets needed in app.
 Hosting plan and usage limits are account-specific.
 
-## Hosted smoke test (required, not yet executed)
+## Hosted smoke test (candidate release gate)
 - Inspect response headers using `curl -I https://swadhan.vercel.app/` and
   `curl -I https://swadhan.vercel.app/sw.js` and manifest.webmanifest.
   Require CSP, frame denial, nosniff, permissions/referrer policy and worker
@@ -73,5 +75,12 @@ test commit. Dirty tracked source is marked -dirty on local builds. No user
 data is included. The version label does not imply release readiness.
 
 ## Current release evidence
-DEP01 + REL01 config authored, hosted verification outstanding. See
-[mission record](missions/DEP01_REL01_RELEASE_READINESS.md).
+The local production preview exercises policy headers, offline update behaviour,
+lazy financial views, and file workflows. Backup validation uses Zod’s
+interpreted mode to comply with the script policy. Read-only header checks against the
+current public Vercel origin returned HTTP 200 on `/`, `/sw.js` and
+`/manifest.webmanifest`, without the candidate's CSP, frame, nosniff, referrer
+or permissions headers. Verify an approved candidate preview and repeat the
+two-build update and rollback rehearsal before release.
+[Project verification status](PROJECT_STATUS.md) ·
+[Mission record](missions/DEP01_REL01_RELEASE_READINESS.md)

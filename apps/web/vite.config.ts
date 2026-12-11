@@ -17,11 +17,22 @@ function revision() {
 }
 const hosting = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.url), "utf8")) as {headers:{source:string;headers:{key:string;value:string}[]}[]};
 const securityHeaders = Object.fromEntries(hosting.headers[0]!.headers.map(h=>[h.key,h.value]));
+const routeHeaders = new Map(hosting.headers.slice(1).map(rule => [rule.source, rule.headers]));
 
 export default defineConfig(({command}) => ({
   define: { __SWADHAN_BUILD__: JSON.stringify({ ...release, revision: command==="serve"?"dev":revision(), builtAt: command==="serve"?null:new Date().toISOString() }) },
   preview: { headers: securityHeaders },
   plugins: [
+    {
+      name: "swadhan-preview-cache-headers",
+      configurePreviewServer(server) {
+        server.middlewares.use((request, response, next) => {
+          const path = request.url?.split("?")[0] ?? "/";
+          for (const header of routeHeaders.get(path) ?? []) response.setHeader(header.key, header.value);
+          next();
+        });
+      },
+    },
     react(),
     VitePWA({
       registerType: "prompt",

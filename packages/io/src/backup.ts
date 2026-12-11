@@ -6,6 +6,10 @@ import { DB_SCHEMA_VERSION, type WealthDb } from "@wealth/data";
 import { sha256Hex, stableStringify } from "./hash";
 import { validateRegistry } from "./registry-validation";
 
+// Use Zod's interpreted validators under the production CSP. The default JIT
+// capability probe otherwise attempts dynamic code evaluation during restore.
+z.config({ jitless: true });
+
 /**
  * Complete, lossless, versioned backup (JSON).
  * Envelope: { format, schemaVersion, createdAt, tables, checksum } — checksum = SHA-256 of the canonical

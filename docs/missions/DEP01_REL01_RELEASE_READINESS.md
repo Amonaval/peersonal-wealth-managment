@@ -28,10 +28,15 @@ deployment, installability on physical phones, two-release update, rollback,
 full network/console review and legal launch gates remain open. Prompt checks
 Monthly Book and asks confirmation globally; not a comprehensive cross-tab
 dirty guard. CSP allows inline styles for Mantine/ECharts; no inline scripts.
-Backups are still plaintext. No financial API or new dependency.
+At the DEP01 handoff all backups were plaintext. SEC02 adds a separate encrypted export. No financial API or new dependency.
 
 ## Next
 Green CI and local review first. D01E high (unchanged-balance review and inline
 registry journey), UX05 targeted contextual help with D01E if scope permits,
 SEC02 high independent (encrypted backup). DEP01 hosted closure requires
 access to existing Vercel project and actual smoke evidence.
+
+## December 11 branch review
+
+The branch review extended local coverage to exact policy and worker/manifest cache headers, populated charts and file workflows under CSP, and a two-revision worker test for Later, cancellation and approved activation. The public Vercel origin did not return the configured headers on the three checked routes; hosted release verification remains open.
+[Project verification status](../PROJECT_STATUS.md).
