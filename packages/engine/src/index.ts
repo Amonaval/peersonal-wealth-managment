@@ -9,3 +9,6 @@ export * from "./asset-intelligence";
 export * from "./planning";
 export * from "./retirement";
 export * from "./wealth-links";
+
+export * from "./historical-wealth";
+export * from "./wealth-range";
