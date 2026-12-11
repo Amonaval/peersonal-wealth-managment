@@ -53,6 +53,29 @@ the synthetic records. Exit returns to personal data without copying anything.
 
 [Mission and verification](missions/GROW01B_ACTIVATION.md).
 
+## WOW01 — Understand your financial picture
+
+Home → **What your money means** shows recorded assets classified as liquid,
+cash & bank spending coverage and one contextual next step. Coverage uses
+only nonnegative counted cash/bank lines marked liquid and a positive
+recorded monthly budget (living expenses, recorded tax and loan payments).
+It is not guaranteed accessible or a full emergency-fund assessment.
+Stale cash, incomplete wealth, ownership-only scope, missing expenses,
+invalid budgets or known debt without planned loan payments withhold the
+estimate. Actual spending so far this month never substitutes for a budget.
+Income less outgo is shown only when income, expenses, tax and loan payments
+all have entries in the same actual/plan view; actual is month-to-date.
+All values are read-only and hidden when balances are masked.
+
+Synthetic check: save bank ₹3,00,000, FD ₹5,00,000 and debt ₹1,00,000.
+Home shows ₹3,00,000 marked liquid. Select **Review monthly budget** →
+View: **Monthly budget**, add an Expense of ₹40,000 and a Debt payment
+of ₹10,000. Home shows 6.0 months against recorded planned outgo of ₹50,000.
+Archive the debt-payment item and coverage becomes unavailable again.
+Use **Update balances** or **Review records** for existing data maintenance.
+
+[Mission record](missions/WOW01_HOME_INSIGHTS.md).
+
 ## Synthetic validation walkthrough
 In a clean browser profile, add a cash asset of ₹100,000 and a property of ₹500,000 (illiquid), plus ₹200,000 outstanding loan. Expected household net worth ₹400,000; assets ₹600,000, liabilities ₹200,000, liquid ₹100,000. Capture a snapshot; change property valuation to ₹550,000 and confirm the snapshot stays ₹400,000. Archive/restore the property and export/restore JSON. Use a separate test browser profile rather than mixing example balances with your own.
 

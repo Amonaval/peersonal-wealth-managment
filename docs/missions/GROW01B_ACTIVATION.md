@@ -27,6 +27,8 @@ Candidate full Quality gates pending; no local execution in connector-only
 environment. Real-device timings and uncoached comprehension remain unmeasured.
 Targets: personal first result <60 seconds, sample <15 seconds.
 
+Subsequent remote evidence: [Quality gates 48872043215](https://github.com/Amonaval/peersonal-wealth-managment/actions/runs/48872043215) passed on 9b657b9.
+
 ## Owner review
 In a clean profile open personal setup; enter bank ₹50,000, FD ₹0, gold
 ₹10,000, monthly income ₹30,000 and spending ₹40,000. Expected net worth

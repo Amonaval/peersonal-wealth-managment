@@ -26,8 +26,14 @@ Physical-device and novice visual review remain unmeasured.
 [GROW01B](missions/GROW01B_ACTIVATION.md): live unsaved starting-balance
 preview, in-session draft retention, exact save review and direct sample
 Home from welcome. Existing save, database and Playground isolation contracts
-unchanged; regression authored, candidate CI pending. Continue on
-swadhan-consumer / PR #5. Next: WOW01, GROW02A, BETA01.
+unchanged. Full CI passed on 9b657b9 (48872043215).
+
+[WOW01](missions/WOW01_HOME_INSIGHTS.md): read-only Home insight cards,
+planned-outgo cash coverage with scope/data gates, same-view operating
+surplus when all inputs are recorded, contextual next action. Unit and
+production browser regression authored; candidate CI and visual review
+pending. Continue on swadhan-consumer / PR #5. Next: consolidated consumer
+review/release, GROW02A, BETA01.
 
 ### Historical pre-merge inspection
 

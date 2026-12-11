@@ -27,7 +27,7 @@ No implementation mission starts without the owner's instruction.
   and backup disclosure, returning users bypass welcome. Reuse existing routes;
   no auth, backend, tracking or new engine. Test personal/sample/skip/returning
   paths and narrow viewport. Target comprehension within 10 seconds, not a claim.
-- **GROW01B — activation (source delivered; CI pending):** streamline the existing quick-setup preview and
+- **GROW01B — activation (CI passed):** streamline the existing quick-setup preview and
   explicit save, then hand off naturally to Home or a decision tool. Make an
   immediately usable isolated sample the secondary path, retain the Rao family
   and its activities for optional depth. Prefer fewer required inputs and
@@ -35,7 +35,7 @@ No implementation mission starts without the owner's instruction.
   monthly preview data or copy sample records to personal workspace. Test
   save/reload, cancel, missing/zero/negative values, sample isolation and mobile.
   Target first useful personal result within 60 seconds and example within 15.
-- **WOW01 — personal financial clarity:** enhance Overview, using its canonical
+- **WOW01 — personal financial clarity (source delivered; CI pending):** enhance Overview, using its canonical
   wealth/coverage, accessible money, monthly records and allocation. Answer
   what I have/owe, what I can access, and one useful next step. Show a cash
   cushion only when relevant recorded inputs and scope support it; separate

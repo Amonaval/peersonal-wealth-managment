@@ -32,3 +32,11 @@ M07A: [netWorth](../../packages/engine/src/networth.ts) emits contribution evide
 M07A review hardening: the calculation drawer distinguishes pre-acquisition observations and ledger-derived closed-position zero, provides same-class household overlap hints without automatic deductions, and inspects unlinked positions on demand when no links are active. Runtime verification remains pending; see the M07A mission record.
 
 D01E reuses balance update transactions with explicit older-known same-value confirmation, retaining valuation kind. Monthly editor supports reconciled expense parts in place of an aggregate and uses registry create-only drawers. See [D01E](../missions/D01E_UX05_MONTHLY_REVIEW.md).
+
+WOW01: [Home insights](../../apps/web/src/homeInsights.ts) is a pure
+presentation selector over canonical counted balances and existing
+cashFlowMonth aggregates. [Overview](../../apps/web/src/screens/Overview.tsx)
+selects counted cash/bank lines marked liquid for planned-outgo coverage;
+no actual-to-budget substitution or household-to-profile mixing. Missing,
+stale and incomplete inputs can withhold the ratio. Home masking unmounts
+all insights; no data writes or new financial authority.
