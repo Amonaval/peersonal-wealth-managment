@@ -253,6 +253,29 @@ test.describe("touch layout", () => {
     await bookButton(page).tap();
     await page.getByText("Accounts", { exact: true }).tap();
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+    const sheet = page.locator(".monthly-sheet");
+    const monthHeading = sheet.getByRole("rowheader", { name: new RegExp("^" + current) });
+    await expect(monthHeading).toBeVisible();
+    const heading = await monthHeading.boundingBox();
+    expect(heading!.width).toBeGreaterThanOrEqual(96);
+    expect(heading!.width).toBeLessThanOrEqual(112);
+    const lines = await monthHeading.evaluate(element => {
+      const range = document.createRange();
+      range.selectNodeContents(element.firstChild!);
+      const month = range.getClientRects().length;
+      range.selectNodeContents(element.querySelector("p")!.firstChild!);
+      return {month, note:range.getClientRects().length};
+    });
+    expect(lines.month).toBe(1);
+    expect(lines.note).toBeLessThanOrEqual(6);
+    expect(await sheet.evaluate(element => {
+      const rowHeading = element.querySelector("tbody th")!;
+      const left = rowHeading.getBoundingClientRect().left;
+      element.scrollLeft = 160;
+      const isSticky = element.scrollLeft > 0 && Math.abs(rowHeading.getBoundingClientRect().left - left) < 1;
+      element.scrollLeft = 0;
+      return isSticky;
+    })).toBe(true);
     await cell(page, current, "Bank savings").tap();
     await editor(page, current, "Bank savings").fill("0");
     await page.getByRole("button", { name: "Apply", exact: true }).tap();

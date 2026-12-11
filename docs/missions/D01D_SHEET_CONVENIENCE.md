@@ -20,5 +20,5 @@ DEP01 + release identity (medium, batch); D01E + targeted contextual guidance (h
 
 ## December 11 branch review
 
-Chromium exercised displayed draft copying, selection, one-step undo, keyboard focus, saved layout and reset. The review fixed an active-editor Review & save click that could be lost when blur moved the toolbar.
+Chromium exercised displayed draft copying, selection, one-step undo, keyboard focus, saved layout and reset. The review fixed an active-editor Review & save click that could be lost when blur moved the toolbar. A populated 390px screenshot exposed a sticky row heading that wrapped one character per line. The touch regression checks readable row-header dimensions and position during horizontal scrolling, alongside focus, cancel and save.
 [Project verification status](../PROJECT_STATUS.md).
