@@ -1,5 +1,7 @@
 # Project status
 
+[D01D](missions/D01D_SHEET_CONVENIENCE.md): persistent sheet display settings, selective copy, one-step draft undo and Portfolio typecheck correction; tests authored, fresh full CI required. Previous 48810966776 failed TypeScript in Portfolio, later gates skipped. See [user guide](USER_GUIDE.md).
+
 [SEC01B follow-up](missions/SEC01B2_REVIEW_AND_COVERAGE.md): recorded-account comparison including drafts, compact mobile reporting notes, manual aggregate tags, reviewed full-record state and portfolio link confirmation. Prior CI 48803772139: all static/unit/build gates passed, 34/36 browser cases; two corrective changes authored, rerun pending. See [user guide](USER_GUIDE.md).
 
 [SEC01B first slice](missions/SEC01B_FINANCIAL_CLARITY.md): add-asset overlap acknowledgment, conservative monthly change coverage and missing surplus inputs; regressions authored, full CI pending. See [user guide](USER_GUIDE.md). Further overlap and concurrency work remains open.

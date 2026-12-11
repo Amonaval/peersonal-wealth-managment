@@ -113,3 +113,11 @@ In Assets & liabilities, add the tag `aggregate-balance` to a manually maintaine
 Monthly Wealth Book Change compares consecutive recorded account identities, including explicit account-level corrections/drafts; it remains unavailable for mismatched coverage, category overrides, incomplete/stale live records and historical profiles. This is not investment performance or proof of full household coverage. Open Reporting coverage by month under the grid for missing surplus inputs in either orientation. The sticky month column is narrower on phones.
 
 If a record changed since review, reopen the form and review it; updates, archive and restore compare the reviewed record contents as well as its version. Try normal save and cancel paths with sample data. See [follow-up mission](missions/SEC01B2_REVIEW_AND_COVERAGE.md).
+
+## D01D — Remember your sheet, copy selected balances and undo
+
+Open **My Money → Monthly Wealth Book**. Choose Accounts or Categories, Months as rows or Assets as rows, and use Columns to choose visible records. Each detail view remembers its own column choices; the orientation and extra cash-flow columns also survive reload. Personal and Playground preferences are separate on this browser. Individual profile selection is temporary. Choose Columns → Reset sheet layout for the original defaults.
+
+To reuse balances, add a past month if necessary, select Copy month, choose the source and target, optionally allow replacing saved balances, and review every eligible before/after value. Select all, Deselect all or tick individual records. Existing drafts in the destination stay protected; hidden, equal, read-only and cash-flow cells are excluded. Source values reflect displayed drafts. Copy to sheet stages selected changes only. Cancel copy makes no draft change.
+
+Use Undo last draft change to reverse the most recent applied edit, paste or copy as one operation; earlier drafts remain. Apply or cancel an active editor first. This is one-step draft undo, not reversal of saved financial records. Review & save remains required; Discard removes all drafts. Verify a synthetic month with ₹45,000 bank draft and a copied ₹1,00,000 FD: undo removes the FD copy but keeps the bank draft; save and reload to confirm persistence. See [D01D mission](missions/D01D_SHEET_CONVENIENCE.md).

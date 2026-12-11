@@ -22,6 +22,7 @@ export function Portfolio(){
  const [msg,setMsg]=useState("");
  const [error,setError]=useState("");
  if(!data)return <p>Loading…</p>;
+ const reviewedData=data;
  let p:ReturnType<typeof portfolioAnalysis>|null=null,problem="";
  try{p=portfolioAnalysis(data.events,data.prices,data.instruments,date);}catch(e){problem=(e as Error).message;}
  const reconciliation=isInvestmentDate(date)?reconcileHoldings(data.events,data.observations,date):[];
@@ -43,11 +44,11 @@ export function Portfolio(){
  }
  async function link(e:FormEvent<HTMLFormElement>){
   e.preventDefault();const f=new FormData(e.currentTarget);
-  await run(async()=>{const assetId=required(f,"asset");const selected=data.assets.find(a=>a.id===assetId&&!a.deletedAt);if(!selected)throw new Error("Choose an active asset.");
-   const others=portfolioOverlapCandidates(data.assets,new Set(data.links.filter(l=>!l.deletedAt).map(l=>l.assetId)),selected);
+  await run(async()=>{const assetId=required(f,"asset");const selected=reviewedData.assets.find(a=>a.id===assetId&&!a.deletedAt);if(!selected)throw new Error("Choose an active asset.");
+   const others=portfolioOverlapCandidates(reviewedData.assets,new Set(reviewedData.links.filter(l=>!l.deletedAt).map(l=>l.assetId)),selected);
    const extra=others.length?" Other manual balances in this class may overlap: "+others.map(a=>a.name).join(", ")+". Confirm they represent separate money.":"";
    if(!window.confirm("Replace "+selected.name+" with the selected ledger position? Confirm this asset represents only that position. Manual valuation history is retained."+extra))throw new Error("Link cancelled.");
-   const reviewed=recordState(data);
+   const reviewed=recordState(reviewedData);
    await db.transaction("rw",wealthTables(db),async()=>{
     if(recordState(await portfolioData())!==reviewed)throw new Error("Portfolio records changed since review. Review the link again.");
     const a=await db.assets.get(assetId),i=await db.instruments.get(instrument),ac=await db.investmentAccounts.get(account);

@@ -134,3 +134,6 @@ planning; no broad new modules or speculative integrations. No current tests
 run for this planning-only change.
 ### Ongoing sheet usability refinement
 Reuse known values instead of repetitive monthly entry: copy an existing month into a target month as editable drafts, default missing-only and protect draft cells. Never silently copy cash flow, invent returns or imply verified balances. Prefer update-only-changed workflow, clear saved/unsaved states, human-readable inline errors and safe one-action confirmation. Next: one-click unchanged-balance review with explicit dates, compact per-row actions, in-sheet account creation and expense breakdown, then contextual tour. Do not add new global modes or duplicate screens.
+
+### D01D — Sheet convenience (source implemented, verification pending)
+Device-local layout preferences by workspace, selective before/after copy preview and one-step draft undo. [Mission](missions/D01D_SHEET_CONVENIENCE.md). D01E retains unchanged-balance review, inline account creation and expense refinement; no new module or automatic balance posting.
