@@ -1,6 +1,7 @@
 import { expect,test } from "@playwright/test";
 test("asset intelligence opens scenario tabs without changing actual wealth",async({page})=>{
  await page.goto("/");
+ await page.getByRole("button",{name:"Skip for now",exact:true}).click();
  const before=await page.getByTestId("net-worth").textContent();
  await page.getByRole("button",{name:"Asset intelligence",exact:true}).click();
  await expect(page.getByRole("heading",{name:"Financial lens"})).toBeVisible();

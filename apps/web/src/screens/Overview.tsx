@@ -7,7 +7,7 @@ import { Banner, Card, Money, ShareBar, MoneyPrivacy } from "@wealth/ui";
 import { overview, today, wealthData } from "../wealth";
 import { WealthProvenance } from "../components/WealthProvenance";
 
-export function Overview({onNavigate}:{onNavigate:(tab:"registry"|"backup"|"history"|"portfolio")=>void}) {
+export function Overview({onNavigate,onStart}:{onNavigate:(tab:"registry"|"backup"|"history"|"portfolio")=>void;onStart?:()=>void}) {
   const data = useLiveQuery(wealthData);
   const masked=useContext(MoneyPrivacy);
   const [profileId, setProfileId] = useState("");
@@ -30,9 +30,10 @@ export function Overview({onNavigate}:{onNavigate:(tab:"registry"|"backup"|"hist
       <Group gap="sm"><Select aria-label="Economic ownership" value={profileId || "all"} onChange={v=>{setProfileId(v==="all"||!v?"":v);setExpanded("");}} data={[{value:"all",label:"All household records"},...data.profiles.map(p=>({value:p.id,label:p.name}))]}/><Button leftSection={<Plus size={17}/>} disabled={masked} onClick={()=>onNavigate("registry")}>Add asset</Button></Group>
     </div>
     {c.unvalued.length + c.stale.length + c.staleLiabilities.length + c.unowned.length > 0 && <Banner>{c.unvalued.length} unvalued (excluded), {c.stale.length} asset values and {c.staleLiabilities.length} liability balances older than 90 days, {c.unowned.length} without assigned ownership in this view. Totals may be incomplete.</Banner>}
+    {data.assets.some(a=>!a.deletedAt&&a.tags.includes("quick-setup")) || data.liabilities.some(l=>!l.deletedAt&&l.source==="quick setup estimate") ? <Banner>Starting balances are approximate and may omit money or loans you did not enter. Review or update them before making decisions.</Banner> : null}
     {n.portfolioIssues.length>0 && <Banner>{n.portfolioIssues.join(" · ")}</Banner>}
     {data.portfolio.links.some(l=>!l.deletedAt) && <p className="muted">Explicitly linked assets use ledger quantities and dated prices; unlinked positions are not added.</p>}
-    {data.assets.every(a => a.deletedAt) && data.liabilities.every(a => a.deletedAt) && <Card title="Make this workspace yours"><Text c="dimmed" mb="md">Add your first asset or import a Wealth OS workbook.</Text><Group><Button leftSection={<Upload size={16}/>} disabled={masked} onClick={()=>onNavigate("backup")}>Import Excel</Button><Button variant="default" disabled={masked} onClick={()=>onNavigate("registry")}>Add first asset</Button></Group></Card>}
+    {data.assets.every(a => a.deletedAt) && data.liabilities.every(a => a.deletedAt) && <Card title="Make this workspace yours"><Text c="dimmed" mb="md">Add your first asset or import a Wealth OS workbook.</Text><Group>{onStart&&<Button onClick={onStart}>Quick setup</Button>}<Button leftSection={<Upload size={16}/>} disabled={masked} onClick={()=>onNavigate("backup")}>Import Excel</Button><Button variant="default" disabled={masked} onClick={()=>onNavigate("registry")}>Add first asset</Button></Group></Card>}
     <div className="metric-grid dashboard-metrics">
       <Card title="Net worth"><div className="big" data-testid="net-worth"><Money value={n.netWorth}/></div><p className="muted">Valued assets minus outstanding liabilities.</p><WealthProvenance data={data} result={n} profileId={profileId} opened={calculation} onOpenChange={setCalculation} onReview={()=>onNavigate("portfolio")} onRegistry={()=>onNavigate("registry")}/></Card>
       <Card title="Total assets"><div className="big"><Money value={n.totalAssets}/></div><p className="muted">{c.assetsCounted} valued assets; insurance cover excluded.</p></Card>
