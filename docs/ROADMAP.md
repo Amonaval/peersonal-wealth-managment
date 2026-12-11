@@ -1,5 +1,18 @@
 # Roadmap
 
+## Next delivery sequence (December 2026)
+
+Main is the canonical integration baseline; use a fresh reviewed mission branch.
+BRAND01 identity (in progress), SEC01 financial integrity, DEP01 hosted privacy
+and PWA verification, D01D monthly sheet convenience, SEC02 encrypted backup,
+D01E monthly review, BETA01 household observation, then D02 accounting design
+and implementation, D03 insight and retirement bridge, D04 knowledge and D05
+statement reconciliation. D02 design may be prepared earlier without schema
+changes. Family verification and Playground are delivered; extend their tests
+with each user-facing round. Contextual guidance should reuse Playground rather
+than duplicate it. Later goals and allocation features require explicit review.
+
+
 ## Active direction — consumer first
 [Consumer-first product contract and detailed work plan](CONSUMER_FIRST.md)
 supersedes the expansion sequence below. Priorities: close M07A gates and
