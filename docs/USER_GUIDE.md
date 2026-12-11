@@ -2,8 +2,12 @@
 
 Install using the Node/pnpm versions in package.json, then run pnpm install --frozen-lockfile and pnpm dev.
 
-To learn the app with populated data, try the [synthetic Rao family workspace
-and guide](examples/FAMILY_VERIFICATION.md) in a separate browser profile.
+To practice with the Rao family, select **Try a sample household** on the
+welcome screen or **More → Guide & What's new → Playground**. Follow either
+activity or select **Explore freely**. Sample edits survive reload. Use
+**Reset example** to start over or **Exit playground** to return to your
+personal workspace. See the [family guide](examples/FAMILY_VERIFICATION.md)
+for a manual backup transfer exercise in separate browser profiles.
 
 1. Open Assets & liabilities. Add assets with a class, liquidity, dated valuation and source. Add outstanding loans separately.
 2. Edit metadata or use Valuations to record a new observation; old observations remain. Archive or restore using Show archived.

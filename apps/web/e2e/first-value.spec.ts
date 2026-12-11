@@ -1,18 +1,17 @@
 import { navigate } from "./navigation";
 import { expect, test } from "@playwright/test";
 
-test("focused welcome and isolated example; skipping persists", async ({page})=>{
+test("focused welcome and optional personal preview; skipping persists", async ({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
   await expect(page.getByRole("heading",{name:"Make sense of your money."})).toBeVisible();
   await expect(page.getByRole("heading",{name:"Wealth overview"})).toHaveCount(0);
   await expect(page.getByRole("button",{name:"Assets & liabilities",exact:true})).toHaveCount(0);
-  await page.getByRole("button",{name:"Explore an example"}).click();
-  await expect(page.getByTestId("quick-net-worth")).toHaveText("₹1,20,000");
-  await page.getByLabel("Outstanding loans (₹)").fill("200000");
-  await expect(page.getByTestId("quick-net-worth")).toHaveText("-₹50,000");
-  await page.getByRole("button",{name:"Try with my own money"}).click();
+  await page.getByRole("button",{name:"Understand my money"}).click();
   await expect(page.getByTestId("quick-net-worth")).toHaveCount(0);
+  await page.getByLabel("Outstanding loans (₹)").fill("50000");
+  await expect(page.getByTestId("quick-net-worth")).toHaveText("-₹50,000");
+  await page.getByLabel("Outstanding loans (₹)").clear();
   await page.getByLabel("Bank savings (₹)").fill("0");
   await expect(page.getByTestId("quick-net-worth")).toHaveText("₹0");
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

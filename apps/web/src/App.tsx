@@ -1,6 +1,6 @@
 import { lazy, Suspense, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ActionIcon, AppShell, Button, Drawer, Group, NavLink, Paper, ScrollArea, SimpleGrid, Stack, Text, Title, Tooltip, useMantineColorScheme } from "@mantine/core";
+import { ActionIcon, Alert, AppShell, Button, Drawer, Group, Modal, NavLink, Paper, ScrollArea, SimpleGrid, Stack, Text, Title, Tooltip, useMantineColorScheme } from "@mantine/core";
 import { ArrowLeft, ChevronRight, ChevronDown, Home, Wallet, Compass, Menu, ChartNoAxesCombined, ChartPie, History as HistoryIcon, Users, Database, BookOpen, Sun, Moon, ShieldCheck, Eye, EyeOff, Building2, Settings as SettingsIcon, CalendarRange, Flag } from "lucide-react";
 import { FirstValue } from "./screens/FirstValue";
 import { firstRunState, readWelcomeDismissed, writeWelcomeDismissed } from "./firstRun";
@@ -9,6 +9,9 @@ import { MoneyPrivacy } from "@wealth/ui";
 import { Overview } from "./screens/Overview";
 import type { AssetScenario } from "./screens/AssetIntelligence";
 import { AppUpdate } from "./components/AppUpdate";
+import { resetExample } from "./db";
+import { exampleMonth, isPlayground, personalUrl, playgroundUrl } from "./playground";
+import { Playground, PlaygroundHint, type Activity } from "./components/Playground";
 import "./workspace.css";
 
 const Registry = lazy(()=>import("./screens/Registry").then(m=>({default:m.Registry})));
@@ -45,7 +48,7 @@ const destinations = [
 ] as const;
 type Primary = typeof primary[number]["key"];
 type Destination = typeof destinations[number]["key"];
-type Tab = Primary | Destination;
+type Tab = Primary | Destination | "playground";
 const headings = {money:"My Money",explore:"Explore your possibilities",more:"More"} as const;
 const introductions = {
   money:"Keep your financial picture up to date, in one place.",
@@ -54,6 +57,10 @@ const introductions = {
 } as const;
 
 export function App() {
+  return isPlayground ? <Workspace canStart={false}/> : <PersonalWorkspace/>;
+}
+
+function PersonalWorkspace() {
   const state = useLiveQuery(firstRunState);
   const [dismissed,setDismissed] = useState(readWelcomeDismissed);
   function finish(){writeWelcomeDismissed(true);setDismissed(true);}
@@ -63,20 +70,51 @@ export function App() {
   return <Workspace canStart={state.empty} onStart={reopen}/>;
 }
 
-function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
-  const [tab,setTab]=useState<Tab>("overview");
+function Workspace({canStart,onStart}:{canStart:boolean;onStart?:()=>void}){
+  const [tab,setTab]=useState<Tab>(isPlayground?"playground":"overview");
   const [scenario,setScenario]=useState<AssetScenario>("property");
   const [privateMode,setPrivateMode]=useState(false);
   const [menuOpened,setMenuOpened]=useState(false);
   const [expandedGroup,setExpandedGroup]=useState<Exclude<Primary,"overview">|null>("money");
   const confirmLeaveBook = useRef<(() => boolean) | null>(null);
+  const [activity,setActivity]=useState<Activity>();
+  const [complete,setComplete]=useState(false);
+  const [resetOpen,setResetOpen]=useState(false);
+  const [resetting,setResetting]=useState(false);
+  const [resetError,setResetError]=useState("");
+  const resetInProgress=useRef(false);
+  const availableDestinations=isPlayground?destinations.filter(item=>item.key!=="backup"):destinations;
+  function startActivity(next:Activity){
+    if(!go(next==="ownership"?"overview":"monthly_book"))return;
+    setActivity(next);
+    setComplete(false);
+  }
+  async function reset(){
+    if(resetInProgress.current)return;
+    resetInProgress.current=true;
+    setResetting(true);
+    setResetError("");
+    try {
+      await resetExample();
+      setActivity(undefined);
+      setComplete(false);
+      setTab("playground");
+      setResetOpen(false);
+    } catch {
+      setResetError("Could not reset the sample. Close other sample tabs and try again.");
+    } finally {
+      resetInProgress.current=false;
+      setResetting(false);
+    }
+  }
   const {colorScheme,toggleColorScheme}=useMantineColorScheme();
   const destination=destinations.find(n=>n.key===tab);
   const active=destination?.parent??tab;
-  const blocked=(target:Tab)=>privateMode&&destinations.some(n=>n.key===target)&&!["history","guide","settings"].includes(target);
+  const blocked=(target:Tab)=>(isPlayground&&target==="backup")||privateMode&&destinations.some(n=>n.key===target)&&!["history","guide","settings"].includes(target);
   function go(t:Tab,initialScenario:AssetScenario="property"){
     if(blocked(t)||tab==="monthly_book"&&t!==tab&&confirmLeaveBook.current?.()===false)return false;
     if(t==="asset_intelligence")setScenario(initialScenario);
+    if(t!==tab){setActivity(undefined);setComplete(false);}
     const group=destinations.find(d=>d.key===t)?.parent??t;
     if(group==="money"||group==="explore"||group==="more")setExpandedGroup(group);
     setMenuOpened(false);setTab(t);window.scrollTo(0,0);
@@ -109,7 +147,7 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
           </ActionIcon>}
         </Group>
         {n.key!=="overview"&&<div id={panelId} hidden={!expanded}>
-          {expanded&&<Stack gap={1} className="menu-children">{destinations.filter(d=>d.parent===n.key).map(directItem)}</Stack>}
+          {expanded&&<Stack gap={1} className="menu-children">{availableDestinations.filter(d=>d.parent===n.key).map(directItem)}</Stack>}
         </div>}
       </div>;
     })}</Stack>;
@@ -126,7 +164,7 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
         <Text fw={600} size="sm" mt="sm">More ways to explore</Text>
       </Stack>}
       <SimpleGrid cols={{base:1,md:2}} spacing="md">
-        {destinations.filter(n=>n.parent===parent).map(n=><Paper key={n.key} withBorder radius="lg" p="md" className="destination-card">
+        {availableDestinations.filter(n=>n.parent===parent).map(n=><Paper key={n.key} withBorder radius="lg" p="md" className="destination-card">
           <Group align="start" wrap="nowrap"><n.Icon size={22} className="destination-icon" aria-hidden="true"/>
             <Stack gap={6} style={{flex:1,minWidth:0}}>
               <Text fw={650}>{n.title}</Text><Text size="sm" c="dimmed">{n.description}</Text>
@@ -146,7 +184,7 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
           <Title order={1} size="h3" className="brand-word" aria-label="Wealth OS">wealth<span>.</span></Title>
           <Text visibleFrom="md" size="sm" c="dimmed" ml="md">{primary.find(n=>n.key===active)?.label}{destination?" / "+destination.label:""}</Text>
         </Group>
-        <Group gap="xs" wrap="nowrap"><Text visibleFrom="md" size="xs" c="teal" className="local-status"><ShieldCheck size={14}/> Private & local</Text>
+        <Group gap="xs" wrap="nowrap"><Text visibleFrom="md" size="xs" c="teal" className="local-status"><ShieldCheck size={14}/> {isPlayground?"Sample workspace":"Private & local"}</Text>
           <Button variant="subtle" size="compact-sm" leftSection={privateMode?<Eye size={16}/>:<EyeOff size={16}/>} aria-pressed={privateMode}
             onClick={()=>{if(privateMode||go("overview"))setPrivateMode(v=>!v);}}>{privateMode?"Show balances":"Hide balances"}</Button>
           <Tooltip label="Switch appearance"><ActionIcon variant="subtle" size="lg" aria-label="Switch appearance" onClick={()=>toggleColorScheme()}>{colorScheme==="dark"?<Sun size={19}/>:<Moon size={19}/>}</ActionIcon></Tooltip>
@@ -158,16 +196,35 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
       </AppShell.Navbar>
       <MoneyPrivacy.Provider value={privateMode}>
         <AppShell.Main className="workspace-main"><div className="workspace-content consumer-content"><AppUpdate/>
+          {isPlayground&&<Paper withBorder p="sm" mb="md">
+            <Group justify="space-between" gap="xs">
+              <Text fw={600} size="sm">Sample workspace</Text>
+              <Group gap="xs">
+                {tab!=="playground"&&<Button variant="subtle" size="compact-sm" onClick={()=>go("playground")}>Playground</Button>}
+                <Button variant="subtle" size="compact-sm" onClick={()=>{
+                  if(tab==="monthly_book"&&confirmLeaveBook.current?.()===false)return;
+                  setResetError("");setResetOpen(true);
+                }}>Reset example</Button>
+                <Button component="a" href={personalUrl} variant="default" size="compact-sm">Exit playground</Button>
+              </Group>
+            </Group>
+          </Paper>}
+          {activity&&!privateMode&&<PlaygroundHint activity={activity} complete={complete}/>}
           {privateMode&&<Text role="status" c="dimmed" size="sm" mb="md">Balance masking is on. This is not an app lock.</Text>}
           {destination&&<Button variant="subtle" size="sm" mb="md" leftSection={<ArrowLeft size={16}/>} onClick={()=>go(destination.parent)}>Back to {primary.find(n=>n.key===destination.parent)?.label}</Button>}
           <Suspense fallback={<Text role="status">Opening screen…</Text>}>
-            {tab==="overview"&&<Overview onNavigate={go} onStart={canStart&&!privateMode?onStart:undefined}/>}
+            {tab==="playground"&&<Playground onStart={startActivity} onExplore={()=>go("overview")}/>}
+            {tab==="overview"&&<Overview onNavigate={go} onStart={canStart&&!privateMode?onStart:undefined}
+              onOwnershipChange={activity==="ownership"?(id)=>setComplete(Boolean(id)):undefined}/>}
             {tab==="money"&&hub("money")}{tab==="explore"&&hub("explore")}{tab==="more"&&hub("more")}
-            {tab==="registry"&&<Registry onImport={()=>go("backup")}/> }{tab==="investments"&&<Investments/>}{tab==="portfolio"&&<Portfolio/>}
-            {tab==="monthly_book"&&<MonthlyBook confirmLeave={confirmLeaveBook} onRecords={()=>go("registry")} onFlows={()=>go("financial_planning")}/>}{tab==="history"&&<History/>}{tab==="asset_intelligence"&&<AssetIntelligence key={scenario} initialScenario={scenario}/>}
+            {tab==="registry"&&<Registry onImport={isPlayground?undefined:()=>go("backup")}/> }{tab==="investments"&&<Investments/>}{tab==="portfolio"&&<Portfolio/>}
+            {tab==="monthly_book"&&<MonthlyBook confirmLeave={confirmLeaveBook} onRecords={()=>go("registry")} onFlows={()=>go("financial_planning")}
+              onSave={activity==="monthly"?edits=>{if(edits.some(edit=>edit.month===exampleMonth&&edit.key==="category:cash"))setComplete(true);}:undefined}/>}{tab==="history"&&<History/>}{tab==="asset_intelligence"&&<AssetIntelligence key={scenario} initialScenario={scenario}/>}
             {tab==="financial_planning"&&<FinancialPlanning/>}{tab==="retirement"&&<Retirement/>}
             {tab==="settings"&&<Settings/>}{tab==="ownership"&&<Ownerships/>}{tab==="backup"&&<Backup/>}
             {tab==="guide"&&<section className="card"><h2>Getting started</h2>
+              {isPlayground?<Button mb="md" variant="light" onClick={()=>go("playground")}>Playground</Button>
+                :!privateMode&&<Button component="a" href={playgroundUrl} mb="md" variant="light">Playground</Button>}
               {canStart&&!privateMode&&<Button onClick={onStart} mb="md">Quick setup</Button>}
               <p>Start at Home to understand your money. My Money contains records and history. Explore contains decision tools. More contains backup and settings.</p>
               <h2>What's new — D01</h2><p>Monthly Wealth Book combines current balances, captured history and monthly income and expenses in a configurable sheet.</p><h3>UX04 — Explore</h3><p>Explore starts with everyday questions about deposits and loan repayment. Change a few familiar inputs, inspect additional assumptions, and open detailed projections when needed. Scenarios never change your recorded wealth.</p><h3>UX03 — Easier updates</h3><p>Update recorded balances together from Home or My Money. Review amounts before saving; earlier asset observations remain. Split an eligible starting balance without adding the same money twice. Menu groups expand one at a time; use the chevron without leaving your screen.</p>
@@ -177,6 +234,17 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
           <footer className="disclaimer">Local record-keeping and educational analysis. Not investment, tax or legal advice. Back up regularly.</footer>
         </div></AppShell.Main>
       </MoneyPrivacy.Provider>
+      {isPlayground&&<Modal opened={resetOpen} onClose={()=>setResetOpen(false)} title="Reset the sample workspace?"
+        closeOnClickOutside={!resetting} closeOnEscape={!resetting} withCloseButton={!resetting}>
+        <Stack>
+          <Text size="sm">Restore the Rao family’s starting records and clear your edits in this sample.</Text>
+          {resetError&&<Alert color="red" role="alert">{resetError}</Alert>}
+          <Group justify="end">
+            <Button variant="default" disabled={resetting} onClick={()=>setResetOpen(false)}>Cancel</Button>
+            <Button loading={resetting} onClick={()=>void reset()}>Reset sample</Button>
+          </Group>
+        </Stack>
+      </Modal>}
       <Drawer opened={menuOpened} onClose={()=>setMenuOpened(false)} title="All pages" position="left" size="min(330px, 90vw)" padding="md"><nav aria-label="All pages navigation">{groupedMenu("drawer")}</nav></Drawer>
       <nav className="mobile-primary" aria-label="Primary navigation">
         {primary.map(n=><button key={n.key} type="button" data-primary="true" aria-current={active===n.key?"page":undefined} onClick={()=>go(n.key)}><n.Icon size={21} aria-hidden="true"/><span>{n.label}</span></button>)}

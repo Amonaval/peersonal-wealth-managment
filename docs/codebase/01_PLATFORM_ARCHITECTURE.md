@@ -5,6 +5,14 @@ and renders Mantine and [App](../../apps/web/src/App.tsx). The shell uses in-mem
 tabs. Dexie subscriptions drive financial reads. Scenario drafts are component
 state. Settings persist appearance and input preferences in localStorage.
 
+The Playground selects a separate IndexedDB database at page startup via
+`?playground=1`. Each page binds its repositories to one database for its
+lifetime. The sample loads the checked-in family backup lazily using validated,
+atomic restore. Reset replaces only sample records and uses the existing stale
+restore guard. Scenario input preferences have a separate sample key. The sample
+uses its fixture date as the earliest date for the shared wealth reporting
+helper so the November correction exercise works before December 2026 too.
+
 [Architecture](../ARCHITECTURE.md) owns the dependency graph. Domain and engine
 run without a DOM. Data owns IndexedDB. IO orchestrates files and validation.
 [ESLint](../../eslint.config.js) guards selected pure imports.

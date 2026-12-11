@@ -9,10 +9,10 @@ import { today } from "../wealth";
 import { AppUpdate } from "../components/AppUpdate";
 import "./first-value.css";
 
-const example: Amounts = {cash:"50000", fixed_deposit:"100000", debt:"30000"};
+import { playgroundUrl } from "../playground";
 
 export function FirstValue({classes,onExit}:{classes:AssetClassDef[];onExit:()=>void}) {
-  const [mode,setMode]=useState<"welcome"|"personal"|"example">("welcome");
+  const [mode,setMode]=useState<"welcome"|"personal">("welcome");
   const [amounts,setAmounts]=useState<Amounts>({});
   const [more,setMore]=useState(false);
   const [showIncome,setShowIncome]=useState(false);
@@ -28,11 +28,11 @@ export function FirstValue({classes,onExit}:{classes:AssetClassDef[];onExit:()=>
     setError("");
     requestAnimationFrame(()=>heading.current?.focus());
   }
-  function start(next:"personal"|"example") {
-    setAmounts(next==="example"?{...example}:{});
+  function start() {
+    setAmounts({});
     setMore(false);
     setShowIncome(false);
-    move(next);
+    move("personal");
   }
   function change(key:string,value:string) {
     setAmounts(old=>({...old,[key]:value}));
@@ -70,20 +70,20 @@ export function FirstValue({classes,onExit}:{classes:AssetClassDef[];onExit:()=>
         <div><Title ref={heading} tabIndex={-1} order={2} className="first-run-title">Make sense of your money.</Title>
         <Text mt="sm" c="dimmed">See what you have, what you owe, and take the next small step. You don't need to know anything about investing.</Text></div>
         <Stack gap="xs">
-          <Button size="lg" fullWidth rightSection={<ArrowRight size={18}/>} onClick={()=>start("personal")}>Understand my money</Button>
-          <Button variant="light" size="md" fullWidth onClick={()=>start("example")}>Explore an example</Button>
+          <Button size="lg" fullWidth rightSection={<ArrowRight size={18}/>} onClick={start}>Understand my money</Button>
+          <Button component="a" href={playgroundUrl} variant="light" size="md" fullWidth>Try a sample household</Button>
           <Button variant="subtle" fullWidth onClick={onExit}>Skip for now</Button>
         </Stack>
-        <Text size="xs" c="dimmed" ta="center">No sign-up or bank connection. Nothing is saved until you choose to save.</Text>
+        <Text size="xs" c="dimmed" ta="center">No sign-up or bank connection. Only you choose when to save personal records.</Text>
       </Stack>
     </Card>:<Card withBorder className="first-run-card" padding="lg" radius="lg">
       <Stack gap="md">
         <Group justify="space-between" align="center">
           <UnstyledButton disabled={busy} onClick={()=>move("welcome")}><Group gap={5}><ArrowLeft size={16}/><Text size="sm">Back</Text></Group></UnstyledButton>
-          <Text size="xs" c="dimmed">{mode==="example"?"Example · not your money":"Quick setup · optional"}</Text>
+          <Text size="xs" c="dimmed">Quick setup · optional</Text>
         </Group>
-        <div><Title ref={heading} tabIndex={-1} order={2}>{mode==="example"?"A little money clarity":"Your money today"}</Title>
-          <Text c="dimmed" size="sm" mt={4}>{mode==="example"?"Try changing the amounts. This example is never saved.":"Start with whatever you know. Leave unknown amounts blank; use 0 when you have none."}</Text></div>
+        <div><Title ref={heading} tabIndex={-1} order={2}>Your money today</Title>
+          <Text c="dimmed" size="sm" mt={4}>Start with whatever you know. Leave unknown amounts blank; use 0 when you have none.</Text></div>
         {inputFor("cash","Bank savings (₹)")}
         {inputFor("fixed_deposit","Fixed deposits (₹)")}
         {inputFor("debt","Outstanding loans (₹)","Total still owed, not the monthly EMI.")}
@@ -106,12 +106,12 @@ export function FirstValue({classes,onExit}:{classes:AssetClassDef[];onExit:()=>
           <Text size="xs" c="dimmed">Monthly amounts are for this preview only; add a monthly budget later if you wish.</Text>
         </Stack>}
         {error&&<Alert color="red" role="alert">{error}</Alert>}
-        {mode==="example"?<Button fullWidth size="md" onClick={()=>start("personal")}>Try with my own money</Button>:confirm?<Stack gap="xs">
+        {confirm?<Stack gap="xs">
           <Alert color="blue">Save the known balances as approximate starting records? If you add detailed accounts later, update or replace these totals rather than counting the same money twice.</Alert>
           <Button fullWidth loading={busy} onClick={()=>void save()}>Confirm and save</Button>
           <Button variant="subtle" disabled={busy} onClick={()=>setConfirm(false)}>Edit amounts</Button>
         </Stack>:<Button fullWidth size="md" disabled={!known||invalid||!result} onClick={()=>setConfirm(true)}>Save my starting balances</Button>}
-        <Button variant="subtle" disabled={busy} onClick={onExit}>{mode==="example"?"Continue without an example":"Continue without saving"}</Button>
+        <Button variant="subtle" disabled={busy} onClick={onExit}>Continue without saving</Button>
       </Stack>
     </Card>}
     <Text size="xs" c="dimmed" ta="center" mt="lg">Your records stay on this device. You can return to quick setup from an empty workspace.</Text>

@@ -36,6 +36,16 @@ bundled Chromium at 125 ms slow motion. The production build emitted its
 bundle-size and mixed-import warnings. The documented Google Chrome channel
 and physical devices were outside this run.
 
+The Playground uses the same sample from welcome and Guide. Two activities
+practice ownership filtering and a historical sheet correction in the normal
+screens. Free exploration, reload, and reset all use a separate local database.
+The four focused Chromium cases passed, covering mobile offline reopen, both
+activities, reset, and unchanged personal backup tables and checksum. The
+full run also exposed a responsive-chart check that sampled the viewport
+before the chart resized. The test now waits for the same width assertion.
+See [PR #2](https://github.com/Amonaval/peersonal-wealth-managment/pull/2) for
+release verification.
+
 QA02 revalidated the application from remote main at 5a79bb4fde3572268961e315fcecdeb3a876b5e9.
 [Audit evidence](audits/QA02_ENGINEERING_AUDIT.md) covers the scope of the
 independent runtime, financial, data, security and visual checks.

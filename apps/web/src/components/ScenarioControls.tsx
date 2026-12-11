@@ -1,7 +1,8 @@
 import { createContext,useContext,useState,type ReactNode } from "react";
 import { Button,Group,NumberInput,Paper,SegmentedControl,Slider,Stack,Text,Title } from "@mantine/core";
+import { workspacePreference } from "../playground";
 export type InputMode="both"|"slider"|"number";
-const KEY="wealthos.scenario-input-mode";
+const KEY = workspacePreference("wealthos.scenario-input-mode");
 const Context=createContext<{mode:InputMode;setMode:(v:InputMode)=>void}>({mode:"both",setMode:()=>undefined});
 function initial():InputMode{try{const v=localStorage.getItem(KEY);return v==="slider"||v==="number"?v:"both";}catch{return "both";}}
 export function ScenarioPreferences({children}:{children:ReactNode}){

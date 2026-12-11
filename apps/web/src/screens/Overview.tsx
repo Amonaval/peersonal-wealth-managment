@@ -13,7 +13,7 @@ import { QuickBalancesButton } from "../components/QuickBalances";
 import { WealthProvenance } from "../components/WealthProvenance";
 
 type Target = "registry"|"backup"|"history"|"portfolio"|"financial_planning"|"explore"|"monthly_book";
-type Props = {onNavigate:(tab:Target)=>void;onStart?:()=>void};
+type Props = {onNavigate:(tab:Target)=>void;onStart?:()=>void;onOwnershipChange?:(profileId:string)=>void};
 
 export function Overview(props:Props) {
   const masked=useContext(MoneyPrivacy);
@@ -21,7 +21,7 @@ export function Overview(props:Props) {
   return <VisibleHome {...props}/>;
 }
 
-function VisibleHome({onNavigate,onStart}:Props) {
+function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
   const data=useLiveQuery(wealthData);
   const flows=useLiveQuery(()=>db.cashFlowRecords.toArray());
   const [profileId,setProfileId]=useState("");
@@ -68,7 +68,7 @@ function VisibleHome({onNavigate,onStart}:Props) {
   </div>;
   return <Stack gap="lg">
     <div className="app-header" style={{marginBottom:0}}><div><Title order={2}>Wealth overview</Title><Text size="sm" c="dimmed">Your recorded financial picture · {date}</Text></div>
-      {(data.profiles.length>1||data.ownerships.some(o=>!o.deletedAt))&&<Select aria-label="Economic ownership" value={selected||"all"} onChange={v=>{setProfileId(v==="all"||!v?"":v);}}
+      {(data.profiles.length>1||data.ownerships.some(o=>!o.deletedAt))&&<Select aria-label="Economic ownership" value={selected||"all"} onChange={v=>{const id=v==="all"||!v?"":v;setProfileId(id);onOwnershipChange?.(id);}}
         data={[{value:"all",label:"All household records"},...data.profiles.map(p=>({value:p.id,label:p.name}))]}/>}
     </div>
     <section className="home-hero" aria-label="Financial summary">
