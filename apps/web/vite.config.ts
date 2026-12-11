@@ -10,9 +10,9 @@ export default defineConfig({
       includeAssets: ["icon.svg"],
       workbox: { globPatterns: ["**/*.{js,css,html,svg,woff2}"], maximumFileSizeToCacheInBytes: 5_000_000, navigateFallback: "/index.html" },
       manifest: {
-        name: "Wealth OS",
-        short_name: "Wealth OS",
-        description: "Private, offline-first personal wealth tracker",
+        name: "Swadhan",
+        short_name: "Swadhan",
+        description: "Private, offline-first personal and family wealth management",
         theme_color: "#2f6fed",
         background_color: "#f7fafd",
         display: "standalone",

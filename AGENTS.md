@@ -1,4 +1,4 @@
-# Wealth OS engineering instructions
+# Swadhan engineering instructions
 
 ## Product and architecture
 
@@ -39,6 +39,21 @@ mission locally. Batch verification across the edits in each round. Keep
 targeted tests for new financial invariants and fix known defects. Full CI
 runs on main push, PR ready-for-review, or manual dispatch.
 Report observed results and distinguish authored tests from executed checks.
+
+**Commit discipline:** stage all changed files, tests and docs for one mission
+and create one atomic commit. Do not use one commit per file. When working via
+GitHub APIs use a tree + commit + non-force ref update. Split a large mission
+only at independent, reviewable boundaries and explain the split. If a prior
+branch needs consolidation, preserve the old ref and reconstruct on a fresh
+branch from main; never force-push. Only merge after required gates pass.
+
+**Mission handoff:** update USER_GUIDE with user-visible changes, exact screen
+paths, synthetic verification steps and expected results (or say there is no
+visible change). Add or update a concise mission record under docs/missions,
+linked from PROJECT_STATUS and the guide. Include scope, changed contracts,
+test evidence, limitations, next 2–3 missions, reasoning effort and batching.
+Post the same short handoff with links in chat. Keep implementation and handoff
+in the same commit; later verification evidence may accompany the next mission.
 
 ## Verification after every round
 

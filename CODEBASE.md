@@ -1,6 +1,6 @@
-# Wealth OS codebase
+# Swadhan codebase
 
-Wealth OS is an India-first personal and household wealth tracker. The browser
+Swadhan (formerly Wealth OS) is an India-first personal and household wealth tracker. The browser
 owns the financial records. The app combines the wealth registry, an investment
 ledger and read-only scenario planners. INR is the supported currency.
 

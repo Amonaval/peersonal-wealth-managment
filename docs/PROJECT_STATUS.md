@@ -1,5 +1,9 @@
 # Project status
 
+Mission handoff: [BRAND01](missions/BRAND01_SWADHAN.md) · [User guide](USER_GUIDE.md). Initial CI: 32/34 browser cases, static/unit/build passed; see mission for failures.
+
+BRAND01 (development branch): Swadhan browser, welcome, workspace and PWA identity; shared SVG mark; About explains browser-local storage, sample isolation and plaintext backup risks. Existing database names, backup format and financial contracts unchanged. Browser regression authored; execution pending GitHub CI. Main remains the release baseline until review and merge.
+
 [QA03 consolidated review](reviews/QA03_CONSOLIDATED_REVIEW.md) is the current
 branch evidence for UX02A–UX04 and the Monthly Wealth Book. The historical CI
 entries below retain their original results.
