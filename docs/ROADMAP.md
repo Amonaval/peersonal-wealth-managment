@@ -6,7 +6,10 @@
 execution order and supersedes earlier conflicting sequencing in this repository.
 No implementation mission starts without the owner's instruction.
 
-- **QA05 — integration and release:** the six Codex corrective commits are
+- **QA05 — integration merged; hosted release checks still unconfirmed:**
+  PR #4 merged at f005fee; integrity CI on d17b8b7 passed. Main push CI was
+  running at inspection. The owner authorized GROW01A; hosted release evidence
+  remains required before wider distribution. Historical inspection: the six Codex corrective commits are
   remotely present on swadhan-integrity at b93aafb4 (15 commits ahead of main
   0966aee at inspection); PR #4 was open and mergeable, not approved or merged.
   No remote checks were reported for b93aafb4; the previous run on 4f86964 failed.
@@ -17,7 +20,7 @@ No implementation mission starts without the owner's instruction.
   approval and required gates; branch future development from verified main.
   Preserve the [Codex evidence](reviews/SWADHAN_INTEGRITY_VERIFICATION.md);
   no repeat architecture review. Schema stays v5.
-- **GROW01A — first impression and acquisition:** improve the existing
+- **GROW01A — first impression and acquisition (source delivered; CI pending):** improve the existing
   FirstValue welcome, not a separate marketing application. One clear promise,
   benefit-led copy, clearly labelled illustrative preview, one primary action
   and secondary sample/question entry; accessible mobile layout, local-storage

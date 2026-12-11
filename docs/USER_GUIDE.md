@@ -17,6 +17,21 @@ for a manual backup transfer exercise in separate browser profiles.
 6. Backup & export: download JSON or a complete Excel workbook regularly. Review the restore preview before replacing local records. Keep backup files private.
 7. Hide balances for casual screen viewing; this is not encryption or access control.
 
+## GROW01A — A clearer first visit
+
+Open Swadhan in a fresh browser profile or use Home → Quick setup in an
+empty workspace. The welcome introduces three benefits and a fictional
+₹1,20,000 net-worth example (₹1,50,000 assets minus ₹30,000 debt).
+**Understand my money** opens the existing blank personal form; nothing from
+the preview is prefilled. **Try a sample household** opens the separate Rao
+Playground. **Explore a money question** opens Explore without entering or
+saving balances; **Skip for now** opens Home. Both bypass choices persist as
+the existing local welcome preference. Return through Quick setup while the
+workspace is empty. Existing records bypass welcome. The example is not a
+forecast, nor a record; browser-local records require independent backups.
+
+[Mission and verification](missions/GROW01A_WELCOME.md).
+
 ## Synthetic validation walkthrough
 In a clean browser profile, add a cash asset of ₹100,000 and a property of ₹500,000 (illiquid), plus ₹200,000 outstanding loan. Expected household net worth ₹400,000; assets ₹600,000, liabilities ₹200,000, liquid ₹100,000. Capture a snapshot; change property valuation to ₹550,000 and confirm the snapshot stays ₹400,000. Archive/restore the property and export/restore JSON. Use a separate test browser profile rather than mixing example balances with your own.
 

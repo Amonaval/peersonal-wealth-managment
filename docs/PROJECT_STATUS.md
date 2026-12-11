@@ -11,6 +11,21 @@ Candidate hosted verification and owner approval remain pending.
 
 ## Current execution baseline (December 12, 2026)
 
+PR #4 merged at f005fee; the final integrity branch CI on d17b8b7 passed
+(run 48855521932). Main push CI 48870098578 was in progress at inspection.
+The owner authorized the next mission. Hosted QA05 security-header, smoke,
+two-build PWA, rollback and physical-device evidence is still unconfirmed in
+this session and remains required before broader distribution.
+
+[GROW01A](missions/GROW01A_WELCOME.md): benefit-led responsive welcome,
+isolated illustrative preview and direct question entry to the existing
+Explore hub; personal save and Playground paths unchanged. Regression authored;
+full candidate CI, visual and physical-device review pending. No new
+dependencies, schema, calculation or backend. Next: GROW01B, WOW01, GROW02A
+after owner review.
+
+### Historical pre-merge inspection
+
 Remote inspection: swadhan-integrity at b93aafb4 contains all six corrective
 commits after 4f86964; main at 0966aee is 15 commits behind. PR #4 was open,
 mergeable, with no submitted review; no remote checks were reported on the

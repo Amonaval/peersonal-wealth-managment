@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { Alert, Box, Button, Card, Group, Stack, Text, TextInput, Title, ThemeIcon, UnstyledButton } from "@mantine/core";
-import { ArrowRight, ArrowLeft, ShieldCheck, PiggyBank, ChevronDown } from "lucide-react";
+import { Alert, Box, Button, Card, Group, Stack, Text, TextInput, Title, UnstyledButton } from "@mantine/core";
+import { ArrowRight, ArrowLeft, ShieldCheck, ChevronDown, Wallet, ChartNoAxesCombined, Compass } from "lucide-react";
 import { Money } from "@wealth/ui";
 import { paise, type AssetClassDef } from "@wealth/domain";
 import { fields, preview, readAmount, type Amounts } from "../firstValue";
@@ -11,7 +11,29 @@ import "./first-value.css";
 
 import { playgroundUrl } from "../playground";
 
-export function FirstValue({classes,onExit}:{classes:AssetClassDef[];onExit:()=>void}) {
+function WelcomePreview() {
+  return <section className="welcome-preview" aria-label="Illustrative financial overview">
+    <Group justify="space-between" gap="xs" wrap="wrap">
+      <Text fw={650} size="sm">Your money at a glance</Text>
+      <span className="welcome-example-label">Example only</span>
+    </Group>
+    <Text size="sm" c="dimmed" mt="lg">Net worth · what you own minus what you owe</Text>
+    <Text className="welcome-net-worth" data-testid="welcome-example-net-worth">₹1,20,000</Text>
+    <div className="welcome-metrics">
+      <div><Text size="xs" c="dimmed">What you own</Text><Text fw={650}>₹1,50,000</Text></div>
+      <div><Text size="xs" c="dimmed">What you owe</Text><Text fw={650}>₹30,000</Text></div>
+    </div>
+    <Text size="sm" fw={600} mt="lg" mb={6}>Where your money sits</Text>
+    <div className="welcome-allocation" aria-hidden="true"><span/><span/></div>
+    <div className="welcome-legend">
+      <Group gap={6} wrap="nowrap"><span className="welcome-dot cash" aria-hidden="true"/><Text size="sm">Bank savings</Text></Group><Text size="sm" fw={600}>₹50,000</Text>
+      <Group gap={6} wrap="nowrap"><span className="welcome-dot deposits" aria-hidden="true"/><Text size="sm">Fixed deposits</Text></Group><Text size="sm" fw={600}>₹1,00,000</Text>
+    </div>
+    <Text size="xs" c="dimmed" mt="md">Fictional balances to show how Swadhan works. Nothing here is saved to your records.</Text>
+  </section>;
+}
+
+export function FirstValue({classes,onExit,onExplore}:{classes:AssetClassDef[];onExit:()=>void;onExplore:()=>void}) {
   const [mode,setMode]=useState<"welcome"|"personal">("welcome");
   const [amounts,setAmounts]=useState<Amounts>({});
   const [more,setMore]=useState(false);
@@ -58,24 +80,35 @@ export function FirstValue({classes,onExit}:{classes:AssetClassDef[];onExit:()=>
     error={(amounts[key]??"").trim()!==""&&readAmount(amounts[key])===null?"Enter a positive amount or 0.":undefined}
     onChange={e=>change(key,e.currentTarget.value)}/>;
 
-  return <Box className="first-run-wrap">
+  return <Box className={mode==="welcome"?"first-run-wrap welcome-wrap":"first-run-wrap"}>
     <Group justify="space-between" mb="lg">
       <Group gap="xs"><img src="/icon.svg" width={36} height={36} alt="" aria-hidden="true"/><Title order={1} size="h3" aria-label="Swadhan">swadhan.</Title></Group>
       <Group gap={5}><ShieldCheck size={16}/><Text size="xs" c="dimmed">Private & local</Text></Group>
     </Group>
     <AppUpdate canReload={()=>!busy&&(!Object.values(amounts).some(v=>v.trim())||window.confirm("Discard unsaved starting amounts?"))}/>
-    {mode==="welcome"?<Card withBorder className="first-run-card" padding="xl" radius="lg">
-      <Stack gap="lg">
-        <ThemeIcon size={52} radius="lg" variant="light" color="teal"><PiggyBank size={29} strokeWidth={1.6}/></ThemeIcon>
-        <div><Title ref={heading} tabIndex={-1} order={2} className="first-run-title">Make sense of your money.</Title>
-        <Text mt="sm" c="dimmed">See what you have, what you owe, and take the next small step. You don't need to know anything about investing.</Text></div>
-        <Stack gap="xs">
-          <Button size="lg" fullWidth rightSection={<ArrowRight size={18}/>} onClick={start}>Understand my money</Button>
-          <Button component="a" href={playgroundUrl} variant="light" size="md" fullWidth>Try a sample household</Button>
-          <Button variant="subtle" fullWidth onClick={onExit}>Skip for now</Button>
+    {mode==="welcome"?<Card withBorder className="first-run-card welcome-card" radius="lg">
+      <div className="welcome-layout">
+        <Stack className="welcome-intro" gap="md">
+          <div>
+            <Text size="sm" fw={650} c="dimmed" mb={6}>Your personal money companion</Text>
+            <Title ref={heading} tabIndex={-1} order={2} className="first-run-title">Make sense of your money.</Title>
+            <Text mt="sm" c="dimmed">See where you stand today, track your progress and explore what your future could look like.</Text>
+          </div>
+          <ul className="welcome-benefits">
+            <li><Wallet size={19} aria-hidden="true"/><span>See savings, investments and loans in one place.</span></li>
+            <li><ChartNoAxesCombined size={19} aria-hidden="true"/><span>Track how your money changes over time.</span></li>
+            <li><Compass size={19} aria-hidden="true"/><span>Explore deposits, home buying and retirement.</span></li>
+          </ul>
+          <Stack gap="xs" className="welcome-actions">
+            <Button size="lg" fullWidth rightSection={<ArrowRight size={18}/>} onClick={start}>Understand my money</Button>
+            <Button component="a" href={playgroundUrl} variant="light" size="md" fullWidth>Try a sample household</Button>
+            <Button variant="default" fullWidth onClick={onExplore}>Explore a money question</Button>
+            <Button variant="subtle" fullWidth onClick={onExit}>Skip for now</Button>
+          </Stack>
         </Stack>
-        <Text size="xs" c="dimmed" ta="center">No sign-up or bank connection. Only you choose when to save personal records.</Text>
-      </Stack>
+        <WelcomePreview/>
+      </div>
+      <Text className="welcome-trust" size="xs" c="dimmed" ta="center">No sign-up or bank connection. Personal records stay in this browser; keep a backup before clearing browser data. Encrypted backup is available.</Text>
     </Card>:<Card withBorder className="first-run-card" padding="lg" radius="lg">
       <Stack gap="md">
         <Group justify="space-between" align="center">
@@ -114,6 +147,6 @@ export function FirstValue({classes,onExit}:{classes:AssetClassDef[];onExit:()=>
         <Button variant="subtle" disabled={busy} onClick={onExit}>Continue without saving</Button>
       </Stack>
     </Card>}
-    <Text size="xs" c="dimmed" ta="center" mt="lg">Your records stay on this device. You can return to quick setup from an empty workspace.</Text>
+    <Text size="xs" c="dimmed" ta="center" mt="lg">Your records stay in this browser. You can return to quick setup from an empty workspace.</Text>
   </Box>;
 }
