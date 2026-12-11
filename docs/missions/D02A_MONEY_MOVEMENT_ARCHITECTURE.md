@@ -227,3 +227,54 @@ Before B1 decide the exact v6 representation, workspace epoch strategy,
 eligible class keys and stale-confirmation policy. Product approval is
 required for cross-owner, backdated or detailed-ledger extensions. BETA01
 usability and release gates remain outstanding. No runtime work in D02A.
+
+## 13. Independent review
+
+The observed-balance authority is appropriate for a workspace that can begin
+with incomplete history. The movement explains a change and points to evidence.
+The counted wealth projection continues to consume the resulting marks once.
+`cash`, `fixed_deposit` and `ppf` are the actual built-in keys. Explicitly decide
+whether custom descendants are eligible and reject inactive or excluded ancestry.
+An eligible FD or PPF needs a real destination record and a known starting mark.
+Confirm that the transfer was actually completed outside Swadhan before recording it.
+
+| Independent case | Calculated result and decision |
+| --- | --- |
+| Bank ₹1,00,000 and bank ₹40,000, transfer ₹25,000 | ₹75,000 + ₹65,000 = ₹1,40,000 before and after. No cash-flow records. |
+| Bank ₹2,00,000 and PPF ₹10,00,000, move ₹50,000 | ₹1,50,000 + ₹10,50,000 = ₹12,00,000. The composition and accessibility can change. |
+| Bank ₹1.00 and destination ₹0.00, move ₹1.01 | Reject. With ₹1.00 instead, exact resulting paise are `0` and `100`. An unknown destination rejects either command. |
+| Same 50/50 ownership, balances 1p and 1p, move 1p | Household stays at 2p. Per-item half-away rounding changes each profile’s displayed sum from 2p to 1p. Show the rounding rule where applicable. |
+| Review A and B both see source ₹100 and destination ₹0, each proposes ₹70 | One commits, leaving ₹30 and ₹70. A separate stale command fails. Retrying the committed command returns its saved receipt. |
+| Reverse the first example, with both result marks still authoritative | Restore ₹1,00,000 and ₹40,000 with a new movement and marks. When even a same-value dated correction supersedes a result mark, require reconciliation. |
+| Cash-funded EMI ₹30,000 with principal ₹20,000 | A future C flow reduces cash by ₹30,000 and debt by ₹20,000, so the wealth change is −₹10,000. Count the cost once. |
+
+Decisions required before D02B:
+
+1. **Define the workspace generation and retry order.** Read and bump a
+   device-local generation in the same transaction as a complete replacement,
+   including same-content restore. Stale commands must never write. Define
+   receipt replay explicitly when a replacement has already imported that same
+   movement. Compare a canonical payload, including reversal reference and
+   date, before returning a receipt. Decide how a receipt is shown if a later
+   observation changed the current balances.
+2. **Define same-day mark precedence and evidence lifecycle.** The current
+   projection orders by `asOf`, `updatedAt`, `version` and ID. Two new marks
+   can share a timestamp and UUID randomness does not encode write order.
+   Specify order under clock skew and imported timestamps, then verify both
+   effective marks before commit. Decide how registry workbook corrections
+   and archive affect referenced previous and result marks. Preserve the
+   reviewed amount and ID evidence independently from current asset labels.
+3. **Validate ownership and idempotency in persistent state.** Distinguish
+   genuinely unassigned from malformed or duplicate ownership data. Compare
+   all three roles and verify active profiles. Test unique command and
+   reversal identifiers after migration, plus conflicting retries and
+   foreign or reused result references on restore.
+4. **Resolve interaction with later automation.** D02C needs explicit
+   settlement cash, cash-flow identity and a meaning for fees and dividends.
+   Delay D03 attribution until mutually exclusive definitions are worked
+   through with missing and stale periods. A cancelled move from a React
+   screen must leave marks, snapshots, ledger events and cash flow unchanged.
+
+The architecture is ready for product review with those decisions recorded
+as implementation gates. The golden cases above were checked by arithmetic
+and source review. See the [branch verification](../reviews/SWADHAN_INTEGRITY_VERIFICATION.md).

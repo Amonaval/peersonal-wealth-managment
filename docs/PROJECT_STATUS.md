@@ -1,5 +1,16 @@
 # Project status
 
+**Current branch review, December 11, 2026.** See the [independent engineering
+review](reviews/SWADHAN_INTEGRITY_VERIFICATION.md) for the nine mission commits,
+runtime results and remaining release gates. Frozen install, typecheck, lint,
+documentation, fixture, build and high-severity audit passed. The final runtime
+passed 173 unit and integration tests and all 42 production Chromium cases.
+The headed Rao family run passed seven cases. D02A remains a design proposal.
+The public Vercel origin returns none of the configured security headers tested.
+Candidate hosted verification and owner approval remain pending.
+
+## Historical mission handoffs
+
 [D02A](missions/D02A_MONEY_MOVEMENT_ARCHITECTURE.md): proposed event/observed-balance authority, atomic transfer and reversal contracts, ownership, reconciliation and v6 migration gates. Design only; no runtime or schema changes. D01E, SEC02 and earlier branch verification still outstanding. Next: consolidated Codex review before D02B or merge.
 
 [SEC02](missions/SEC02_ENCRYPTED_BACKUP.md): optional password-protected complete backups, authenticated binary container, validated atomic restore. Tests authored; security review and full CI pending. Live browser and ordinary JSON/Excel data remain unencrypted. [User guide](USER_GUIDE.md).
@@ -96,7 +107,7 @@ independent runtime, financial, data, security and visual checks.
 
 - Cross-browser PWA updates, independent assistive-technology testing and large
   local datasets need further coverage.
-- Backups and IndexedDB are plaintext. Deployment headers and hosted-origin review are pending.
+- IndexedDB, ordinary JSON and Excel are plaintext. SEC02 adds optional encrypted backup files. The candidate's configured headers still need hosted verification.
 - Historical debt, ownership, allocation links and full automatic attribution are limited.
 - Scenario projections depend on assumptions. No official statutory values or calibrated return probabilities are supplied.
 - A moderate legacy Node-side dependency advisory remains tracked in the audit.

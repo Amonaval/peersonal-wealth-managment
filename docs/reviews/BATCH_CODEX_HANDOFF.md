@@ -1,5 +1,9 @@
 # Consolidated Codex verification handoff — swadhan-integrity
 
+This records the handoff before execution. The [independent engineering
+review](SWADHAN_INTEGRITY_VERIFICATION.md) records the results, fixes and open
+release gates.
+
 ## Scope and baseline
 Canonical integration baseline main; active branch swadhan-integrity.
 Nine mission commits after main when D02A is applied. Do not force-push,

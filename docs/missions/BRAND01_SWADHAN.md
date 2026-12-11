@@ -11,3 +11,8 @@ Open welcome and Home; expect Swadhan branding. Check browser title/favicon and 
 
 ## Next
 SEC01A high (separate), SEC01B high (separate), D01D high after correctness review.
+
+## December 11 branch review
+
+Chromium verified the branded title and manifest, stable build identity after reload, and a return from Playground with the same personal balance.
+[Independent engineering evidence](../reviews/SWADHAN_INTEGRITY_VERIFICATION.md).
