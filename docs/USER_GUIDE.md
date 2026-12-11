@@ -60,7 +60,7 @@ cash & bank spending coverage and one contextual next step. Coverage uses
 only nonnegative counted cash/bank lines marked liquid and a positive
 recorded monthly budget (living expenses, recorded tax and loan payments).
 It is not guaranteed accessible or a full emergency-fund assessment.
-Stale cash, incomplete wealth, ownership-only scope, missing expenses,
+Stale recorded balances, incomplete wealth, ownership-only scope, missing expenses,
 invalid budgets or known debt without planned loan payments withhold the
 estimate. Actual spending so far this month never substitutes for a budget.
 Income less outgo is shown only when income, expenses, tax and loan payments

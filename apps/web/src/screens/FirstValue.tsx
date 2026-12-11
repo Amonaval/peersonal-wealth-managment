@@ -43,6 +43,8 @@ export function FirstValue({classes,onExit,onExplore}:{classes:AssetClassDef[];o
   const [confirm,setConfirm]=useState(false);
   const saving=useRef(false);
   const heading=useRef<HTMLHeadingElement>(null);
+  const reviewHeading=useRef<HTMLHeadingElement>(null);
+  const saveButton=useRef<HTMLButtonElement>(null);
 
   function move(next:typeof mode) {
     setMode(next);
@@ -104,7 +106,7 @@ export function FirstValue({classes,onExit,onExplore}:{classes:AssetClassDef[];o
             <li><Compass size={19} aria-hidden="true"/><span>Explore deposits, home buying and retirement.</span></li>
           </ul>
           <Stack gap="xs" className="welcome-actions">
-            <Button size="lg" fullWidth rightSection={<ArrowRight size={18}/>} onClick={start}>Understand my money</Button>
+            <Button size="md" fullWidth rightSection={<ArrowRight size={18}/>} onClick={start}>Understand my money</Button>
             <Button component="a" href={playgroundOverviewUrl} variant="light" size="md" fullWidth>Try a sample household</Button>
             <Button variant="default" fullWidth onClick={onExplore}>Explore a money question</Button>
             <Button variant="subtle" fullWidth onClick={onExit}>Skip for now</Button>
@@ -130,8 +132,8 @@ export function FirstValue({classes,onExit,onExplore}:{classes:AssetClassDef[];o
         {result&&known&&<Box className="first-run-result" aria-live="polite">
           <Text size="sm" c="dimmed">Your wealth preview · not saved</Text>
           <Title order={3} size="h2" data-testid="quick-net-worth"><Money value={result.result.netWorth}/></Title>
-          <Group justify="space-between" mt="sm"><Text size="sm">What you own</Text><Text fw={600}><Money value={result.result.totalAssets}/></Text></Group>
-          <Group justify="space-between"><Text size="sm">What you owe</Text><Text fw={600}><Money value={result.result.totalLiabilities}/></Text></Group>
+          <Group justify="space-between" mt="sm"><Text size="sm">What you own</Text><Text fw={600}>{reviewRows.some(r=>r.key!=="debt")?<Money value={result.result.totalAssets}/>:"Not entered"}</Text></Group>
+          <Group justify="space-between"><Text size="sm">What you owe</Text><Text fw={600}>{reviewRows.some(r=>r.key==="debt")?<Money value={result.result.totalLiabilities}/>:"Not entered"}</Text></Group>
           <Text size="xs" c="dimmed" mt="sm">What you own minus what you owe is called net worth. Blank or unlisted amounts are not included.</Text>
           <Text size="xs" fw={600} mt={6}>{reviewRows.length} known {reviewRows.length===1?"balance":"balances"} · estimate based only on your entries</Text>
         </Box>}
@@ -153,17 +155,17 @@ export function FirstValue({classes,onExit,onExplore}:{classes:AssetClassDef[];o
         </Stack>}
         {error&&<Alert color="red" role="alert">{error}</Alert>}
         {confirm?<Stack gap="xs" role="region" aria-label="Review starting balances">
-          <Title order={3} size="h5">Review what will be saved</Title>
+          <Title ref={reviewHeading} tabIndex={-1} order={3} size="h5">Review what will be saved</Title>
           <dl className="first-run-review">{reviewRows.map(row=><div key={row.key}><dt>{row.name}</dt><dd><Money value={row.value}/></dd></div>)}</dl>
           <Text size="xs" c="dimmed">Only these balances will be saved as approximate starting records. Unknown amounts are not saved.</Text>
           {hasMonthlyDraft&&<Alert color="blue">Monthly income and spending are preview only and will not be saved. You can add them later in My Money.</Alert>}
           <Text size="xs" c="dimmed">If you add detailed accounts later, update or replace these totals rather than counting the same money twice.</Text>
           <Button fullWidth loading={busy} disabled={!known||invalid||!result} onClick={()=>void save()}>Confirm and save</Button>
-          <Button variant="subtle" disabled={busy} onClick={()=>setConfirm(false)}>Edit amounts</Button>
-        </Stack>:<Button fullWidth size="md" disabled={!known||invalid||!result} onClick={()=>setConfirm(true)}>Save my starting balances</Button>}
+          <Button variant="subtle" disabled={busy} onClick={()=>{setConfirm(false);requestAnimationFrame(()=>saveButton.current?.focus());}}>Edit amounts</Button>
+        </Stack>:<Button ref={saveButton} fullWidth size="md" disabled={!known||invalid||!result} onClick={()=>{setConfirm(true);requestAnimationFrame(()=>reviewHeading.current?.focus());}}>Save my starting balances</Button>}
         <Button variant="subtle" disabled={busy} onClick={onExit}>Continue without saving</Button>
       </Stack>
     </Card>}
-    <Text size="xs" c="dimmed" ta="center" mt="lg">Your records stay in this browser. You can return to quick setup from an empty workspace.</Text>
+    {mode==="personal"&&<Text size="xs" c="dimmed" ta="center" mt="lg">Your records stay in this browser. You can return to quick setup from an empty workspace.</Text>}
   </Box>;
 }

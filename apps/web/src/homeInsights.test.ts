@@ -19,7 +19,7 @@ describe("Home insight presentation gates",()=>{
   });
   it("withholds coverage for profile, incomplete, stale cash, missing budget or missing loan payment",()=>{
     const expenseOnly=cashFlowMonth([rec("expense",4000000)],"2026-12","monthly_plan");
-    for(const changes of [{profile:true},{incomplete:true},{cashStale:true},{cash:null},{planError:true},{flowsLoaded:false},{plan:expenseOnly}]){
+    for(const changes of [{profile:true},{incomplete:true},{stale:true},{cashStale:true},{cash:null},{planError:true},{flowsLoaded:false},{plan:expenseOnly}]){
       const result=homeInsights({...base,...changes});
       expect(result.coverage).toBeNull();
       expect(result.coverageReason.length).toBeGreaterThan(0);

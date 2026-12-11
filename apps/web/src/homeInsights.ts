@@ -15,7 +15,7 @@ export function homeInsights(i:Input) {
   if(i.profile)coverageReason="Monthly budgets are household-wide; coverage is not calculated for an individual ownership share.";
   else if(i.incomplete)coverageReason="Review missing or excluded balances before comparing cash with spending.";
   else if(i.cash===null)coverageReason="Record cash or bank savings marked liquid to see spending coverage.";
-  else if(i.cashStale)coverageReason="Update older cash and bank values before estimating spending coverage.";
+  else if(i.cashStale||i.stale)coverageReason="Update older recorded balances before estimating spending coverage.";
   else if(!i.flowsLoaded)coverageReason="Opening your monthly records…";
   else if(i.planError)coverageReason="Your monthly budget could not be calculated. Review its entries.";
   else if(!i.plan||!has(i.plan,"expense")||i.plan.outgo<=0)coverageReason="Add a monthly spending budget to estimate coverage. Actual transactions so far this month are not a monthly budget.";

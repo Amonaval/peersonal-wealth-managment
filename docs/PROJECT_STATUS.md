@@ -31,8 +31,10 @@ unchanged. Full CI passed on 9b657b9 (48872043215).
 [WOW01](missions/WOW01_HOME_INSIGHTS.md): read-only Home insight cards,
 planned-outgo cash coverage with scope/data gates, same-view operating
 surplus when all inputs are recorded, contextual next action. Unit and
-production browser regression authored; candidate CI and visual review
-pending. Continue on swadhan-consumer / PR #5. Next: consolidated consumer
+production browser regression authored. First candidate a0bdd64 passed static,
+unit and build gates; 44/45 Chromium tests passed, with budget drawer timeout
+(run 48873588454); audit skipped. Consolidated review fixes and fresh CI pending.
+See [consumer review](reviews/CONSUMER_MILESTONE_REVIEW.md). Continue on swadhan-consumer / PR #5. Next: consolidated consumer
 review/release, GROW02A, BETA01.
 
 ### Historical pre-merge inspection

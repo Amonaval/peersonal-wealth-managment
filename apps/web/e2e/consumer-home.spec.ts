@@ -100,14 +100,19 @@ test("cash coverage uses a separate monthly plan, reacts to updates, and remains
   const add=async(name:string,kind:string,amount:string)=>{
     await page.getByRole("button",{name:"Add budget item"}).click();
     const drawer=page.getByRole("dialog",{name:"Add cash flow"});
-    await choose(page,"Type",kind);
-    await drawer.getByLabel("Name",{exact:true}).fill(name);
-    await drawer.getByLabel("Category",{exact:true}).fill(name);
-    await drawer.getByLabel("Amount (₹)",{exact:true}).fill(amount);
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole("textbox",{name:"Name",exact:true}).fill(name);
+    await drawer.getByRole("textbox",{name:"Type",exact:true}).click();
+    await drawer.getByRole("option",{name:kind,exact:true}).click();
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByRole("textbox",{name:"Name",exact:true})).toHaveValue(name);
+    await drawer.getByRole("textbox",{name:"Category",exact:true}).fill(name);
+    await drawer.getByRole("textbox",{name:"Amount (₹)",exact:true}).fill(amount);
     await drawer.getByRole("button",{name:"Save cash flow"}).click();
     await expect(drawer).toBeHidden();
   };
   await add("Monthly living costs","Expense","40000");
+  await expect(page.getByRole("row").filter({hasText:"Monthly living costs"})).toContainText("₹40,000");
   await navigate(page,"Overview");
   await expect(insights.getByTestId("insight-coverage-unavailable")).toContainText("planned loan payments");
   await insights.getByRole("button",{name:"Review monthly budget"}).click();

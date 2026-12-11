@@ -39,7 +39,7 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
   const anyKnown=assetsKnown||debtsKnown;
   const hasRecords=data.assets.some(a=>!a.deletedAt)||data.liabilities.some(l=>!l.deletedAt);
   const estimated=n.contributions.some(x=>x.status==="included"&&x.kind==="estimated")||data.liabilities.some(l=>!l.deletedAt&&l.source==="quick setup estimate");
-  const partial=c.unvalued.length+c.unowned.length+n.portfolioIssues.length>0;
+  const partial=c.unvalued.length+c.unowned.length+n.portfolioIssues.length>0||n.contributions.some(x=>x.status==="future"&&x.subjectType==="liability");
   const stale=c.stale.length+c.staleLiabilities.length>0;
   const cashLines=n.lines.filter(l=>l.rootClassKey==="cash"||l.classKey==="cash");
   const cash=cashLines.reduce((sum,l)=>sum+BigInt(l.value),0n);

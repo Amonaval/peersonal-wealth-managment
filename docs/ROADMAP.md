@@ -35,7 +35,7 @@ No implementation mission starts without the owner's instruction.
   monthly preview data or copy sample records to personal workspace. Test
   save/reload, cancel, missing/zero/negative values, sample isolation and mobile.
   Target first useful personal result within 60 seconds and example within 15.
-- **WOW01 — personal financial clarity (source delivered; CI pending):** enhance Overview, using its canonical
+- **WOW01 — personal financial clarity (review fixes delivered; CI pending):** enhance Overview, using its canonical
   wealth/coverage, accessible money, monthly records and allocation. Answer
   what I have/owe, what I can access, and one useful next step. Show a cash
   cushion only when relevant recorded inputs and scope support it; separate

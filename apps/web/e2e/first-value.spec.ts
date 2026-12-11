@@ -13,6 +13,7 @@ test("focused welcome and optional personal preview; skipping persists", async (
   await expect(page.getByTestId("quick-net-worth")).toHaveCount(0);
   await page.getByLabel("Outstanding loans (₹)").fill("50000");
   await expect(page.getByTestId("quick-net-worth")).toHaveText("-₹50,000");
+  await expect(page.locator(".first-run-result").getByText("Not entered",{exact:true})).toBeVisible();
   await page.getByLabel("Outstanding loans (₹)").clear();
   await page.getByLabel("Bank savings (₹)").fill("0");
   await expect(page.getByTestId("quick-net-worth")).toHaveText("₹0");
@@ -59,6 +60,7 @@ test("welcome explains value with isolated example and direct question entry", a
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     const primary=page.getByRole("button",{name:"Understand my money",exact:true});
     const bounds=await primary.boundingBox();
+    expect(await primary.locator(".mantine-Button-label").evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
     expect(bounds?.height??0).toBeGreaterThanOrEqual(44);
     if(width===360)expect((bounds?.y??Infinity)+(bounds?.height??0)).toBeLessThanOrEqual(800);
     const dir=process.env.QA02_SCREENSHOTS;

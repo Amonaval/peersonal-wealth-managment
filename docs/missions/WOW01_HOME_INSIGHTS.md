@@ -43,3 +43,9 @@ Consolidated consumer milestone verification and owner review (Medium),
 then GROW02A decision discovery (Medium), BETA01 early-user observation
 (Medium). Hosted QA05 evidence remains unconfirmed before wider release.
 WOW01 effort: High.
+
+## Consolidated review follow-up
+First candidate a0bdd64 passed static, unit and build checks; 44/45 E2E
+passed. Budget drawer interaction timed out; audit skipped. See
+[consumer milestone review](../reviews/CONSUMER_MILESTONE_REVIEW.md) for
+corrective changes, actual screenshot findings and remaining gates.

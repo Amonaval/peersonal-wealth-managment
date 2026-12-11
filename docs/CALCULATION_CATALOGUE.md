@@ -83,7 +83,7 @@ liquid divided by existing cashFlowMonth(monthly_plan).outgo. Reuses the
 cash-coverage ratio concept from protection and quick setup, with a narrower
 numerator and explicit budget denominator; displayed to one decimal month.
 Require a positive outgo and expense entry; if recorded debt is positive,
-require a planned debt-payment entry. Suppress for stale cash, incomplete
+require a planned debt-payment entry. Suppress for stale recorded balances, incomplete
 wealth, invalid/missing budget or profile scope. Never use month-to-date
 actuals as monthly assumptions. This is a conditional illustrative ratio,
 not verified accessible reserves. The operating difference is the existing
