@@ -21,3 +21,7 @@ schemas and verify datastore upgrades, retained rows, index access and stale
 write rejection. No server op log or encryption exists. Update schema, table
 types and backup migrations together. See [domain model](../DOMAIN_MODEL.md),
 [M01](../missions/M01_TRUSTED_WEALTH_FOUNDATION.md) and [M05](../missions/M05_FINANCIAL_PLANNING.md).
+
+## SEC01A range and concurrency contract
+
+The engine's `validateWealthRange` checks counted household balances using the canonical linked valuation projection. Web financial writers and registry import call it inside their existing write transaction; a failure aborts the entire transaction. Backup inspection also checks the same current projection and uses the shared historical wealth projection for corrected months. Unsupported totals are rejected, not clamped. Reviewed archive and restore actions supply the expected record version; internal calls without a reviewed record may omit it. The scope is the current household and persisted corrected history, not every future date or every planning aggregate. See project status for executed evidence.
