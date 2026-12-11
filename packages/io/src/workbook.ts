@@ -61,14 +61,19 @@ async function verifyWorkbookSize(zip: JSZip): Promise<void> {
   }
 }
 
-/** First try the native parser. Retry a fresh workbook for recognized namespace variants. */
-export async function loadWorkbook(bytes: Uint8Array): Promise<ExcelJS.Workbook> {
-  if (bytes.byteLength > MAX_WORKBOOK_SIZE) throw new Error("Workbook exceeds the 20 MB import limit.");
-  const buffer = Uint8Array.from(bytes).buffer;
+export async function openWorkbookArchive(buffer: ArrayBuffer | Uint8Array): Promise<JSZip> {
+  if (buffer.byteLength > MAX_WORKBOOK_SIZE) throw new Error("Workbook exceeds the 20 MB import limit.");
   let zip: JSZip;
   try { zip = await JSZip.loadAsync(buffer); }
   catch (cause) { throw new Error("Unable to open XLSX archive. Choose a valid Excel Workbook (.xlsx).", { cause }); }
   await verifyWorkbookSize(zip);
+  return zip;
+}
+
+/** First try the native parser. Retry a fresh workbook for recognized namespace variants. */
+export async function loadWorkbook(bytes: Uint8Array): Promise<ExcelJS.Workbook> {
+  const zip = await openWorkbookArchive(bytes);
+  const buffer = Uint8Array.from(bytes).buffer;
   const first = new ExcelJS.Workbook();
   try {
     await first.xlsx.load(buffer);

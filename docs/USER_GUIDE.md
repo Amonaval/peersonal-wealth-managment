@@ -7,14 +7,14 @@ Install using the Node/pnpm versions in package.json, then run pnpm install --fr
 3. Use Ownership to add local profiles and assign legal, economic and tax percentages. Each role must total 100%. Profiles do not restrict access. Select a profile on Overview to see its economic share; unassigned records are excluded in a profile view.
 4. Overview shows current recorded balances. Missing valuations are excluded, stale ones flagged. Liquidity is user-classified; not a guarantee of cash access.
 5. Wealth history: capture today's household balances manually. Only one capture per date; no retroactive history or investment-performance inference.
-6. Backup & export: download JSON regularly. Excel is editable but not lossless. Preview imports; re-export before changes if a file or record is stale. Never share a backup publicly.
+6. Backup & export: download JSON or a complete Excel workbook regularly. Review the restore preview before replacing local records. Keep backup files private.
 7. Hide balances for casual screen viewing; this is not encryption or access control.
 
 ## Synthetic validation walkthrough
 In a clean browser profile, add a cash asset of ₹100,000 and a property of ₹500,000 (illiquid), plus ₹200,000 outstanding loan. Expected household net worth ₹400,000; assets ₹600,000, liabilities ₹200,000, liquid ₹100,000. Capture a snapshot; change property valuation to ₹550,000 and confirm the snapshot stays ₹400,000. Archive/restore the property and export/restore JSON. Use a separate test browser profile rather than mixing example balances with your own.
 
 ## Investment ledger (M02)
-Create an account with owner, register an instrument, select both and record events. Opening lots require original acquisition date and actual cost. Enter positive gross and charges in rupees; sequence distinguishes events on the same date. Split uses new:old ratio; bonus uses additional:existing ratio. Transfer between accounts of the same owner preserves cost and date. Void an incorrect event then add the replacement; dependent events can prevent voiding. Import CSV/XLSX first sheet with mapped externalId,date,kind,quantity,gross,charges,sequence. One account/instrument per file. Preview before apply. Download the synthetic example on the Investments screen. Expected example remaining 8 units, ₹804 book cost, ₹38 realised gain. Ledger is separate from manual wealth; never sum them. JSON backup includes ledger; Excel wealth export does not.
+Create an account with owner, register an instrument, select both and record events. Opening lots require original acquisition date and actual cost. Enter positive gross and charges in rupees; sequence distinguishes events on the same date. Split uses new:old ratio; bonus uses additional:existing ratio. Transfer between accounts of the same owner preserves cost and date. Void an incorrect event then add the replacement; dependent events can prevent voiding. Import CSV/XLSX first sheet with mapped externalId,date,kind,quantity,gross,charges,sequence. One account/instrument per file. Preview before apply. Download the synthetic example on the Investments screen. Expected example remaining 8 units, ₹804 book cost, ₹38 realised gain. Ledger is separate from manual wealth; never sum them. Both complete backups include the ledger.
 
 ## Portfolio intelligence (M03)
 Choose instrument and enter observed price per unit with date/source. Select analysis date for position values, gains and household XIRR. Record closing statement units for reconciliation on their own date. Link a matching manual asset to a selected account/instrument only if it represents exactly those holdings; remove overlap manually. Dashboard substitutes ledger valuation, never adds the position a second time. Unlink to restore manual valuations. For synthetic walkthrough see docs/examples/portfolio-validation.md.
@@ -23,18 +23,30 @@ Choose instrument and enter observed price per unit with date/source. Select ana
 Open Asset intelligence from the sidebar. Choose Real estate, Prepayment, Gold & silver or Fixed income. Start with synthetic defaults; select a recorded property/loan to copy values into the property model. Review dates, debt tenure, costs, basis, rent, appreciation, taxes and alternative return; selections are not automatic loan links. Read the separate financial, risk/liquidity and lifestyle lenses. Use Export scenario to save assumptions and outputs as JSON. Scenario state is temporary, does not alter your actual wealth, and is not included in the database backup. For deterministic examples see docs/examples/m04-validation.md.
 
 ## M05 — Financial planning and preferences
-Settings → Scenario value controls: Both (default), Sliders or Numbers. The preference persists on this device and is shared by M04/M05 scenarios; slider-only mode has an exact-entry option. Financial planning → Cash flow: choose reporting month and Actual transactions or Monthly budget, add/edit/archive rows; monthly plans are not posted as transactions. Use consistent net/gross salary treatment. Tax estimator: enter a verified schedule with the year/source; defaults are fictional. Protection: record policies, review expiry, manually enter applicable coverage and earmarked assets. Copy household debt/planned outgo if helpful. New registers are included in full JSON backups, not Excel exports. Tax and needs scenarios are temporary; coverage never increases net worth.
+Settings → Scenario value controls: Both (default), Sliders or Numbers. The preference persists on this device and is shared by M04/M05 scenarios; slider-only mode has an exact-entry option. Financial planning → Cash flow: choose reporting month and Actual transactions or Monthly budget, add/edit/archive rows; monthly plans are not posted as transactions. Use consistent net/gross salary treatment. Tax estimator: enter a verified schedule with the year/source; defaults are fictional. Protection: record policies, review expiry, manually enter applicable coverage and earmarked assets. Copy household debt/planned outgo if helpful. Complete JSON and Excel backups include the planning registers. The Excel report tabs display actual cash flow. Tax and needs scenarios are temporary; coverage never increases net worth.
 
 ## M06 — Retirement & FIRE
 Open Retirement & FIRE. Use the synthetic example or explicitly select eligible recorded assets to copy accessible capital, copy monthly budget into first stage, or copy a recorded retirement balance into a locked bucket. Verify net income, expenses, debt, release dates and overlap. Adjust ages, inflation and return; the live summary updates. Add stages and obligations; end age is exclusive. Review detailed yearly cash flow, first shortfall, reserve breach and required capital. Pin a plan to compare changes or find the earliest funded final-stage age. Set shock age and rate; run seeded Monte Carlo explicitly after assumptions change. Use Retirement instruments for a separate generic accumulation projection. Export scenario JSON to retain assumptions; import it to restore the model (not portfolio data). Scenario state is temporary, files contain financial data, not included in wealth backup. No statutory or live rates.
 
-## QA02 changes
+## Transfer a workspace to another device
 
-Use **Backup & export** to download a complete JSON backup before starting a large
-edit or moving devices. Restore checks the file before replacing local records and
-asks you to review changes again if the workspace changed. Keep plaintext backup
-files private. Excel works with the editable registry and a README template
-version. Use JSON for history, investment records and planning data.
+1. On the original device, save open edits. Go to **Backup & export** and choose
+   **Export to Excel** or **Download backup** for JSON.
+2. On the destination, open **Backup & export**. Choose **Import from Excel** or
+   **Restore from file** for JSON. Review the export date and counts before confirming.
+3. For Excel, select **Replace local workspace**. Your destination now has the
+   saved financial records, wealth profiles and history from the original device.
+
+Both formats preserve all saved financial records. Keep these files private.
+The Excel report tabs show saved values for reading. To apply spreadsheet edits
+to the registry, choose **Preview registry edits**. Older Excel exports have
+registry import only. Return to the original workspace for a complete export.
+Appearance and other device preferences, unsaved edits, and separate scenario
+files have their own lifecycle.
+If the workbook has a **Rows to review** tab, it lists saved entries with missing
+or invalid reporting details. An early sheet version could save a balance
+without its month. Use the stored amount to re-enter the balance when you can
+confirm the reporting month.
 
 Use **Hide balances** to hide named records, allocation figures, charts and
 snapshot history. Shared device access is controlled by the OS/browser profile.

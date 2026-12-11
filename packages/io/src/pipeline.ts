@@ -62,6 +62,8 @@ export async function previewImport(db: WealthDb, sheets: SheetRows, meta: { ada
   });
   // class keys are references by key, not id
   const classKeys = new Set<string>([...existingByTable.get("assetClasses")!.values()].map((c) => String(c.key)));
+  const existingClassesByKey = new Map([...existingByTable.get("assetClasses")!.values()].map(c => [String(c.key), c]));
+  const claimedClassKeys = new Set<string>();
   sheets.AssetClasses?.forEach(c => { if (c.key) classKeys.add(c.key); });
 
   const outcomes: RowOutcome[] = [];
@@ -72,7 +74,26 @@ export async function previewImport(db: WealthDb, sheets: SheetRows, meta: { ada
     const seen = new Set<string>();
     rows.forEach((cells, idx) => {
       if (Object.values(cells).every((v) => String(v ?? "").trim() === "")) return; // blank row
-      outcomes.push(evaluateRow(spec, cells, idx + 2, existing, seen, knownIds, classKeys));
+      let outcome = evaluateRow(spec, cells, idx + 2, existing, seen, knownIds, classKeys);
+      if (spec.table === "assetClasses" && (outcome.status === "new" || outcome.status === "changed")) {
+        const key = String(outcome.fields?.key);
+        const match = existingClassesByKey.get(key);
+        if (match && match.id !== outcome.id) {
+          const current = spec.toRow(match);
+          const incoming = spec.toRow(outcome.fields!);
+          const identicalBuiltIn = outcome.status === "new" && Boolean(outcome.id) && !match.deletedAt &&
+            match.builtIn === true && outcome.fields?.builtIn === true &&
+            spec.headers.filter(h => h !== "id" && h !== "version").every(h => current[h] === incoming[h]);
+          outcome = identicalBuiltIn
+            ? { sheet: outcome.sheet, rowNumber: outcome.rowNumber, id: String(match.id), status: "unchanged", expectedState: stableStringify(match) }
+            : { ...outcome, status: "invalid", message: `Category key "${key}" already exists. Use the category from a fresh export of this workspace.` };
+          if (!identicalBuiltIn) classKeys.delete(key);
+        } else if (claimedClassKeys.has(key)) {
+          outcome = { ...outcome, status: "invalid", message: `Duplicate category key "${key}" in this sheet.` };
+        }
+        if (outcome.status === "new" || outcome.status === "changed") claimedClassKeys.add(key);
+      }
+      outcomes.push(outcome);
     });
   }
   const counts: Record<RowStatus, number> = { new: 0, changed: 0, unchanged: 0, conflict: 0, invalid: 0 };
@@ -135,10 +156,18 @@ export async function applyImport(db: WealthDb, preview: ImportPreview, fileName
       throw new Error("This exact file has already been applied. Export a fresh file for further changes.");
     }
     for (const o of preview.outcomes) {
+      if (o.status === "unchanged" && o.sheet === "AssetClasses" && o.expectedState !== undefined) {
+        const category = await db.assetClasses.get(o.id);
+        if (stableStringify(category) !== o.expectedState) throw new Error(`Import preview is stale for AssetClasses row ${o.rowNumber}. Preview again.`);
+      }
       if (o.status !== "new" && o.status !== "changed") continue;
       const spec = specByName.get(o.sheet)!;
       const table = db.table(spec.table);
       const deletedAt = o.deleted ? ts : null;
+      if (spec.table === "assetClasses" && typeof o.fields?.key === "string") {
+        const match = await db.assetClasses.where("key").equals(o.fields.key).first();
+        if (match && match.id !== o.id) throw new Error(`Category key "${o.fields.key}" changed after preview. Preview the import again.`);
+      }
       if (o.status === "new") {
         await table.add({ ...o.fields, id: o.id || newId(clock), version: 1, createdAt: ts, updatedAt: ts, deletedAt });
         created++;

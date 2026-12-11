@@ -18,3 +18,10 @@ atomic rollback, exact amounts, keyboard/touch and paste interaction.
 No runtime checks executed. D01C charts should use the same historical projection.
 No new chart/grid dependency. Historical entries are month-level reported amounts,
 not proven month-end marks or investment returns. No edit-history UI yet.
+
+QA03 exercised mixed past/current saves, mouse, keyboard and touch, revision
+chains, stale cross-tab edits, a real Chromium v4 upgrade and an all-table v5
+restore. App navigation now warns before abandoning drafts. Historical account
+corrections retain the capture’s class, and account-mode copying leaves loan
+subtotals derived. Preference retention and per-balance copy selection remain
+open. See the [QA03 review](../reviews/QA03_CONSOLIDATED_REVIEW.md).

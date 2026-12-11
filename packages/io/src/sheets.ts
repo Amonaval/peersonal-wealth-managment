@@ -27,14 +27,14 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const err = (error: string): RowResult => ({ ok: false, error });
 const ok = (fields: Fields): RowResult => ({ ok: true, fields });
 const s = (v: unknown) => (v === null || v === undefined ? "" : String(v));
-const rupees = (p: unknown) => {
-  if (p === null || p === undefined) return "";
-  const value = p as Paise;
+export function excelRupees(value: Paise | null | undefined) {
+  if (value == null) return "";
   // Excel retains 15 significant digits. Keep unusually large balances as
   // decimal text so a convenience export can still round-trip every paise.
   if (Math.abs(value) <= 999_999_999_999_999) return toRupees(value);
   return formatRupeesDecimal(value);
-};
+}
+const rupees = (p: unknown) => excelRupees(p as Paise | null | undefined);
 const yes = (v: boolean) => (v ? "Y" : "");
 
 function money(label: string, raw: string, required: boolean): { v: Paise | null } | { error: string } {

@@ -1,5 +1,25 @@
 # Project status
 
+[QA03 consolidated review](reviews/QA03_CONSOLIDATED_REVIEW.md) is the current
+branch evidence for UX02A–UX04 and the Monthly Wealth Book. The historical CI
+entries below retain their original results.
+
+Excel follow-up: the registry importer reuses identical built-in categories
+across separately seeded workspaces. The workbook includes reference tabs for
+saved monthly balances, original wealth snapshots and actual cash flow. The
+production browser export/import regression and synthetic report checks passed.
+The browser regression also reproduced the export crash using an observation
+from the early sheet format with no reporting month. The fixed export preserves
+the undated amount in Rows to review and downloads the valid reports.
+Excel template v2 carries the same complete workspace as JSON. Import previews
+a replacement of the local financial records. Template v1 remains a registry
+import format. Known undated historical observations survive complete restore
+and remain available in the Rows to review worksheet.
+The Excel transfer tests matched all 18 populated tables and verified checksum
+and stale-preview rejection. The Chromium case restored over an already seeded
+destination, compared every stored table again after reload, and opened the
+transferred historical balance in the sheet.
+
 QA02 revalidated the application from remote main at 5a79bb4fde3572268961e315fcecdeb3a876b5e9.
 [Audit evidence](audits/QA02_ENGINEERING_AUDIT.md) covers the scope of the
 independent runtime, financial, data, security and visual checks.
@@ -20,9 +40,10 @@ independent runtime, financial, data, security and visual checks.
 | M07B–M09 | Frozen opportunity backlog. |
 | UX02A | Focused onboarding and atomic starting balances; CI 48652350417 passed all gates. Device performance and novice observation remain open. |
 | UX02B | Consumer home and four primary destinations; CI 48654260075 passed. |
-| UX02C | Interactive charts authored; CI 48656532266 passed typecheck/lint/docs/unit/build, 13/14 browser tests. Asset drawer timing regression corrected, rerun pending. |
-| UX03 | Accordion navigation, batch balance update/review, individual quick edit and restricted same-class refinement authored; verification pending. |
-| UX04 | Question-led Explore entries and progressive FD/prepayment scenario UI authored; local review pending. |
+| UX02C | Chart drill-down, responsive navigation and masking exercised in QA03. The mobile resize and disabled-state regressions were corrected. |
+| UX03 | Reviewed batch and individual balance maintenance, exact split and stale checks exercised in QA03. Broker-specific adapters remain deferred. |
+| UX04 | FD and prepayment question routes and progressive assumptions exercised in QA03. Uncoached household review is pending. |
+| D01/B/C | Current and historical sheet workflows, v4 upgrade, v5 round-trip and chart controls exercised in QA03. Remembered sheet settings, per-balance copy selection, draft undo and in-sheet record creation remain open. |
 
 ## Open release risks
 

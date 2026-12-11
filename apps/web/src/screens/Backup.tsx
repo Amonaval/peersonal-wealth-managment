@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Alert, Button, FileButton, Group } from "@mantine/core";
 import { useLiveQuery } from "dexie-react-hooks";
 import { backupNudge } from "@wealth/data";
-import type { ImportPreview } from "@wealth/io";
+import type { BackupSummary, ImportPreview } from "@wealth/io";
 
 // Loaded on demand: the Excel library is large and only needed on this screen.
 const loadIo = () => import("@wealth/io");
@@ -10,6 +10,13 @@ import { Banner, Card } from "@wealth/ui";
 import { db } from "../db";
 
 const LAST_BACKUP_KEY = "wealthos.lastBackupAt";
+type WorkbookPreview =
+  | { kind: "registry"; p: ImportPreview; name: string; dup: boolean; legacy: boolean }
+  | { kind: "workspace"; json: string; summary: BackupSummary; baseline: string; file: File };
+
+function recordCount(summary: BackupSummary) {
+  return Object.values(summary.counts).reduce((total, count) => total + count, 0);
+}
 
 function download(name: string, data: BlobPart, type: string) {
   const url = URL.createObjectURL(new Blob([data], { type }));
@@ -24,7 +31,9 @@ export function Backup() {
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const [preview, setPreview] = useState<{ p: ImportPreview; name: string; dup: boolean } | null>(null);
+  const [preview, setPreview] = useState<WorkbookPreview | null>(null);
+  const jsonInputReset = useRef<() => void>(null);
+  const excelInputReset = useRef<() => void>(null);
   const records = useLiveQuery(async () => (await db.assets.count()) + (await db.liabilities.count()) + (await db.investmentEvents.count()) + (await db.cashFlowRecords.count()) + (await db.protectionPolicies.count()), [], 0);
   const nudge = backupNudge(localStorage.getItem(LAST_BACKUP_KEY), new Date(), records ?? 0);
 
@@ -58,7 +67,7 @@ export function Backup() {
       const text = await file.text();
       const { summary } = await inspectBackup(text);
       const baseline = await readRestoreBaseline(db);
-      const total = Object.values(summary.counts).reduce((a, b) => a + b, 0);
+      const total = recordCount(summary);
       if (!window.confirm(`Restore ${total} records from ${summary.createdAt}? This replaces all data on this device.`)) return;
       await restoreBackup(db, text, baseline);
       setMsg(`Restored ${total} records.`);
@@ -70,17 +79,26 @@ export function Backup() {
       const { exportExcel } = await loadIo();
       const bytes = await exportExcel(db);
       download("wealthos-export.xlsx", Uint8Array.from(bytes).buffer, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      setMsg("Excel workbook downloaded with complete workspace data. Keep it somewhere private.");
     });
   }
 
-  function excelPreview(file: File | null) {
+  function excelPreview(file: File | null, registryOnly = false) {
     if (!file) return;
     setPreview(null);
     return perform(async () => {
-      const { previewExcelImport, wasFileImported, MAX_WORKBOOK_SIZE } = await loadIo();
+      const { previewExcelImport, previewExcelTransfer, readRestoreBaseline, wasFileImported, MAX_WORKBOOK_SIZE } = await loadIo();
       if (file.size > MAX_WORKBOOK_SIZE) throw new Error("Workbook exceeds the 20 MB import limit.");
-      const p = await previewExcelImport(db, new Uint8Array(await file.arrayBuffer()));
-      setPreview({ p, name: file.name, dup: await wasFileImported(db, p.fileHash) });
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const result = registryOnly
+        ? { kind: "registry" as const, preview: await previewExcelImport(db, bytes) }
+        : await previewExcelTransfer(db, bytes);
+      if (result.kind === "workspace") {
+        setPreview({ ...result, file, baseline: await readRestoreBaseline(db) });
+      } else {
+        const p = result.preview;
+        setPreview({ kind: "registry", p, name: file.name, dup: await wasFileImported(db, p.fileHash), legacy: !registryOnly });
+      }
     });
   }
 
@@ -88,6 +106,12 @@ export function Backup() {
     if (!preview) return;
     setPreview(null);
     return perform(async () => {
+      if (preview.kind === "workspace") {
+        const { restoreBackup } = await loadIo();
+        const summary = await restoreBackup(db, preview.json, preview.baseline);
+        setMsg(`Restored ${recordCount(summary)} records from Excel.`);
+        return;
+      }
       const { applyImport } = await loadIo();
       const r = await applyImport(db, preview.p, preview.name);
       setMsg(`Imported ${r.created} created, ${r.updated} updated and ${r.skipped} skipped.`);
@@ -102,21 +126,35 @@ export function Backup() {
         <p className="muted">Lossless and checksummed. Use this to move to another device or recover from data loss.</p>
         <Group>
           <Button disabled={busy} onClick={jsonBackup}>Download backup</Button>
-          <FileButton onChange={restore} accept="application/json,.json">{props =>
+          <FileButton onChange={file => { jsonInputReset.current?.(); void restore(file); }} resetRef={jsonInputReset} accept="application/json,.json">{props =>
             <Button {...props} disabled={busy} variant="default">Restore from file</Button>}
           </FileButton>
         </Group>
       </Card>
-      <Card title="Excel (human-readable)">
-        <p className="muted">Editable spreadsheet of your wealth registry. Investment ledger, cash-flow records and protection policies are included in JSON backup only. Re-importing shows a preview first; nothing changes until you confirm.</p>
+      <Card title="Excel workbook">
+        <p className="muted">Download reports and carry your complete saved financial workspace to another device. Save any open edits before exporting.</p>
         <Group>
           <Button disabled={busy} onClick={excelExport}>Export to Excel</Button>
-          <FileButton onChange={excelPreview} accept=".xlsx">{props =>
+          <FileButton onChange={file => { excelInputReset.current?.(); void excelPreview(file); }} resetRef={excelInputReset} accept=".xlsx">{props =>
             <Button {...props} disabled={busy} variant="default">Import from Excel</Button>}
           </FileButton>
         </Group>
-        {preview && (
+        {preview?.kind === "workspace" && (
+          <Alert mt="md" title="Complete workspace ready to restore">
+            <p>Restore {recordCount(preview.summary)} records from the workbook exported on {new Date(preview.summary.createdAt).toLocaleString()}. This replaces all saved financial records on this device.</p>
+            <p>Includes {preview.summary.counts.profiles ?? 0} profiles, {preview.summary.counts.monthlyObservations ?? 0} monthly balance records and {preview.summary.counts.cashFlowRecords ?? 0} cash flow entries.</p>
+            {preview.summary.undatedMonthlyObservations > 0 &&
+              <p>The Rows to review report lists {preview.summary.undatedMonthlyObservations} legacy balance {preview.summary.undatedMonthlyObservations === 1 ? "record" : "records"} without a reporting month.</p>}
+            <Group>
+              <Button disabled={busy} onClick={apply}>Replace local workspace</Button>
+              <Button disabled={busy} variant="subtle" onClick={() => setPreview(null)}>Cancel</Button>
+              <Button disabled={busy} variant="subtle" onClick={() => excelPreview(preview.file, true)}>Preview registry edits</Button>
+            </Group>
+          </Alert>
+        )}
+        {preview?.kind === "registry" && (
           <div style={{ marginTop: 12 }}>
+            {preview.legacy && <Banner>This older workbook can import registry edits only. To transfer the whole workspace, export a fresh workbook or a JSON backup from the original device.</Banner>}
             {preview.dup && <Banner>This exact file was imported before. Applying again is blocked to prevent duplicate new records.</Banner>}
             <p>
               <strong>{preview.p.counts.new}</strong> new · <strong>{preview.p.counts.changed}</strong> changed · {preview.p.counts.unchanged} unchanged · <strong>{preview.p.counts.conflict}</strong> conflicts · <strong>{preview.p.counts.invalid}</strong> invalid
