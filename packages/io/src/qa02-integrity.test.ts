@@ -129,3 +129,17 @@ it("rejects a registry preview when a restore reused its record version", async 
     expect(await db.importBatches.count()).toBe(0);
   } finally { await db.delete(); }
 });
+
+
+it("rolls back registry import and batch metadata when combined debt overflows", async () => {
+  const db = await testDatabase();
+  try {
+    const repos = createRepos(db);
+    await repos.liabilities.create({ name: "Maximum debt", kind: "other", outstanding: paise(Number.MAX_SAFE_INTEGER), asOf: "2020-01-01", source: "test" });
+    const before = await readRestoreBaseline(db);
+    const preview = await previewCsvImport(db, "Liabilities", "name,kind,outstanding,asOf,source\nExtra debt,other,0.01,2020-01-01,test");
+    expect(preview.counts.new).toBe(1);
+    await expect(applyImport(db, preview, "overflow.csv")).rejects.toThrow(/supported amount range/);
+    expect(await readRestoreBaseline(db)).toBe(before);
+  } finally { await db.delete(); }
+});
