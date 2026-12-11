@@ -59,3 +59,7 @@
 .sheet-save { position:sticky; bottom:0; background:var(--mantine-color-body); padding:10px; border-top:1px solid var(--mantine-color-default-border); }
 .monthly-sheet th { background:var(--mantine-color-body); }
 @media(max-width:767px){.sheet-save{bottom:64px}.sheet-pencil{opacity:1;min-width:28px;min-height:34px}}
+
+/* Keep sticky row headings narrow; long reporting notes must not cover editable cells. */
+.monthly-sheet tbody th[scope="row"] { min-width:112px; max-width:160px; white-space:normal; overflow-wrap:anywhere; }
+@media(max-width:767px){.monthly-sheet tbody th[scope="row"] { min-width:96px; max-width:112px; padding-inline:8px; }}

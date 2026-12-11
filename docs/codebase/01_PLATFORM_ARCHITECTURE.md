@@ -27,3 +27,6 @@ and persistence. The app has no backend or runtime telemetry. A separate Chromiu
 Cross-browser and installed PWA coverage remain open. Define network consent,
 data provenance and ownership before extending the platform. See [M00](../missions/M00_FOUNDATIONS.md),
 [UX01](../missions/UX01_PREMIUM_EXPERIENCE.md) and [decisions](../DECISIONS.md).
+
+## DEP01 + REL01
+[Deployment runbook](../DEPLOYMENT.md) covers existing-project Vercel deployment, preview CSP and hosted smoke gates. Vite injects public release metadata from apps/web/release.json and revision/build time. AppUpdate retains prompt activation, checks Monthly Book leave guard and asks confirmation; other tabs and other in-memory drafts require manual save. No schema changes.

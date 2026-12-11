@@ -114,7 +114,9 @@ test("account copy protects drafts and leaves loan subtotals derived; paste and 
   await page.getByRole("button", { name: "Default columns", exact: true }).click();
   await expect(page.getByRole("rowheader", { name: "Fixed deposits", exact: true })).toBeVisible();
   await expect(cell(page, prior, "Change*", false)).toHaveText("—");
+  // Both projected months contain the same three individually reported accounts.
   await expect(cell(page, current, "Change*", false)).toHaveText("₹6,000.07");
+  await expect(cell(page, older, "Change*", false)).toHaveText("—");
   await page.getByRole("button", { name: "Show chart" }).click();
   await expect(page.getByRole("img", { name: "Monthly wealth book balance trends" })).toBeVisible();
   await page.getByText("Relative change", { exact: true }).click();
@@ -250,6 +252,30 @@ test.describe("touch layout", () => {
     const { current } = await months(page);
     await bookButton(page).tap();
     await page.getByText("Accounts", { exact: true }).tap();
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+    const sheet = page.locator(".monthly-sheet");
+    const monthHeading = sheet.getByRole("rowheader", { name: new RegExp("^" + current) });
+    await expect(monthHeading).toBeVisible();
+    const heading = await monthHeading.boundingBox();
+    expect(heading!.width).toBeGreaterThanOrEqual(96);
+    expect(heading!.width).toBeLessThanOrEqual(112);
+    const lines = await monthHeading.evaluate(element => {
+      const range = document.createRange();
+      range.selectNodeContents(element.firstChild!);
+      const month = range.getClientRects().length;
+      range.selectNodeContents(element.querySelector("p")!.firstChild!);
+      return {month, note:range.getClientRects().length};
+    });
+    expect(lines.month).toBe(1);
+    expect(lines.note).toBeLessThanOrEqual(6);
+    expect(await sheet.evaluate(element => {
+      const rowHeading = element.querySelector("tbody th")!;
+      const left = rowHeading.getBoundingClientRect().left;
+      element.scrollLeft = 160;
+      const isSticky = element.scrollLeft > 0 && Math.abs(rowHeading.getBoundingClientRect().left - left) < 1;
+      element.scrollLeft = 0;
+      return isSticky;
+    })).toBe(true);
     await cell(page, current, "Bank savings").tap();
     await editor(page, current, "Bank savings").fill("0");
     await page.getByRole("button", { name: "Apply", exact: true }).tap();
@@ -270,4 +296,51 @@ test.describe("touch layout", () => {
     await expect(cell(page, current, "Bank savings")).toHaveText("₹0");
     expect(errors).toEqual([]);
   });
+});
+
+
+test("selective month copy, single-step undo and layout preferences survive reload",async({page})=>{
+ await page.setViewportSize({width:1440,height:960});
+ await setup(page);
+ const {current,prior}=await months(page);
+ await bookButton(page).click();
+ await addMonth(page,prior);
+ await page.getByText("Accounts",{exact:true}).click();
+ await enter(page,prior,"Bank savings","45000");
+ await page.getByRole("button",{name:"Copy month",exact:true}).click();
+ const copy=page.getByRole("dialog",{name:"Reuse monthly balances"});
+ await copy.getByLabel("Copy from").click();
+ await page.getByRole("option",{name:current,exact:true}).click();
+ await copy.getByLabel("Copy to").click();
+ await page.getByRole("option",{name:prior,exact:true}).click();
+ await copy.getByRole("button",{name:"Deselect all"}).click();
+ await expect(copy.getByRole("button",{name:"Copy to sheet"})).toBeDisabled();
+ await copy.getByRole("checkbox",{name:"Fixed deposits",exact:true}).check();
+ await expect(copy.getByText(/1 selected/)).toBeVisible();
+ await copy.getByRole("button",{name:"Copy to sheet"}).click();
+ await expect(cell(page,prior,"Bank savings")).toHaveText("₹45,000");
+ await expect(cell(page,prior,"Fixed deposits")).toHaveText("₹1,00,000");
+ await expect(cell(page,prior,"Outstanding loans")).toHaveText("—");
+ await page.getByRole("button",{name:"Undo last draft change"}).click();
+ await expect(cell(page,prior,"Bank savings")).toHaveText("₹45,000");
+ await expect(cell(page,prior,"Fixed deposits")).toHaveText("—");
+ await page.getByRole("button",{name:"Copy month",exact:true}).click();
+ await copy.getByRole("button",{name:"Cancel copy"}).click();
+ await expect(cell(page,prior,"Fixed deposits")).toHaveText("—");
+ await confirm(page);
+ await page.getByText("Assets as rows",{exact:true}).click();
+ await page.getByRole("button",{name:"More cash-flow columns"}).click();
+ await page.getByRole("button",{name:"Columns",exact:true}).click();
+ await page.getByRole("checkbox",{name:"Fixed deposits",exact:true}).uncheck();
+ await expect(page.getByRole("rowheader",{name:"Fixed deposits",exact:true})).toHaveCount(0);
+ await page.reload();
+ await bookButton(page).click();
+ await expect(page.getByRole("rowheader",{name:"Bank savings",exact:true})).toBeVisible();
+ await expect(page.getByRole("rowheader",{name:"Fixed deposits",exact:true})).toHaveCount(0);
+ await expect(page.getByRole("rowheader",{name:"Additional tax",exact:true})).toBeVisible();
+ await expect(cell(page,prior,"Bank savings")).toHaveText("₹45,000");
+ await expect(cell(page,prior,"Outstanding loans")).toHaveText("—");
+ await page.getByRole("button",{name:"Columns",exact:true}).click();
+ await page.getByRole("button",{name:"Reset sheet layout"}).click();
+ await expect(page.getByRole("columnheader",{name:"Cash & bank",exact:true})).toBeVisible();
 });

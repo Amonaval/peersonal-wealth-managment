@@ -1,10 +1,14 @@
-import { replayInvestment, validateCashFlow, validatePolicy } from "@wealth/engine";
+import { replayInvestment, validateCashFlow, validatePolicy, validateWealthRange, validateHistoricalWealth } from "@wealth/engine";
 import type { InvestmentEvent, CashFlowRecord, ProtectionPolicy } from "@wealth/domain";
 import { z } from "zod";
-import { BACKUP_TABLES, isInvestmentDate, type BackupTable, type Ownership } from "@wealth/domain";
+import { BACKUP_TABLES, isInvestmentDate, type BackupTable, type Ownership, type TableRecordMap } from "@wealth/domain";
 import { DB_SCHEMA_VERSION, type WealthDb } from "@wealth/data";
 import { sha256Hex, stableStringify } from "./hash";
 import { validateRegistry } from "./registry-validation";
+
+// Use Zod's interpreted validators under the production CSP. The default JIT
+// capability probe otherwise attempts dynamic code evaluation during restore.
+z.config({ jitless: true });
 
 /**
  * Complete, lossless, versioned backup (JSON).
@@ -278,6 +282,15 @@ export async function inspectBackup(json: string): Promise<{ envelope: BackupEnv
   let reachable=0;
   for(const root of roots.values())for(let id:string|undefined=root;id;id=successors.get(id))reachable++;
   if(reachable!==historicalIds.size)throw new BackupError("invalid_format","Cyclic historical revision.");
+  try {
+    const rows = full as unknown as { [K in keyof TableRecordMap]: TableRecordMap[K][] };
+    const now = new Date();
+    const asOf = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+    validateWealthRange({ classes: rows.assetClasses, assets: rows.assets, liabilities: rows.liabilities,
+      valuations: rows.valuations, links: rows.portfolioLinks, instruments: rows.instruments,
+      accounts: rows.investmentAccounts, events: rows.investmentEvents, prices: rows.investmentPrices }, asOf);
+    validateHistoricalWealth(rows.snapshots, rows.monthlyObservations);
+  } catch (error) { throw new BackupError("invalid_format", (error as Error).message); }
   const counts: Record<string, number> = {};
   for (const t of BACKUP_TABLES) counts[t] = full[t].length;
   return {

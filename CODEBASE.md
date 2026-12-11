@@ -1,6 +1,6 @@
-# Wealth OS codebase
+# Swadhan codebase
 
-Wealth OS is an India-first personal and household wealth tracker. The browser
+Swadhan (formerly Wealth OS) is an India-first personal and household wealth tracker. The browser
 owns the financial records. The app combines the wealth registry, an investment
 ledger and read-only scenario planners. INR is the supported currency.
 
@@ -11,6 +11,7 @@ ledger and read-only scenario planners. INR is the supported currency.
 - [Status](docs/PROJECT_STATUS.md) distinguishes delivered and deferred scope.
 - [QA02 audit](docs/audits/QA02_ENGINEERING_AUDIT.md) records executed evidence and risks.
 - [QA03 consolidated review](docs/reviews/QA03_CONSOLIDATED_REVIEW.md) records branch, migration, financial and browser evidence.
+- [Swadhan integrity review](docs/reviews/SWADHAN_INTEGRITY_VERIFICATION.md) records the nine mission commits, financial and encryption findings, and release gates.
 - [Engineering instructions](AGENTS.md) define mission and knowledge-sync requirements.
 - Read the linked subsystem guide and inspect its source before editing.
 
@@ -34,6 +35,11 @@ ledger and read-only scenario planners. INR is the supported currency.
 | UX03 | Accordion navigation, reviewed balance updates and restricted same-class aggregate split, exercised in Chromium |
 | UX04 | Question-led FD and prepayment, exercised in Chromium |
 | D01/B/C | Monthly book, isolated historical revisions and linked trends, exercised with v5 migration and restore coverage |
+| BRAND01 / SEC01A/B/B2 | Swadhan branding, transaction-level range checks, reviewed record state, overlap prompts and comparable recorded-account coverage |
+| D01D / D01E / UX05 | Saved sheet layout, selective copy and draft undo, dated balance confirmation and atomic expense breakdown |
+| DEP01 / REL01 / SEC02 | Preview hosting policy, build identity, PWA update prompt and optional encrypted complete backups |
+
+[D02A](docs/missions/D02A_MONEY_MOVEMENT_ARCHITECTURE.md) is the reviewed design proposal for money movements. The runtime database remains at v5.
 
 See the [roadmap](docs/ROADMAP.md) for active UX priorities and frozen opportunities. Market
 feeds, cloud sync and comprehensive statutory data are deferred.
@@ -87,8 +93,9 @@ and [ESLint](eslint.config.js) enforce strict types and selected pure imports.
 - V5 added monthly observations indexed by month and by month plus subject. Historical corrections append revisions.
 - [Schema declarations](packages/data/src/db.ts) and [backup table types](packages/domain/src/entities.ts) are canonical.
 - [Repo](packages/data/src/repo.ts) increments versions and preserves tombstones.
-- Existing-record updates compare the observed version inside the write transaction.
+- Existing-record updates compare the observed version inside the write transaction. Reviewed registry and planning edits also compare complete record contents.
 - JSON and Excel template v2 retain IDs, timestamps, versions, history and tombstones. Complete restore validates and replaces atomically.
+- Encrypted `.swadhan` files authenticate and wrap the same complete JSON. The passphrase and derived key are transient.
 - Excel registry edits use the row preview pipeline. Investment CSV/XLSX imports route to a separate event ledger.
 - Settings and exported scenarios have a lifecycle independent of persisted financial records.
 
@@ -103,8 +110,10 @@ and [ESLint](eslint.config.js) enforce strict types and selected pure imports.
 - Insurance cover is excluded from wealth. Allocation follows class ancestry.
 - Asset valuations retain past observations. Liability history relies on captures.
 - Active portfolio links replace manual values. Unlinked positions stay outside household totals.
+- The range guard checks counted household totals today and at future booked changes. A failure rolls back the write that invoked it.
 - A day-unique snapshot preserves one consistent household projection and its coverage.
 - Separate cash-flow plans and actuals. Internal transfers create no net expense or income.
+- Monthly expense detail replaces its reviewed aggregate in one transaction. Categories require positive amounts. A monthly summary can record a known zero.
 - Scenario values and custom taxes do not mutate actual records.
 - FIRE funds annual needs before investment returns and retains every funding gap.
 - FIRE locked balances release at the specified age. End age is exclusive.

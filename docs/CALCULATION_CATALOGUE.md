@@ -62,3 +62,17 @@ Sequence stress: replace the same single annual return at selected early age ver
 The net-worth formula and integer-paise ownership rounding are unchanged. Included asset evidence sums to total assets; included positive debt evidence sums to total liabilities; excluded subjects contribute zero. Latest eligible manual marks are retained for link explanation, not added. Conflicting active links are excluded from effective marks; no arbitrary winner and no manual fallback. Unlinked open positions are disclosed separately. See [independent oracle](examples/m07a-validation.md) and [tests](../packages/engine/src/wealth-links.test.ts).
 
 M07A review hardening: the calculation drawer distinguishes pre-acquisition observations and ledger-derived closed-position zero, provides same-class household overlap hints without automatic deductions, and inspects unlinked positions on demand when no links are active. Runtime verification remains pending; see the M07A mission record.
+
+## D02A proposed calculation contracts (not implemented)
+Internal transfer legs −amount and +amount in integer paise; counted household net worth unchanged. No income/expense classification for B. Explicit fees/interest reduce wealth once in C; debt principal paid from tracked cash has zero net-worth impact. See [independent example matrix](missions/D02A_MONEY_MOVEMENT_ARCHITECTURE.md#7-independently-calculated-examples). No existing formula or catalogue version changed.
+
+## Integrity bounds
+
+The counted household asset and debt totals must fit in safe integer paise
+today and at recorded future change dates. Linked positions use the same FIFO
+and market-value rounding as the portfolio view. Analytics that include
+unlinked positions have a separate range. Monthly cash-flow outgo sums living
+expenses, tax and debt payments before calculating operating surplus. Cash
+surplus uses exact integer intermediates when combining operating surplus,
+contributions and withdrawals. A Monthly Book write that puts validated
+monthly totals out of range rolls back all changes.

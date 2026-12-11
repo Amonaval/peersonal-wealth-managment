@@ -55,6 +55,12 @@ Today's view on a later date may show stale dates or a different reporting month
    and account in the workbook. The automated tests compare the complete
    records and checksum, including data outside the visible summaries.
 
+## Encrypted recovery rehearsal
+
+1. Restore the synthetic Rao JSON in a separate browser profile using the steps above. Open **More → Backup & export → Download encrypted backup**, enter and repeat a synthetic passphrase, and choose **Encrypt and download**.
+2. Open a second clean browser profile, skip setup, and choose **More → Backup & export → Restore encrypted backup**. Select the `.swadhan` file and unlock with a wrong passphrase. The dialog reports a failure. Unlock with the correct passphrase and decline replacement. Home should still show **Not recorded**.
+3. Select the file again and confirm replacement with the correct passphrase. Reload and check the household total and the November history. Download an ordinary JSON backup from the destination for comparison. The automated encrypted family case compares all 18 saved tables and the checksum and exercises recovery with an independently encrypted file in an emulated 390px browser context.
+
 ## Watch the automated journeys
 
 From the repository root, install dependencies and Playwright Chromium once.

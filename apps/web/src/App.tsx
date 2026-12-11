@@ -43,7 +43,7 @@ const destinations = [
   {key:"portfolio",parent:"explore",label:"Portfolio intelligence",title:"Understand my investments in detail",description:"Review returns, prices and linked holdings.",Icon:ChartPie},
   {key:"ownership",parent:"more",label:"Ownership",title:"Family and ownership",description:"Manage whose money and property is recorded.",Icon:Users},
   {key:"backup",parent:"more",label:"Backup & export",title:"Keep a copy of my data",description:"Export, import or restore local financial records.",Icon:Database},
-  {key:"settings",parent:"more",label:"Settings",title:"Make Wealth OS yours",description:"Choose how scenario inputs work.",Icon:SettingsIcon},
+  {key:"settings",parent:"more",label:"Settings",title:"Make Swadhan yours",description:"Choose how scenario inputs work.",Icon:SettingsIcon},
   {key:"guide",parent:"more",label:"Guide & What's new",title:"Help and updates",description:"Learn how the app works.",Icon:BookOpen},
 ] as const;
 type Primary = typeof primary[number]["key"];
@@ -180,8 +180,8 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart?:()=>void}){
   return <ScenarioPreferences>
     <AppShell header={{height:64}} navbar={{width:216,breakpoint:"sm",collapsed:{mobile:true}}} padding={{base:"md",lg:"xl"}} transitionDuration={0}>
       <AppShell.Header className="workspace-header"><Group h="100%" px={{base:"md",sm:"lg"}} justify="space-between" wrap="nowrap">
-        <Group gap="sm" wrap="nowrap"><ActionIcon hiddenFrom="sm" variant="subtle" size="lg" aria-label="Open all pages" aria-expanded={menuOpened} onClick={()=>setMenuOpened(true)}><Menu size={22}/></ActionIcon><div className="brand-mark"><ChartNoAxesCombined size={22}/></div>
-          <Title order={1} size="h3" className="brand-word" aria-label="Wealth OS">wealth<span>.</span></Title>
+        <Group gap="sm" wrap="nowrap"><ActionIcon hiddenFrom="sm" variant="subtle" size="lg" aria-label="Open all pages" aria-expanded={menuOpened} onClick={()=>setMenuOpened(true)}><Menu size={22}/></ActionIcon><img src="/icon.svg" width={36} height={36} alt="" aria-hidden="true"/>
+          <Title order={1} size="h3" className="brand-word" aria-label="Swadhan">swadhan<span>.</span></Title>
           <Text visibleFrom="md" size="sm" c="dimmed" ml="md">{primary.find(n=>n.key===active)?.label}{destination?" / "+destination.label:""}</Text>
         </Group>
         <Group gap="xs" wrap="nowrap"><Text visibleFrom="md" size="xs" c="teal" className="local-status"><ShieldCheck size={14}/> {isPlayground?"Sample workspace":"Private & local"}</Text>
@@ -195,7 +195,7 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart?:()=>void}){
         <div className="sidebar-bottom"><ShieldCheck size={18}/><div><strong>Local workspace</strong><Text size="xs" c="dimmed">Your data stays on this device</Text></div></div>
       </AppShell.Navbar>
       <MoneyPrivacy.Provider value={privateMode}>
-        <AppShell.Main className="workspace-main"><div className="workspace-content consumer-content"><AppUpdate/>
+        <AppShell.Main className="workspace-main"><div className="workspace-content consumer-content"><AppUpdate canReload={()=>tab!=="monthly_book"||confirmLeaveBook.current?.()!==false}/>
           {isPlayground&&<Paper withBorder p="sm" mb="md">
             <Group justify="space-between" gap="xs">
               <Text fw={600} size="sm">Sample workspace</Text>
@@ -227,7 +227,7 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart?:()=>void}){
                 :!privateMode&&<Button component="a" href={playgroundUrl} mb="md" variant="light">Playground</Button>}
               {canStart&&!privateMode&&<Button onClick={onStart} mb="md">Quick setup</Button>}
               <p>Start at Home to understand your money. My Money contains records and history. Explore contains decision tools. More contains backup and settings.</p>
-              <h2>What's new — D01</h2><p>Monthly Wealth Book combines current balances, captured history and monthly income and expenses in a configurable sheet.</p><h3>UX04 — Explore</h3><p>Explore starts with everyday questions about deposits and loan repayment. Change a few familiar inputs, inspect additional assumptions, and open detailed projections when needed. Scenarios never change your recorded wealth.</p><h3>UX03 — Easier updates</h3><p>Update recorded balances together from Home or My Money. Review amounts before saving; earlier asset observations remain. Split an eligible starting balance without adding the same money twice. Menu groups expand one at a time; use the chevron without leaving your screen.</p>
+              <h2>About Swadhan</h2><p data-testid="release-identity">{__SWADHAN_BUILD__.channel} · v{__SWADHAN_BUILD__.version} · Build {__SWADHAN_BUILD__.revision}</p><p className="muted">{__SWADHAN_BUILD__.builtAt?"Built "+__SWADHAN_BUILD__.builtAt:"Development session"}</p><p>Your wealth records are stored in this browser, not synchronized across devices. The Playground uses a separate sample database. Masking is not a lock; ordinary exported backups are unencrypted. Choose encrypted backup to protect the exported file. Keep a backup somewhere safe before clearing browser data.</p><h2>What's new</h2><h3>DEP01 + REL01 — Release readiness</h3><p>Build identity, explicit app update confirmation and deployment security configuration. Save drafts and export scenarios before updating.</p><h3>D01D — Easier monthly maintenance</h3><p>Remember your sheet layout, select balances to copy and undo the last unsaved edit, paste or copy. Review and save remains required.</p><h3>SEC01 — Financial integrity</h3><p>Review potential overlapping balances, reject stale edits, validate combined amounts and compare recorded account coverage.</p><h3>D01 — Monthly Wealth Book</h3><p>Monthly Wealth Book combines current balances, captured history and monthly income and expenses in a configurable sheet.</p><h3>UX04 — Explore</h3><p>Explore starts with everyday questions about deposits and loan repayment. Change a few familiar inputs, inspect additional assumptions, and open detailed projections when needed. Scenarios never change your recorded wealth.</p><h3>UX03 — Easier updates</h3><p>Update recorded balances together from Home or My Money. Review amounts before saving; earlier asset observations remain. Split an eligible starting balance without adding the same money twice. Menu groups expand one at a time; use the chevron without leaving your screen.</p>
               <h3>Earlier releases</h3><p>Backups validate references and snapshots. Masking hides balances and records. Retirement models phased income and obligations. Settings supports sliders, numbers or both.</p>
             </section>}
           </Suspense>

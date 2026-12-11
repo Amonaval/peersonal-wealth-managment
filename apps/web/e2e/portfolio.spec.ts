@@ -46,9 +46,13 @@ test("manual price, reconciliation and explicit dashboard link",async({page})=>{
  await page.getByLabel("Portfolio account").selectOption({label:"Test account"});
  await page.getByLabel("Portfolio instrument").selectOption({label:"Test instrument"});
  await page.getByLabel("Manual asset").selectOption({label:"Manual test equity"});
+ page.once("dialog",async d=>{expect(d.message()).toContain("Confirm this asset represents only that position");await d.dismiss();});
+ await page.getByRole("button",{name:"Link position"}).click();
+ await expect(page.getByText("Link cancelled.")).toBeVisible();
  page.once("dialog",d=>d.accept());
  await page.getByRole("button",{name:"Link position"}).click();
  await expect(page.getByText(/Manual asset linked/)).toBeVisible();
+ await page.reload();
  await navigate(page,"Overview");
  await expect(page.getByTestId("net-worth")).toHaveText("₹1,200");
  await page.getByRole("button",{name:"View calculation"}).click();

@@ -6,9 +6,9 @@
 | Asset | Threat | Mitigation (status) |
 |---|---|---|
 | Financial data in IndexedDB | Other users of the device; browser extensions; malware | OS/browser-profile controls and balance masking. IndexedDB remains readable to trusted browser-profile code. |
-| Backups/exports | Plain-text files copied/shared | Warn in UI ✅; passphrase-encrypted backups ⏳ |
+| Backups/exports | Plain-text files copied/shared | Warn in UI ✅; passphrase-encrypted backups implemented; verification pending |
 | Supply chain | Malicious dependency | Lockfile, `pnpm` build-script allow-list (only esbuild) ✅; `pnpm audit` in CI. See the [QA02 dependency findings](audits/QA02_ENGINEERING_AUDIT.md). |
-| XSS | Script injection reading IndexedDB | React escaping ✅; strict CSP at deploy ⏳; no third-party scripts ✅; no `dangerouslySetInnerHTML` ✅ |
+| XSS | Script injection reading IndexedDB | React escaping ✅; CSP configured in source (hosted verification pending) ⏳; no third-party scripts ✅; no `dangerouslySetInnerHTML` ✅ |
 | Import files | Malicious/malformed xlsx/csv | Schema validation, compressed and expanded workbook size caps, formula cells rejected in importable columns |
 | Data loss | Eviction/clear-site-data/corruption | persist() request ✅, backups + nudges ✅, checksummed restore ✅ |
 | Cloud (P3) | Cross-tenant access, token theft | Supabase RLS with automated tests per table, short-lived tokens, least-privilege keys, E2EE only with recovery design |
@@ -50,3 +50,9 @@ Whether specific features (e.g. fund overlap, thesis journal, "insurance adequac
 
 ## 6. Security checklist per release
 `pnpm audit`; CSP + security headers; no new third-party scripts; RLS tests (P3); backup/restore test; offline e2e; import fuzz/size tests; secrets scan.
+
+## DEP01 + REL01 deployment boundary
+Root [Vercel configuration](../vercel.json) and production preview specify self-only script/connect, frame denial, nosniff, no-referrer and restrictive permissions. Inline styles remain necessary for Mantine/ECharts; this is not a comprehensive XSS proof. Hosted headers, physical device updates, external request audit and rollback must be verified using the [deployment runbook](DEPLOYMENT.md). No server-side financial processing added; ordinary hosting metadata may still exist.
+
+## SEC02 boundary
+Optional encrypted exports use AES-256-GCM and PBKDF2 with authenticated versioned header. No password or key is persisted. Ordinary JSON/Excel and live IndexedDB remain unencrypted. The encrypted container is not protection against malicious same-origin code or a compromised device. See [SEC02 mission](missions/SEC02_ENCRYPTED_BACKUP.md) for format and unverified security gates.

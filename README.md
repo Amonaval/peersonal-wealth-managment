@@ -1,4 +1,4 @@
-# Wealth OS
+# Swadhan
 
 India-first, local-first personal and household wealth tracking. Record assets,
 liabilities and investments, review net worth and use read-only financial scenarios.
@@ -14,6 +14,7 @@ Start with the [user guide](docs/USER_GUIDE.md) or the [codebase map](CODEBASE.m
 describe verification and current limits. [GitHub Actions](.github/workflows/quality.yml)
 runs the workspace quality gates.
 
-Download complete JSON backups regularly. Excel exports cover the editable
-wealth registry. Backups and exports contain plaintext records. Calculators
+Download complete JSON backups regularly. Excel template v2 and JSON support complete workspace transfer. Backups and exports contain plaintext records. Calculators
 illustrate user assumptions and carry no official tax, product or market inputs.
+
+Deploy to the existing Vercel project using the [deployment and release runbook](docs/DEPLOYMENT.md). Do not deploy before green quality gates and synthetic verification.

@@ -1,9 +1,20 @@
-# Consumer depth roadmap — proposed sequencing
+# Consumer depth roadmap — retained design and deferred backlog
 
 User direction: deepen recurring value through money movements, monthly wealth book,
 income/expense tracking, wealth attribution, contextual investment education,
 statement import and retirement decisions. This is planning, not implemented
 functionality. Existing consumer-first rules and release gates remain.
+
+## Priority override (December 12, 2026)
+
+The [active roadmap](ROADMAP.md) supersedes this document's historical delivery
+order. QA05 → GROW01A → GROW01B → WOW01 → GROW02A → BETA01 is the approved
+sequence. D01 through D01E and UX05 provide existing capabilities to reuse;
+the Codex review verified the integrity branch locally. D02A is design only.
+D02B, D02C and v6 migration are deferred, not next missions. D03–D05 remain
+opportunities; consumer insights must use existing reliable data, not depend on
+a new money-movement model. Revisit deferred work only on explicit approval
+and real user evidence.
 
 ## D01 — Monthly money review (initial source delivered)
 One month-row, configurable asset/account columns, liabilities, household and
@@ -76,6 +87,7 @@ complete and discoverable without advanced settings. No hiding essential
 assumptions, financial risks, save/undo, provenance or accessibility.
 
 ## D02 — Money movements
+[D02A architecture proposal](missions/D02A_MONEY_MOVEMENT_ARCHITECTURE.md) defines the event/observed-balance approach, restricted current-date transfer slice, correction, ownership, migration and verification gates. Design only; no D02B implementation yet.
 One action from account to account, user-confirmed date and amount. Separate
 internal transfers from external income, spending, investment income, trades
 and debt repayment. Define canonical event and balance/ledger authority before
@@ -124,13 +136,14 @@ Rough monthly entry remains fully supported; imported detail replaces/reconciles
 aggregate, not additive. Never classify an internal investment as consumption.
 
 ## Delivery gate
-Review D01B locally; complete inline account creation/category expense refinement as needed, D01C next, then UX05 before D02.
-Tour content must reflect the stable sheet interaction. Small progressive
-disclosure improvements apply throughout, not a standalone feature expansion. D02 requires explicit accounting
-design and batched financial checks before D03 attribution claims. D04 can
-ship selectively once sources verified; D05 requires real format samples.
-Beta observations and consolidated Codex review continue in parallel with
-planning; no broad new modules or speculative integrations. No current tests
-run for this planning-only change.
+
+Follow the active roadmap and independent review evidence. No new accounting
+mission before consumer validation. Existing sheet and tour work should be
+reused; investigate material failures only. Earlier implementation sequencing
+is retained below solely as historical context.
+
 ### Ongoing sheet usability refinement
 Reuse known values instead of repetitive monthly entry: copy an existing month into a target month as editable drafts, default missing-only and protect draft cells. Never silently copy cash flow, invent returns or imply verified balances. Prefer update-only-changed workflow, clear saved/unsaved states, human-readable inline errors and safe one-action confirmation. Next: one-click unchanged-balance review with explicit dates, compact per-row actions, in-sheet account creation and expense breakdown, then contextual tour. Do not add new global modes or duplicate screens.
+
+### D01D — Sheet convenience (source implemented; locally reviewed)
+Device-local layout preferences by workspace, selective before/after copy preview and one-step draft undo. [Mission](missions/D01D_SHEET_CONVENIENCE.md). D01E retains unchanged-balance review, inline account creation and expense refinement; no new module or automatic balance posting.

@@ -5,8 +5,16 @@ import { formatUnits, parseUnits, parseRupeesString, paise, type InvestmentEvent
 import { replayInvestment } from "@wealth/engine";
 import { Card, Field, Money } from "@wealth/ui";
 import { db, repos } from "../db";
-import { today } from "../wealth";
+import { today, wealthTables, assertWealthRange } from "../wealth";
 import type { ColumnMapping } from "@wealth/io";
+
+function appendReviewedEvents(drafts: EventDraft[]) {
+  return db.transaction("rw", wealthTables(db), async () => {
+    const result = await appendInvestmentEvents(db, drafts, replayInvestment);
+    await assertWealthRange();
+    return result;
+  });
+}
 
 const ir=investmentRepos(db);
 const loadIo=()=>import("@wealth/io");
@@ -51,7 +59,7 @@ export function Investments(){
       const draft:EventDraft={accountId:account,instrumentId:instrument,kind,date,units:parseUnits(text(f,"quantity")||"0"),gross:money(text(f,"gross")),charges:money(text(f,"charges")),externalId:text(f,"externalId")||newId(),source:required(f,"source"),sequence:Number(text(f,"sequence")||"0")};
       if(kind==="transfer")draft.targetAccountId=required(f,"target");
       if(kind==="split"||kind==="bonus"){draft.ratioNumerator=Number(required(f,"numerator"));draft.ratioDenominator=Number(required(f,"denominator"));}
-      await appendInvestmentEvents(db,[draft],replayInvestment);form.reset();setPreview(null);
+      await appendReviewedEvents([draft]);form.reset();setPreview(null);
     },"Event recorded.");
   }
   async function readFile(input:File){
@@ -65,14 +73,14 @@ export function Investments(){
       setPreview({...p,errors});},"Preview prepared. Nothing has been written.");
   }
   async function apply(){
-    await run(async()=>{if(!preview||preview.errors.length||!preview.drafts.length)throw new Error("Resolve preview errors first.");await appendInvestmentEvents(db,preview.drafts,replayInvestment);setFile(null);setPreview(null);},"Investment file applied atomically.");
+    await run(async()=>{if(!preview||preview.errors.length||!preview.drafts.length)throw new Error("Resolve preview errors first.");await appendReviewedEvents(preview.drafts);setFile(null);setPreview(null);},"Investment file applied atomically.");
   }
   async function template(){
     await run(async()=>{const io=await loadIo();const url=URL.createObjectURL(new Blob([io.investmentTemplate()],{type:"text/csv"}));const a=document.createElement("a");a.href=url;a.download="investment-example.csv";a.click();URL.revokeObjectURL(url);},"Synthetic example downloaded.");
   }
   async function voidEvent(id:string){
     if(!window.confirm("Append a correction voiding this event? Later dependent events may prevent it."))return;
-    await run(async()=>{const e=data?.events.find(x=>x.id===id);if(!e)throw new Error("Event not found.");await appendInvestmentEvents(db,[{accountId:e.accountId,instrumentId:e.instrumentId,kind:"void",date:today(),units:0,gross:paise(0),charges:paise(0),sequence:0,externalId:newId(),source:"user correction",voidsId:id}],replayInvestment);setPreview(null);},"Correction appended.");
+    await run(async()=>{const e=data?.events.find(x=>x.id===id);if(!e)throw new Error("Event not found.");await appendReviewedEvents([{accountId:e.accountId,instrumentId:e.instrumentId,kind:"void",date:today(),units:0,gross:paise(0),charges:paise(0),sequence:0,externalId:newId(),source:"user correction",voidsId:id}]);setPreview(null);},"Correction appended.");
   }
   return <>
     <h2>Investment ledger</h2><p className="muted">Record complete transaction history or opening lots. Ledger balances change the manual wealth dashboard only through explicit links in Portfolio intelligence. Do not add the two totals together.</p>

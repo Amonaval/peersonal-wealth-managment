@@ -1,4 +1,4 @@
-# Using Wealth OS locally
+# Using Swadhan locally
 
 Install using the Node/pnpm versions in package.json, then run pnpm install --frozen-lockfile and pnpm dev.
 
@@ -91,3 +91,55 @@ remain available. Scenario drafts are temporary within a lab visit.
 
 ### Reuse a month
 In Monthly Wealth Book, choose Copy month, select source and destination, review the eligible balances, then Copy to sheet. Missing cells fill by default. You can explicitly replace saved editable balances; pending edits are protected. Adjust changed amounts and review/save. Income and expenses are not copied. Use Accounts view for current individual balances. Highlighted drafts and Review & save mean the changes have not yet been committed.
+
+## BRAND01 — Swadhan identity
+
+Open the welcome screen or Home and check the Swadhan name, app icon and browser title. Open **More → Guide & What's new → About Swadhan** for the alpha version and browser-local storage limitations. Try the Playground, then exit to your personal workspace. Rebranding does not migrate the database; use the same website origin and browser profile to retain records. Existing installed PWA identity may update on a later browser/manifest refresh. See [BRAND01 mission](missions/BRAND01_SWADHAN.md).
+
+## SEC01A — Financial integrity and rejected saves
+
+Normal entry and review are unchanged. If a save would overflow the supported household total or the reviewed record is stale, the app rejects it rather than partially saving. Reopen stale forms, review the newer values and retry. For testing only, use a clean synthetic browser profile: add a cash asset worth ₹90071992547409.91, then try another asset worth ₹0.01. Expect a combined-balance error; close the form and reload, then confirm only the first asset exists. Never enter these amounts in real records. Check ordinary asset/loan updates and archive/restore in the Playground. See [SEC01A mission](missions/SEC01A_FINANCIAL_INTEGRITY.md).
+
+## SEC01B — Review overlap and monthly comparisons
+
+In a clean synthetic workspace, use quick setup with ₹50,000 Bank savings. Open **My Money → Assets & liabilities → Add asset**, select Cash & bank and enter ₹1,000. The form warns that the starting balance may already include it. Save without confirmation should be rejected. If the new money is truly separate, check the acknowledgement and save; after reload Home should show ₹51,000. If the amount was already included, close the form and use **Update balances → Split starting balance** when eligible instead of adding it twice.
+
+Open **My Money → Monthly Wealth Book**. Change is blank when consecutive periods cannot demonstrate matching recorded account coverage. The row note explains unavailable change and lists missing income/expense/tax/loan inputs when surplus cannot be calculated. Record known zero explicitly. The chart still shows recorded balances, not a comparable performance series. See [SEC01B mission](missions/SEC01B_FINANCIAL_CLARITY.md).
+
+## SEC01B follow-up — Recorded coverage, aggregate tags and stale review
+
+In Assets & liabilities, add the tag `aggregate-balance` to a manually maintained combined balance. Subsequent additions in its root category require acknowledgement that they are separate money. Quick-setup totals behave the same. When linking an investment in Portfolio intelligence, the confirmation names the selected asset and other unlinked manual records of the same class; cancel if they may represent the same holdings. Nothing is deducted automatically.
+
+Monthly Wealth Book Change compares consecutive recorded account identities, including explicit account-level corrections/drafts; it remains unavailable for mismatched coverage, category overrides, incomplete/stale live records and historical profiles. This is not investment performance or proof of full household coverage. Open Reporting coverage by month under the grid for missing surplus inputs in either orientation. The sticky month column is narrower on phones.
+
+If a record changed since review, reopen the form and review it; updates, archive and restore compare the reviewed record contents as well as its version. Try normal save and cancel paths with sample data. See [follow-up mission](missions/SEC01B2_REVIEW_AND_COVERAGE.md).
+
+## D01D — Remember your sheet, copy selected balances and undo
+
+Open **My Money → Monthly Wealth Book**. Choose Accounts or Categories, Months as rows or Assets as rows, and use Columns to choose visible records. Each detail view remembers its own column choices; the orientation and extra cash-flow columns also survive reload. Personal and Playground preferences are separate on this browser. Individual profile selection is temporary. Choose Columns → Reset sheet layout for the original defaults.
+
+To reuse balances, add a past month if necessary, select Copy month, choose the source and target, optionally allow replacing saved balances, and review every eligible before/after value. Select all, Deselect all or tick individual records. Existing drafts in the destination stay protected; hidden, equal, read-only and cash-flow cells are excluded. Source values reflect displayed drafts. Copy to sheet stages selected changes only. Cancel copy makes no draft change.
+
+Use Undo last draft change to reverse the most recent applied edit, paste or copy as one operation; earlier drafts remain. Apply or cancel an active editor first. This is one-step draft undo, not reversal of saved financial records. Review & save remains required; Discard removes all drafts. Verify a synthetic month with ₹45,000 bank draft and a copied ₹1,00,000 FD: undo removes the FD copy but keeps the bank draft; save and reload to confirm persistence. See [D01D mission](missions/D01D_SHEET_CONVENIENCE.md).
+
+## DEP01 + REL01 — App version and safe updates
+
+Open **More → Guide & What's new → About Swadhan** to see product version, build revision and build time. What's new summarizes the recent sheet and integrity changes. Build dev means a development session; unidentified means Git metadata was unavailable at build time.
+
+If Swadhan offers an update, save all financial drafts and export unsaved scenarios first, including work in other tabs. Choose Later to continue the current version or Reload to update and confirm. Monthly Book asks before discarding unsaved work. Cancelling either confirmation leaves the update waiting. After updating on the same website and browser profile, verify the new build identity and your saved balances. Keep the browser's site data. See [deployment runbook](DEPLOYMENT.md) and [mission record](missions/DEP01_REL01_RELEASE_READINESS.md).
+
+## D01E + UX05 — Review current balances and expenses
+Open **My Money → Monthly Wealth Book → Update this month**. Older known eligible balances show their observation dates. Enter changed amounts, or explicitly tick Confirm unchanged (or confirm all eligible unchanged balances) after reviewing actual values. Same-day, missing, blocked and ledger-controlled balances are not confirmed automatically. Review and save appends dated evidence; it creates no cash movement. An estimated mark remains estimated. Clear confirmations to skip them.
+Use **Living expense categories (optional)** to enter up to 20 distinct categories with positive amounts. Record a known zero in **Living expenses total (₹)**. To verify with synthetic data, save a ₹3,000 total, then reopen **Update this month** and break it into ₹2,000 for Food and ₹1,000 for Travel. The breakdown replaces the single monthly total. After reload both categories should be visible, the total should still be ₹3,000, and the sheet should direct further edits to **Income & spending**. A mismatched amount is rejected during review.
+Use **Add asset or loan** from a clean sheet to open the existing validated registry form without leaving. After the save, **Update this month** includes the new record. Choose Accounts or Columns to find it in the sheet. To verify cancellation, start a synthetic loan and close the form. Its name and amount should stay out of the sheet after reload. Use the full registry for advanced changes. See [mission](missions/D01E_UX05_MONTHLY_REVIEW.md).
+
+## SEC02 — Encrypted backup and recovery
+
+Go to **More → Backup & export → Download encrypted backup**. Choose a unique passphrase of at least 12 characters, repeat it, then **Encrypt and download**. Keep the `.swadhan` file and passphrase separately and enter the passphrase exactly, including any spaces. Recovery requires that passphrase. In a clean browser, open **Restore encrypted backup**, select the file, choose **Unlock and review**, then confirm the replacement. A wrong passphrase, damaged file or cancellation leaves saved records unchanged. Try the [synthetic Rao family recovery](examples/FAMILY_VERIFICATION.md) before using your own records.
+
+Encryption protects the exported file, not the live browser database. Ordinary JSON and Excel files are still unencrypted. Passphrases are not stored or sent to a server. [Mission](missions/SEC02_ENCRYPTED_BACKUP.md).
+
+Desktop and emulated mobile verification results are recorded in the [independent branch review](reviews/SWADHAN_INTEGRITY_VERIFICATION.md).
+
+## D02A — Future money movements (design only)
+No new transfer button yet. Continue to use Update balances and existing investment/cash-flow screens. The proposed workflow is to select two known balances, enter amount, review both before/after, then commit once; internal transfers do not increase net worth. The design deliberately excludes backdated transactions and automatic bank/broker execution. [Architecture and examples](missions/D02A_MONEY_MOVEMENT_ARCHITECTURE.md).

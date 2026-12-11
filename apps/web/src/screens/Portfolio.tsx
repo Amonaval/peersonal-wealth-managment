@@ -2,10 +2,12 @@ import { ExposureChart } from "../components/Charts";
 import { useState, type FormEvent } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { formatUnits, parseUnits, parseRupeesString, isInvestmentDate } from "@wealth/domain";
-import { portfolioAnalysis, reconcileHoldings } from "@wealth/engine";
+import { portfolioAnalysis, reconcileHoldings, resolveWealthLinks } from "@wealth/engine";
 import { Banner, Card, Field, Money, ShareBar } from "@wealth/ui";
 import { db } from "../db";
-import { today } from "../wealth";
+import { recordState } from "@wealth/data";
+import { portfolioOverlapCandidates } from "../integrityReview";
+import { today, wealthTables, assertWealthRange } from "../wealth";
 import { portfolioData,priceRepo,observationRepo,linkRepo } from "../portfolio";
 const str=(f:FormData,k:string)=>String(f.get(k)??"").trim();
 const required=(f:FormData,k:string)=>{const v=str(f,k);if(!v)throw new Error(k+" is required.");return v;};
@@ -20,6 +22,7 @@ export function Portfolio(){
  const [msg,setMsg]=useState("");
  const [error,setError]=useState("");
  if(!data)return <p>Loading…</p>;
+ const reviewedData=data;
  let p:ReturnType<typeof portfolioAnalysis>|null=null,problem="";
  try{p=portfolioAnalysis(data.events,data.prices,data.instruments,date);}catch(e){problem=(e as Error).message;}
  const reconciliation=isInvestmentDate(date)?reconcileHoldings(data.events,data.observations,date):[];
@@ -32,7 +35,7 @@ export function Portfolio(){
  async function price(e:FormEvent<HTMLFormElement>){
   e.preventDefault();const form=e.currentTarget,f=new FormData(form);
   await run(async()=>{const price=parseRupeesString(required(f,"price"));if(price===null||price<0)throw new Error("Nonnegative price required.");const d=dateOf(f),source=required(f,"source");
-   await db.transaction("rw",[db.instruments,db.investmentPrices],async()=>{const i=await db.instruments.get(instrument);if(!i||i.deletedAt)throw new Error("Select an active instrument.");await priceRepo.create({instrumentId:instrument,date:d,price,source});});form.reset();},"Price recorded.");
+   await db.transaction("rw",wealthTables(db),async()=>{const i=await db.instruments.get(instrument);if(!i||i.deletedAt)throw new Error("Select an active instrument.");await priceRepo.create({instrumentId:instrument,date:d,price,source});await assertWealthRange();});form.reset();},"Price recorded.");
  }
  async function observe(e:FormEvent<HTMLFormElement>){
   e.preventDefault();const form=e.currentTarget,f=new FormData(form);
@@ -41,18 +44,26 @@ export function Portfolio(){
  }
  async function link(e:FormEvent<HTMLFormElement>){
   e.preventDefault();const f=new FormData(e.currentTarget);
-  await run(async()=>{const assetId=required(f,"asset");if(!window.confirm("Replace this manual asset's dashboard valuation with the selected ledger position? Manual valuation history is retained."))throw new Error("Link cancelled.");
-   await db.transaction("rw",[db.assets,db.investmentAccounts,db.instruments,db.investmentEvents,db.investmentPrices,db.portfolioLinks],async()=>{
+  await run(async()=>{const assetId=required(f,"asset");const selected=reviewedData.assets.find(a=>a.id===assetId&&!a.deletedAt);if(!selected)throw new Error("Choose an active asset.");
+   const others=portfolioOverlapCandidates(reviewedData.assets,new Set(reviewedData.links.filter(l=>!l.deletedAt).map(l=>l.assetId)),selected);
+   const extra=others.length?" Other manual balances in this class may overlap: "+others.map(a=>a.name).join(", ")+". Confirm they represent separate money.":"";
+   if(!window.confirm("Replace "+selected.name+" with the selected ledger position? Confirm this asset represents only that position. Manual valuation history is retained."+extra))throw new Error("Link cancelled.");
+   const reviewed=recordState(reviewedData);
+   await db.transaction("rw",wealthTables(db),async()=>{
+    const current=await portfolioData();
+    if(recordState(current)!==reviewed)throw new Error("Portfolio records changed since review. Review the link again.");
     const a=await db.assets.get(assetId),i=await db.instruments.get(instrument),ac=await db.investmentAccounts.get(account);
     if(!a||a.deletedAt||!i||i.deletedAt||!ac||ac.deletedAt)throw new Error("Choose active records.");
     if(a.classKey!==i.kind)throw new Error("Manual asset class must match instrument type.");
     const all=await db.portfolioLinks.toArray();
     if(all.some(l=>!l.deletedAt&&(l.assetId===assetId||(l.accountId===account&&l.instrumentId===instrument))))throw new Error("Asset or position already linked.");
-    const row=portfolioAnalysis(await db.investmentEvents.toArray(),await db.investmentPrices.toArray(),[i],today()).rows.find(p=>p.accountId===account&&p.instrumentId===instrument);
-    if(!row||row.value===null)throw new Error("Record a position and price first.");
     const existing=all.find(l=>l.assetId===assetId||l.accountId===account&&l.instrumentId===instrument);
-    if(existing){if(existing.assetId!==assetId||existing.accountId!==account||existing.instrumentId!==instrument)throw new Error("Archived link reserved; restore the original mapping only.");await linkRepo.restore(existing.id);}
+    if(existing){if(existing.assetId!==assetId||existing.accountId!==account||existing.instrumentId!==instrument)throw new Error("Archived link reserved; restore the original mapping only.");await linkRepo.restore(existing.id,existing);}
     else await linkRepo.create({assetId,accountId:account,instrumentId:instrument});
+    const asOf=today();
+    const linked=resolveWealthLinks({...current,links:await db.portfolioLinks.toArray()},asOf,false);
+    if(linked.links.find(entry=>entry.link.assetId===assetId)?.status!=="resolved")throw new Error("Record a position and price within the supported range first.");
+    await assertWealthRange(db,asOf);
    });},"Manual asset linked. Dashboard uses ledger value instead of manual value.");
  }
  return <>
@@ -68,6 +79,6 @@ export function Portfolio(){
  </>}
  <Card title="Record manual price"><form className="form-grid" onSubmit={price}><Field label="Price per unit (₹)"><input name="price" required inputMode="decimal"/></Field><Field label="Price date"><input name="date" type="date" max={today()} defaultValue={today()} required/></Field><Field label="Price source"><input name="source" required defaultValue="manual quote"/></Field><button className="btn" disabled={busy||!instrument}>Save price</button></form></Card>
  <Card title="Holding reconciliation"><p>Record independent closing units from a broker statement. Compare ledger units on that exact date, not today's holdings.</p><form className="form-grid" onSubmit={observe}><Field label="Reported units"><input name="units" required inputMode="decimal"/></Field><Field label="Statement date"><input name="date" type="date" max={today()} defaultValue={today()} required/></Field><Field label="Statement source"><input name="source" required/></Field><button className="btn" disabled={busy||!account||!instrument}>Record statement balance</button></form><div className="table-scroll"><table><thead><tr><th>Account / instrument</th><th>Date / source</th><th>Reported</th><th>Calculated</th><th>Difference</th><th>Status</th></tr></thead><tbody>{reconciliation.map(x=><tr key={x.observation.id}><td>{accounts.get(x.observation.accountId)} / {names.get(x.observation.instrumentId)}</td><td>{x.observation.date} · {x.observation.source}</td><td>{formatUnits(x.observation.units)}</td><td>{x.calculated===null?"—":formatUnits(x.calculated)}</td><td>{x.difference===null?"—":(x.difference<0?"-":"")+formatUnits(Math.abs(x.difference))}</td><td>{x.error??(x.difference===0?"Matched":"Mismatch — review missing, duplicate or corporate-action events")}</td></tr>)}</tbody></table></div></Card>
- <Card title="Connect ledger to wealth dashboard"><p>Choose an existing matching manual asset. Only linked positions replace its valuation; unlinked ledger balances are not added. Check that no other manual asset represents the same holdings. Existing asset ownership and liquidity remain authoritative.</p><form onSubmit={link} className="row"><Field label="Manual asset"><select name="asset" required><option value="">Select asset</option>{data.assets.filter(a=>!a.deletedAt&&["equity","etf","mutual_fund"].includes(a.classKey)).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></Field><button className="btn" disabled={busy||!account||!instrument}>Link position</button></form><ul>{data.links.filter(l=>!l.deletedAt).map(l=><li key={l.id}>{data.assets.find(a=>a.id===l.assetId)?.name} ← {accounts.get(l.accountId)} / {names.get(l.instrumentId)} <button className="btn secondary" disabled={busy} onClick={()=>{if(window.confirm("Unlink and restore manual valuations?"))void run(()=>linkRepo.remove(l.id),"Link removed.");}}>Unlink</button></li>)}</ul></Card>
+ <Card title="Connect ledger to wealth dashboard"><p>Choose an existing matching manual asset. Only linked positions replace its valuation; unlinked ledger balances are not added. Check that no other manual asset represents the same holdings. Existing asset ownership and liquidity remain authoritative.</p><form onSubmit={link} className="row"><Field label="Manual asset"><select name="asset" required><option value="">Select asset</option>{data.assets.filter(a=>!a.deletedAt&&["equity","etf","mutual_fund"].includes(a.classKey)).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></Field><button className="btn" disabled={busy||!account||!instrument}>Link position</button></form><ul>{data.links.filter(l=>!l.deletedAt).map(l=><li key={l.id}>{data.assets.find(a=>a.id===l.assetId)?.name} ← {accounts.get(l.accountId)} / {names.get(l.instrumentId)} <button className="btn secondary" disabled={busy} onClick={()=>{if(window.confirm("Unlink and restore manual valuations?"))void run(()=>db.transaction("rw",wealthTables(db),async()=>{await linkRepo.remove(l.id,l);await assertWealthRange();}),"Link removed.");}}>Unlink</button></li>)}</ul></Card>
  </>;
 }

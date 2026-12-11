@@ -1,5 +1,54 @@
 # Project status
 
+**Current branch review, December 11, 2026.** See the [independent engineering
+review](reviews/SWADHAN_INTEGRITY_VERIFICATION.md) for the nine mission commits,
+runtime results and remaining release gates. Frozen install, typecheck, lint,
+documentation, fixture, build and high-severity audit passed. The final runtime
+passed 173 unit and integration tests and all 42 production Chromium cases.
+The headed Rao family run passed seven cases. D02A remains a design proposal.
+The public Vercel origin returns none of the configured security headers tested.
+Candidate hosted verification and owner approval remain pending.
+
+## Current execution baseline (December 12, 2026)
+
+Remote inspection: swadhan-integrity at b93aafb4 contains all six corrective
+commits after 4f86964; main at 0966aee is 15 commits behind. PR #4 was open,
+mergeable, with no submitted review; no remote checks were reported on the
+verified tip. Previous remote CI on 4f86964 failed. Quality gates does not
+trigger on ordinary PR synchronization; manually dispatch on final candidate.
+Hosted security headers, smoke, actual two-build update, rollback and
+physical-device checks remain pending. No merge or deployment was performed.
+
+Approved next sequence: QA05 → GROW01A → GROW01B → WOW01 → GROW02A → BETA01.
+See [roadmap](ROADMAP.md) for bounded scope. D02A is reviewed design only;
+D02B/D02C, schema migration and additional architecture are deferred. The
+documentation-only priority update introduces no runtime changes. Historical
+handoffs below preserve earlier test states; the independent review above
+supersedes conflicting local verification and next-step statements.
+
+## Historical mission handoffs
+
+[D02A](missions/D02A_MONEY_MOVEMENT_ARCHITECTURE.md): proposed event/observed-balance authority, atomic transfer and reversal contracts, ownership, reconciliation and v6 migration gates. Design only; no runtime or schema changes. D01E, SEC02 and earlier branch verification still outstanding. Next: consolidated Codex review before D02B or merge.
+
+[SEC02](missions/SEC02_ENCRYPTED_BACKUP.md): optional password-protected complete backups, authenticated binary container, validated atomic restore. Tests authored; security review and full CI pending. Live browser and ordinary JSON/Excel data remain unencrypted. [User guide](USER_GUIDE.md).
+
+[D01E + UX05](missions/D01E_UX05_MONTHLY_REVIEW.md): current balance review/confirmation, in-place registry creation, reconciled expense breakdown and targeted guidance; previous DEP01 TS2741 fix authored. Full verification pending. [User guide](USER_GUIDE.md).
+
+[DEP01 + REL01](missions/DEP01_REL01_RELEASE_READINESS.md): Vercel config, preview CSP/security headers, public build identity, update confirmation and release runbook. Prior D01D CI 48812304624 failed boolean setter typecheck; fix included. Full new CI and actual hosted smoke checks pending. See [deployment](DEPLOYMENT.md) and [user guide](USER_GUIDE.md).
+
+[D01D](missions/D01D_SHEET_CONVENIENCE.md): persistent sheet display settings, selective copy, one-step draft undo and Portfolio typecheck correction; tests authored, fresh full CI required. Previous 48810966776 failed TypeScript in Portfolio, later gates skipped. See [user guide](USER_GUIDE.md).
+
+[SEC01B follow-up](missions/SEC01B2_REVIEW_AND_COVERAGE.md): recorded-account comparison including drafts, compact mobile reporting notes, manual aggregate tags, reviewed full-record state and portfolio link confirmation. Prior CI 48803772139: all static/unit/build gates passed, 34/36 browser cases; two corrective changes authored, rerun pending. See [user guide](USER_GUIDE.md).
+
+[SEC01B first slice](missions/SEC01B_FINANCIAL_CLARITY.md): add-asset overlap acknowledgment, conservative monthly change coverage and missing surplus inputs; regressions authored, full CI pending. See [user guide](USER_GUIDE.md). Further overlap and concurrency work remains open.
+
+Mission handoffs: [BRAND01](missions/BRAND01_SWADHAN.md) · [SEC01A](missions/SEC01A_FINANCIAL_INTEGRITY.md) · [User guide](USER_GUIDE.md). Consolidated on a fresh branch; original refs retained. SEC01A CI 48800670163 passed static and fixture checks, 159/160 unit cases; failure was old error wording, corrected in consolidated commit. Full rerun pending.
+
+SEC01A (development branch): canonical counted-household range guard added to registry, linked prices/mappings, investment event UI, balance updates/refinement and registry import; backup inspection checks current counted totals and corrected historical months. Reviewed archive/restore versions supplied for registry, cash flow, policies and unlink. No schema or backup version change. New overflow, rollback and stale-version cases authored. BRAND01 CI 48798310925 passed static/unit/build gates but failed offline branding locator and family sheet focus timing (32/34 browser cases); both test fixes authored. Full post-change verification pending. Outstanding: future-date projections, full-state conflict tokens across workspace replacement, and aggregate planning/portfolio boundaries outside counted wealth.
+
+
+BRAND01 (development branch): Swadhan browser, welcome, workspace and PWA identity; shared SVG mark; About explains browser-local storage, sample isolation and plaintext backup risks. Existing database names, backup format and financial contracts unchanged. Browser regression authored; execution pending GitHub CI. Main remains the release baseline until review and merge.
+
 [QA03 consolidated review](reviews/QA03_CONSOLIDATED_REVIEW.md) is the current
 branch evidence for UX02A–UX04 and the Monthly Wealth Book. The historical CI
 entries below retain their original results.
@@ -75,7 +124,7 @@ independent runtime, financial, data, security and visual checks.
 
 - Cross-browser PWA updates, independent assistive-technology testing and large
   local datasets need further coverage.
-- Backups and IndexedDB are plaintext. Deployment headers and hosted-origin review are pending.
+- IndexedDB, ordinary JSON and Excel are plaintext. SEC02 adds optional encrypted backup files. The candidate's configured headers still need hosted verification.
 - Historical debt, ownership, allocation links and full automatic attribution are limited.
 - Scenario projections depend on assumptions. No official statutory values or calibrated return probabilities are supplied.
 - A moderate legacy Node-side dependency advisory remains tracked in the audit.
