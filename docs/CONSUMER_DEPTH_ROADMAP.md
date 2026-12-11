@@ -44,7 +44,7 @@ Optional category-wise expenses in same workflow; quick total and detailed
 entries replace/reconcile, never add twice. Keep categories editable and
 grouped, not a mandatory exhaustive form.
 
-## D01C — Sheet-linked visual exploration
+## D01C — Sheet-linked visual exploration (source delivered)
 One shared ECharts trend panel within Monthly Wealth Book, collapsed/on demand
 by default. Select categories or individual accounts from sheet headers or
 legend; compare multiple lines, date ranges, net worth, assets/debt and known

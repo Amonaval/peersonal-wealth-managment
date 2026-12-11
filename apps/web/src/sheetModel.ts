@@ -1,7 +1,7 @@
 import { isInvestmentDate,paise,parseRupeesString,type MonthlyObservation,type Paise,type Snapshot } from "@wealth/domain";
 import { db,repos } from "./db";
 import { today } from "./wealth";
-import { saveMonthlyBook,type MonthlyData,type MonthlyKind,flowKinds,monthFlows } from "./monthlyBook";
+import { saveMonthlyBook,readMonthlyBook,type MonthlyData,type MonthlyKind,flowKinds,monthFlows } from "./monthlyBook";
 
 export type HistoricalColumn=Pick<MonthlyObservation,"subjectKey"|"name"|"kind"|"classKey">;
 export type CellEdit={month:string;key:string;raw:string};
@@ -80,7 +80,7 @@ export async function saveSheet(data:MonthlyData,date:string,edits:CellEdit[]){
       if(!data.balances.some(r=>r.key===e.key&&!r.blocked))throw new Error("Choose an individual editable account.");
       balanceDraft[e.key]=e.raw;continue;
     }
-    const col=columns.get(e.key);if(!col)throw new Error("Unknown historical column.");
+    const oldColumn=latestObservations(data.observations,month).get(e.key);const col=oldColumn?{subjectKey:oldColumn.subjectKey,name:oldColumn.name,kind:oldColumn.kind,classKey:oldColumn.classKey}:columns.get(e.key);if(!col)throw new Error("Unknown historical column.");
     if(col.kind==="asset"&&links.some(l=>!l.deletedAt&&"asset:"+l.assetId===e.key))throw new Error("Linked holdings cannot be manually revised here.");
     historical.push({...col,value:parseSheetAmount(e.raw)});
    }
@@ -100,7 +100,18 @@ export async function saveSheet(data:MonthlyData,date:string,edits:CellEdit[]){
    }
    if(Object.keys(balanceDraft).length||Object.keys(flowDraft).length)count+=await saveMonthlyBook(date,month===date.slice(0,7)?data.balances:[],balanceDraft,data.flows,flowDraft,month);
   }
-  return count;
+  const saved=await readMonthlyBook();
+  for(const e of edits){
+   const expected=parseSheetAmount(e.raw);
+   let actual:Paise|null|undefined;
+   if(e.key.startsWith("flow:"))actual=monthFlows(saved.flows,e.month)[e.key.slice(5) as MonthlyKind]?.value;
+   else if(e.month===date.slice(0,7)){
+    const r=saved.balances.find(b=>b.key===e.key);
+    actual=r?.kind==="asset"?r.mark?.value:r?.record.outstanding;
+   }else actual=latestObservations(saved.observations,e.month).get(e.key)?.value;
+   if(actual!==expected)throw new Error("Save verification failed for "+e.month+" "+e.key+". Nothing was saved.");
+  }
+  return {count,data:saved};
  });
 }
 export function canEditFlow(data:MonthlyData,month:string,key:string){const kind=key.slice(5) as MonthlyKind;return flowKinds.includes(kind)&&monthFlows(data.flows,month)[kind].editable;}

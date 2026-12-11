@@ -1,0 +1,43 @@
+import {expect,test} from "@playwright/test";
+
+test("active inline edit plus historical correction survive save and reload",async({page})=>{
+ await page.setViewportSize({width:1440,height:960});
+ await page.goto("/");
+ await page.getByRole("button",{name:"Understand my money"}).click();
+ await page.getByLabel("Bank savings (₹)").fill("50000");
+ await page.getByLabel("Fixed deposits (₹)").fill("100000");
+ await page.getByLabel("Outstanding loans (₹)").fill("30000");
+ await page.getByRole("button",{name:"Save my starting balances"}).click();
+ await page.getByRole("button",{name:"Confirm and save"}).click();
+ await page.getByRole("button",{name:"Open monthly wealth book"}).click();
+ const now=new Date(),current=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0")].join("-");
+ now.setDate(1);now.setMonth(now.getMonth()-1);
+ const past=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0")].join("-");
+ await page.getByLabel("Add a past month").fill(past);
+ await page.getByRole("button",{name:"Add month",exact:true}).click();
+ await page.getByText("Accounts",{exact:true}).click();
+ const prior=page.getByRole("button",{name:past+" Bank savings, editable",exact:true});
+ await prior.dblclick();
+ await page.getByRole("textbox",{name:"Edit "+past+" Bank savings",exact:true}).fill("40000.25");
+ await page.getByRole("textbox",{name:"Edit "+past+" Bank savings",exact:true}).press("Enter");
+ await page.getByRole("button",{name:current+" Bank savings, editable",exact:true}).dblclick();
+ await page.getByRole("textbox",{name:"Edit "+current+" Bank savings",exact:true}).fill("70000.50");
+ // Do not press Apply or Enter. Review must include the active cell.
+ await page.getByRole("button",{name:"Review & save"}).click();
+ const dialog=page.getByRole("dialog",{name:"Review sheet changes"});
+ await expect(dialog).toContainText("₹40,000.25");
+ await expect(dialog).toContainText("₹70,000.50");
+ await dialog.getByRole("button",{name:"Confirm and save"}).click();
+ await expect(dialog).toBeHidden();
+ await expect(page.getByRole("button",{name:past+" Bank savings, editable",exact:true})).toHaveText("₹40,000.25");
+ await expect(page.getByRole("button",{name:current+" Bank savings, editable",exact:true})).toHaveText("₹70,000.50");
+ await page.getByRole("button",{name:"Show chart"}).click();
+ await expect(page.getByRole("img",{name:"Monthly wealth book balance trends"})).toBeVisible();
+ await page.getByRole("button",{name:"Expand chart"}).click();
+ await expect(page.getByRole("dialog",{name:"Monthly wealth trends"})).toBeVisible();
+ await page.reload();
+ await page.getByRole("button",{name:"Open monthly wealth book"}).click();
+ await page.getByText("Accounts",{exact:true}).click();
+ await expect(page.getByRole("button",{name:past+" Bank savings, editable",exact:true})).toHaveText("₹40,000.25");
+ await expect(page.getByRole("button",{name:current+" Bank savings, editable",exact:true})).toHaveText("₹70,000.50");
+});
