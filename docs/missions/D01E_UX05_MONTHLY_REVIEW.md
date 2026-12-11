@@ -14,5 +14,5 @@ SEC02 high independent; D02A high design only; consolidated Codex review high be
 
 ## December 11 branch review
 
-The branch review added an in-place cancellation and aggregate replacement workflow, and transaction regressions for competing breakdowns and overflow rollback. Positive category amounts are validated during review. A known zero remains available as a monthly summary.
+The branch review added an in-place cancellation and aggregate replacement workflow, and transaction regressions for competing breakdowns and overflow rollback. Positive category amounts are validated during review. A known zero remains available as a monthly summary. Opening **Update this month** immediately after an in-sheet save reads the committed records before freezing a fresh review baseline.
 [Project verification status](../PROJECT_STATUS.md).

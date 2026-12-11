@@ -45,7 +45,7 @@ export function MonthlyBook({confirmLeave,onRecords,onFlows,onSave}:{confirmLeav
  const [copyOpen,setCopyOpen]=useState(false),[copyFrom,setCopyFrom]=useState<string|null>(null),[copyTo,setCopyTo]=useState<string|null>(null),[copyOverwrite,setCopyOverwrite]=useState(false);
  const [excludedCopyKeys,setExcludedCopyKeys]=useState<string[]>([]);
  const [entryMonth,setEntryMonth]=useState(""),[addedMonths,setAddedMonths]=useState<string[]>([]);
- const [customize,setCustomize]=useState(false),[editing,setEditing]=useState<string|null>(null),[message,setMessage]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false),[review,setReview]=useState(false);
+ const [customize,setCustomize]=useState(false),[editing,setEditing]=useState<{month:string;date:string;baseline:MonthlyData}|null>(null),[message,setMessage]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false),[review,setReview]=useState(false);
  const saving=useRef(false);
  const [createKind,setCreateKind]=useState<"choose"|"asset"|"liability"|null>(null);
  const hasUnsaved=!!drafts.length||activeCell||formDirty||createKind==="asset"||createKind==="liability";
@@ -186,10 +186,21 @@ export function MonthlyBook({confirmLeave,onRecords,onFlows,onSave}:{confirmLeav
  function leave(action:()=>void){if((!drafts.length&&!activeCell)||window.confirm("Discard unsaved sheet changes?")){discard();action();}}
  async function save(){if(saving.current)return;saving.current=true;setBusy(true);setError("");try{const result=await saveSheet(data!,sessionDate.current,drafts);setCommitted(result.data);setGeneration(g=>g+1);discard();setMessage(result.count+" changes saved.");onSave?.(drafts);}catch(e){setError((e as Error).message);setReview(false);}finally{saving.current=false;setBusy(false);}}
  async function capture(){if(saving.current)return;saving.current=true;setBusy(true);try{await captureSnapshot();setMessage("Today's recorded balances captured.");}catch(e){setError((e as Error).message);}finally{saving.current=false;setBusy(false);}}
+ async function openMonthReview(){
+  if(saving.current)return;
+  saving.current=true;setBusy(true);setError("");
+  try{
+   const date=today();
+   // A committed in-sheet addition can precede the live query notification.
+   const reviewBaseline=await readMonthlyBook(date);
+   setEditing({month:date.slice(0,7),date,baseline:reviewBaseline});
+  }catch(e){setError((e as Error).message);}
+  finally{saving.current=false;setBusy(false);}
+ }
  const dirty=new Set(drafts.map(d=>cellId(d.month,d.key)));
  return <Stack gap="md">
  <div><Title order={2}>Monthly Wealth Book</Title><Text size="sm" c="dimmed">Maintain your money in one sheet. Double-click a cell or use its pencil; tap on mobile. Enter applies a draft, Tab moves to the next editable cell.</Text></div>
- <Group align="end" justify="space-between"><Group align="end"><Select label="Whose wealth?" value={profile} allowDeselect={false} onChange={v=>leave(()=>{setProfile(v??"all");setProfileColumns(null);})} data={[{value:"all",label:"Family / household"},...data.wealth.profiles.map(p=>({value:p.id,label:p.name}))]}/><SegmentedControl aria-label="Sheet detail" value={detail} onChange={v=>{if(grid.current?.flush()!==false&&(v==="category"||v==="accounts"))setDetail(v);}} data={[{label:"Categories",value:"category"},{label:"Accounts",value:"accounts"}]}/></Group><Group gap="xs">{!selected&&<Button variant="light" disabled={busy||review||months.length<2} onClick={()=>{if(grid.current?.flush()===false)return;setCopyFrom(months[1]??null);setCopyTo(months[0]??null);setCopyOverwrite(false);setExcludedCopyKeys([]);setCopyOpen(true);}}>Copy month</Button>}<Button variant="default" disabled={hasUnsaved||busy||!!selected} onClick={()=>setCreateKind("choose")}>Add asset or loan</Button><Button disabled={!!drafts.length||activeCell||!!selected} onClick={()=>setEditing(currentMonth)}>Update this month</Button></Group></Group>
+ <Group align="end" justify="space-between"><Group align="end"><Select label="Whose wealth?" value={profile} allowDeselect={false} onChange={v=>leave(()=>{setProfile(v??"all");setProfileColumns(null);})} data={[{value:"all",label:"Family / household"},...data.wealth.profiles.map(p=>({value:p.id,label:p.name}))]}/><SegmentedControl aria-label="Sheet detail" value={detail} onChange={v=>{if(grid.current?.flush()!==false&&(v==="category"||v==="accounts"))setDetail(v);}} data={[{label:"Categories",value:"category"},{label:"Accounts",value:"accounts"}]}/></Group><Group gap="xs">{!selected&&<Button variant="light" disabled={busy||review||months.length<2} onClick={()=>{if(grid.current?.flush()===false)return;setCopyFrom(months[1]??null);setCopyTo(months[0]??null);setCopyOverwrite(false);setExcludedCopyKeys([]);setCopyOpen(true);}}>Copy month</Button>}<Button variant="default" disabled={hasUnsaved||busy||!!selected} onClick={()=>setCreateKind("choose")}>Add asset or loan</Button><Button disabled={hasUnsaved||busy||formBusy||!!selected} onClick={()=>void openMonthReview()}>Update this month</Button></Group></Group>
  {selected&&<Text size="sm" c="dimmed">Individual views are read-only. Historical profiles retain original captured shares; household corrections are not assigned to individuals.</Text>}
  {!selected&&<Text size="xs" c="dimmed">Use Accounts to edit today's individual balances. Past category totals override account sums for that category, never add to them. Blank is unknown or unchanged; zero is explicit.</Text>}
  {message&&<Alert color="teal" role="status" withCloseButton onClose={()=>setMessage("")}>{message}</Alert>}
@@ -226,13 +237,13 @@ export function MonthlyBook({confirmLeave,onRecords,onFlows,onSave}:{confirmLeav
  {review&&drafts.length>0&&<Modal opened onClose={()=>{if(!busy)setReview(false);}} title="Review sheet changes" size="lg" closeOnClickOutside={false}><Stack><Text size="sm" c="dimmed">Past months are separate historical observations. Current account updates append valuations or update loan balances. All changes save together.</Text>{drafts.map(d=><Group key={cellId(d.month,d.key)} justify="space-between"><Text size="sm">{d.month} · {label(d.key)}</Text><Group gap={6} wrap="nowrap">{value(original(d.month,d.key))}<Text component="span" size="sm">→</Text>{value(parseSheetAmount(d.raw))}</Group></Group>)}<Button loading={busy} onClick={()=>void save()}>Confirm and save</Button><Button variant="subtle" disabled={busy} onClick={()=>setReview(false)}>Continue editing</Button></Stack></Modal>}
  {createKind==="choose"&&<Modal opened title="Add to your wealth book" onClose={()=>setCreateKind(null)}><Stack><Text size="sm">Add a current record without leaving your sheet. Save or discard any sheet drafts first.</Text><Button onClick={()=>setCreateKind("asset")}>Add asset</Button><Button variant="default" onClick={()=>setCreateKind("liability")}>Add loan</Button><Button variant="subtle" onClick={()=>{setCreateKind(null);onRecords();}}>Open full registry</Button></Stack></Modal>}
  {(createKind==="asset"||createKind==="liability")&&<Registry key={createKind} createOnly={createKind} onCreateBusy={setFormBusy} onCreateDone={saved=>{setCreateKind(null);if(saved){setMessage("Record added. Check Accounts or Columns if it is hidden by your layout.");}}}/>}
- {editing&&<MonthEditor key={editing} data={data} month={editing} onClose={()=>setEditing(null)} onSaved={count=>{setEditing(null);setMessage(count+" records updated.");}} onFlows={onFlows} onDirtyChange={setFormDirty} onBusyChange={setFormBusy}/>}
+ {editing&&<MonthEditor {...editing} onClose={()=>setEditing(null)} onSaved={count=>{setEditing(null);setMessage(count+" records updated.");}} onFlows={onFlows} onDirtyChange={setFormDirty} onBusyChange={setFormBusy}/>}
  </Stack>;
 }
-function MonthEditor({data,month,onClose,onSaved,onFlows,onDirtyChange,onBusyChange}:{data:MonthlyData;month:string;onClose:()=>void;onSaved:(n:number)=>void;onFlows:()=>void;onDirtyChange:(dirty:boolean)=>void;onBusyChange:(busy:boolean)=>void}){
- const [baseline]=useState(data),[date]=useState(today),[draft,setDraft]=useState<Record<string,string>>({}),[flow,setFlow]=useState<Partial<Record<MonthlyKind,string>>>({}),[review,setReview]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState("");
+function MonthEditor({baseline,month,date,onClose,onSaved,onFlows,onDirtyChange,onBusyChange}:{baseline:MonthlyData;month:string;date:string;onClose:()=>void;onSaved:(n:number)=>void;onFlows:()=>void;onDirtyChange:(dirty:boolean)=>void;onBusyChange:(busy:boolean)=>void}){
+ const [draft,setDraft]=useState<Record<string,string>>({}),[flow,setFlow]=useState<Partial<Record<MonthlyKind,string>>>({}),[review,setReview]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const saving=useRef(false);
- const current=month===date.slice(0,7),rows=current?baseline.balances:[],flows=monthFlows(baseline.flows,month);
+ const current=month===date.slice(0,7),rows=current?baseline.balances:[],flows=monthFlows(baseline.flows,month,date);
  const [extra,setExtra]=useState(false);
  const [confirmed,setConfirmed]=useState<string[]>([]),[expenseParts,setExpenseParts]=useState<ExpensePart[]>([]);
  const eligible=rows.filter(r=>canConfirmBalance(r,date)&&!draft[r.key]?.trim());

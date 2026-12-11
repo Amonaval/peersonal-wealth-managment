@@ -68,7 +68,9 @@ test("monthly review adds an asset in place and reconciles category expenses",as
  await form.getByRole("button",{name:"Add asset"}).click();
  await expect(page.getByRole("heading",{name:"Monthly Wealth Book"})).toBeVisible();
  await expect(form).toBeHidden();
+ // Open immediately after the registry save, before waiting for the sheet's live query.
  await page.getByRole("button",{name:"Update this month"}).click();
+ await expect(dialog.getByLabel("New balance for Review deposit")).toBeVisible();
  await dialog.getByRole("checkbox",{name:"Confirm unchanged Review deposit"}).check();
  await dialog.getByText("Living expense categories (optional)",{exact:true}).click();
  await dialog.getByRole("button",{name:"Add expense category"}).click();
