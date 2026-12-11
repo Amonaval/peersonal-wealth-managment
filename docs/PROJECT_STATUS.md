@@ -20,6 +20,22 @@ and stale-preview rejection. The Chromium case restored over an already seeded
 destination, compared every stored table again after reload, and opened the
 transferred historical balance in the sheet.
 
+The [Rao family verification guide](examples/FAMILY_VERIFICATION.md) includes a
+reproducible sample with five ownership profiles and records in every backup
+table. The browser journeys exercise registry, ownership, cash flow, protection,
+investment valuation, scenarios, and Monthly Wealth Book actions. The transfer
+cases compare all saved tables and the checksum after restore and reload in
+isolated browser contexts. The guide records the checks to run after each round,
+the manual transfer steps and the headed browser commands.
+
+Family verification passed `pnpm install --frozen-lockfile`, `pnpm typecheck`,
+`pnpm lint`, `pnpm docs:check`, `node scripts/generate-family-demo.mjs --check`,
+`pnpm test` (157 cases), `pnpm build`, and `pnpm test:e2e --workers=2`
+(31 cases, including six family journeys). The transfer also passed in headed
+bundled Chromium at 125 ms slow motion. The production build emitted its
+bundle-size and mixed-import warnings. The documented Google Chrome channel
+and physical devices were outside this run.
+
 QA02 revalidated the application from remote main at 5a79bb4fde3572268961e315fcecdeb3a876b5e9.
 [Audit evidence](audits/QA02_ENGINEERING_AUDIT.md) covers the scope of the
 independent runtime, financial, data, security and visual checks.

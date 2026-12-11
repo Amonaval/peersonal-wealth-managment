@@ -1,12 +1,12 @@
 import type { Page } from "@playwright/test";
 
 const direct:Record<string,string> = {
-  "Assets & liabilities":"registry","Investments":"investments","Financial planning":"financial_planning","Wealth history":"history",
+  "Assets & liabilities":"registry","Investments":"investments","Financial planning":"financial_planning","Wealth history":"history","Monthly Wealth Book":"monthly_book",
   "Asset intelligence":"asset_intelligence","Retirement & FIRE":"retirement","Portfolio intelligence":"portfolio",
   "Ownership":"ownership","Backup & export":"backup","Settings":"settings","Guide & What's new":"guide",
 };
 const parents:Record<string,string> = {
-  "Assets & liabilities":"My Money","Investments":"My Money","Financial planning":"My Money","Wealth history":"My Money",
+  "Assets & liabilities":"My Money","Investments":"My Money","Financial planning":"My Money","Wealth history":"My Money","Monthly Wealth Book":"My Money",
   "Asset intelligence":"Explore","Retirement & FIRE":"Explore","Portfolio intelligence":"Explore",
   "Ownership":"More","Backup & export":"More","Settings":"More","Guide & What's new":"More",
 };
