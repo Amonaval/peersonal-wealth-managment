@@ -148,6 +148,7 @@ export const BACKUP_MIGRATIONS: Record<number, TablesMigration> = {
   1: tables => ({ ...tables, investmentAccounts: [], instruments: [], investmentEvents: [] }),
   2: tables => ({ ...tables, investmentPrices: [], holdingObservations: [], portfolioLinks: [] }),
   3: tables => ({...tables,cashFlowRecords:[],protectionPolicies:[]}),
+  4: tables => ({...tables,monthlyObservations:[]}),
 };
 
 async function readTables(db: WealthDb): Promise<BackupEnvelope["tables"]> {
@@ -199,7 +200,7 @@ export async function inspectBackup(json: string): Promise<{ envelope: BackupEnv
   if (env.schemaVersion > DB_SCHEMA_VERSION) {
     throw new BackupError("newer_version", `Backup was made by a newer app version (schema ${env.schemaVersion} > ${DB_SCHEMA_VERSION}). Update the app first.`);
   }
-  const originalTableCount = [0, 9, 12, 15, BACKUP_TABLES.length][env.schemaVersion];
+  const originalTableCount = [0, 9, 12, 15, 17, BACKUP_TABLES.length][env.schemaVersion];
   const missing = BACKUP_TABLES.slice(0, originalTableCount).find(table => !Object.hasOwn(env.tables, table));
   if (missing) throw new BackupError("invalid_format", "Missing backup table: " + missing);
   if (Object.keys(env.tables).length !== originalTableCount) {
@@ -257,6 +258,17 @@ export async function inspectBackup(json: string): Promise<{ envelope: BackupEnv
   const policyShape=RecordShape.extend({name:z.string(),kind:z.enum(["term_life","health","disability","other"]),provider:z.string(),cover:nonnegative,annualPremium:nonnegative,startDate:dateShape,endDate:dateShape,insured:z.string(),notes:z.string()});
   if(!z.array(cashShape).safeParse(full.cashFlowRecords).success||!z.array(policyShape).safeParse(full.protectionPolicies).success)throw new BackupError("invalid_format","Invalid planning records.");
   try{for(const row of full.cashFlowRecords as CashFlowRecord[])validateCashFlow(row);const groups=new Map<string,CashFlowRecord[]>();for(const row of full.cashFlowRecords as CashFlowRecord[]){if(row.deletedAt||row.mode!=="actual")continue;const key=row.date.slice(0,7)+":"+row.kind;const group=groups.get(key)??[];group.push(row);groups.set(key,group);}if([...groups.values()].some(g=>g.length>1&&g.some(r=>r.source==="monthly wealth book")))throw new Error("Overlapping monthly totals and detailed cash-flow records.");for(const row of full.protectionPolicies as ProtectionPolicy[])validatePolicy(row);}catch(e){throw new BackupError("invalid_format","Invalid planning records: "+(e as Error).message);}
+  const historicalShape=RecordShape.extend({month:z.string().refine(m=>/^\d{4}-\d{2}$/.test(m)&&isInvestmentDate(m+"-01")),subjectKey:nonempty,name:nonempty,kind:z.enum(["asset","liability","category"]),classKey:nonempty.optional(),value:nonnegative,supersedesId:nonempty.optional()});
+  const historical=parseRows(historicalShape,full.monthlyObservations,"monthly observation");
+  const historicalIds=new Map(historical.map(r=>[r.id,r]));
+  const successors=new Set<string>(),roots=new Set<string>();
+  for(const r of historical){
+    const key=r.month+":"+r.subjectKey;
+    if(r.deletedAt||!Number.isSafeInteger(r.value)||!r.subjectKey.startsWith(r.kind+":")||r.subjectKey===r.kind+":"||(r.kind==="liability"?r.classKey!==undefined:!r.classKey)||r.kind==="category"&&r.subjectKey!=="category:"+r.classKey)throw new BackupError("invalid_format","Invalid historical balance observation.");
+    if(r.supersedesId){const p=historicalIds.get(r.supersedesId);if(!p||p.month!==r.month||p.subjectKey!==r.subjectKey||p.kind!==r.kind||p.classKey!==r.classKey||successors.has(p.id))throw new BackupError("invalid_format","Invalid historical revision chain.");successors.add(p.id);
+      const visited=new Set([r.id]);let next=p;while(next){if(visited.has(next.id))throw new BackupError("invalid_format","Cyclic historical revision.");visited.add(next.id);if(!next.supersedesId)break;const ancestor=historicalIds.get(next.supersedesId);if(!ancestor)throw new BackupError("invalid_format","Missing historical revision.");next=ancestor;}
+    }else{if(roots.has(key))throw new BackupError("invalid_format","Duplicate historical balance root.");roots.add(key);}
+  }
   const counts: Record<string, number> = {};
   for (const t of BACKUP_TABLES) counts[t] = full[t].length;
   return { envelope: { ...env, tables: full, checksum: await sha256Hex(stableStringify(full)), schemaVersion: DB_SCHEMA_VERSION }, summary: { schemaVersion: env.schemaVersion, createdAt: env.createdAt, counts } };

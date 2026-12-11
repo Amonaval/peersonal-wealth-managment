@@ -176,3 +176,5 @@ charts disclosed on demand. Tabs mount on first selection and retain state
 within a visit; leaving the lab discards temporary drafts unless exported.
 
 D01: [MonthlyBook](apps/web/src/screens/MonthlyBook.tsx) and [monthlyBook](apps/web/src/monthlyBook.ts) combine existing balances and cash flows. Snapshot.details is optional frozen account/profile evidence captured in wealth.ts and validated by backup.ts; no new table. Monthly summary cash flows use source `monthly wealth book`, explicit zero allowed, overlapping detail rejected. Existing backups without details remain readable; do not assume old application versions understand new zero summaries.
+
+D01B: [SheetGrid](apps/web/src/components/SheetGrid.tsx) renders the shared cell model in either orientation; [sheetModel](apps/web/src/sheetModel.ts) handles historical overlays, paste validation and atomic multi-month writes. DB v5 monthlyObservations is append-only and included in JSON backup; historical overlays never alter live balances or original captures. D01C should reuse historicalView and current canonical overview. See [mission](docs/missions/D01B_SHEET_EXPERIENCE.md).

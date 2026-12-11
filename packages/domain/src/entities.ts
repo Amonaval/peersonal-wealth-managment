@@ -143,6 +143,17 @@ export interface Snapshot extends RecordMeta {
   details?: SnapshotDetails; // optional on older captures
 }
 
+/** Append-only, user-reported historical household sheet cell. Never a live valuation. */
+export interface MonthlyObservation extends RecordMeta {
+  month: string;
+  subjectKey: string;
+  name: string;
+  kind: "asset" | "liability" | "category";
+  classKey?: string;
+  value: Paise;
+  supersedesId?: string;
+}
+
 export const BACKUP_TABLES = [
   "profiles",
   "assetClasses",
@@ -161,6 +172,7 @@ export const BACKUP_TABLES = [
   "portfolioLinks",
   "cashFlowRecords",
   "protectionPolicies",
+  "monthlyObservations",
 ] as const;
 export type BackupTable = (typeof BACKUP_TABLES)[number];
 
@@ -182,4 +194,5 @@ export type TableRecordMap = {
   portfolioLinks: PortfolioLink;
   cashFlowRecords: CashFlowRecord;
   protectionPolicies: ProtectionPolicy;
+  monthlyObservations: MonthlyObservation;
 };

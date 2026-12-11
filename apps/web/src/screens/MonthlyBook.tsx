@@ -1,4 +1,4 @@
-import { useState,useRef } from "react";
+import { useState,useRef,useEffect } from "react";
 import { Alert,Button,Checkbox,Group,Modal,Paper,SegmentedControl,Select,Stack,Text,TextInput,Title } from "@mantine/core";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Money } from "@wealth/ui";
@@ -6,75 +6,123 @@ import { paise,type Paise,type SnapshotScope } from "@wealth/domain";
 import { balanceValue,prepareBalanceChanges } from "../balanceUpdates";
 import { captureScope,captureSnapshot,today } from "../wealth";
 import { flowKinds,flowLabels,liveBook,monthlyHistory,monthFlows,prepareMonthlyFlows,readMonthlyBook,saveMonthlyBook,type MonthlyData,type MonthlyKind } from "../monthlyBook";
+import { historicalColumns,historicalView,validPastMonth,parseSheetAmount,saveSheet,canEditFlow,type CellEdit } from "../sheetModel";
+import { SheetGrid,type GridCell,type GridRow } from "../components/SheetGrid";
 
 const value=(n:Paise|null|undefined)=>n==null?<Text size="xs" c="dimmed">—</Text>:<Money value={n}/>;
+const cellId=(month:string,key:string)=>month+"|"+key;
+const sum=(values:number[])=>paise(Number(values.reduce((a,b)=>a+BigInt(b),0n)));
+function priorMonth(month:string){const d=new Date(month+"-01T00:00:00Z");d.setUTCMonth(d.getUTCMonth()-1);return d.toISOString().slice(0,7);}
 export function MonthlyBook({onRecords,onFlows}:{onRecords:()=>void;onFlows:()=>void}){
- const data=useLiveQuery(readMonthlyBook);
- const [profile,setProfile]=useState("all"),[detail,setDetail]=useState("category"),[columns,setColumns]=useState<string[]|null>(null);
- const [entryMonth,setEntryMonth]=useState(today().slice(0,7));
- const [customize,setCustomize]=useState(false),[showExtra,setShowExtra]=useState(false),[editing,setEditing]=useState<string|null>(null),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
+ const live=useLiveQuery(readMonthlyBook);
+ const [baseline,setBaseline]=useState<MonthlyData|null>(null),[drafts,setDrafts]=useState<CellEdit[]>([]);
+ const [profile,setProfile]=useState("all"),[detail,setDetail]=useState("category"),[orientation,setOrientation]=useState("months"),[columns,setColumns]=useState<string[]|null>(null);
+ const [entryMonth,setEntryMonth]=useState(""),[addedMonths,setAddedMonths]=useState<string[]>([]);
+ const [customize,setCustomize]=useState(false),[showExtra,setShowExtra]=useState(false),[editing,setEditing]=useState<string|null>(null),[message,setMessage]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false),[review,setReview]=useState(false);
  const saving=useRef(false);
+ useEffect(()=>{if(!drafts.length)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue="";};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn);},[drafts.length]);
+ const data=baseline??live;
  if(!data)return <Text role="status">Opening monthly wealth book…</Text>;
  const currentMonth=today().slice(0,7),selected=profile==="all"?undefined:profile;
+ const history=monthlyHistory(data),meta=historicalColumns(data);
  let n:ReturnType<typeof liveBook>;
- try{n=liveBook(data,selected);}catch{return <Alert color="red">Review your recorded balances before opening the sheet.</Alert>;}
- const history=monthlyHistory(data);
- const classes=new Map(data.wealth.classes.map(c=>[c.key,c.name]));
+ try{n=liveBook(data,selected);}catch{return <Alert color="red">Review recorded balances before opening the sheet.</Alert>;}
  const liveScope=captureScope(data.wealth,n);
  const historicalScope=(s:typeof history[number]|undefined):SnapshotScope|undefined=>selected?s?.details?.profiles.find(p=>p.id===selected)?.scope:s?.details?.household;
- const scopes=[liveScope,...history.flatMap(s=>{const scope=historicalScope(s);return scope?[scope]:[];})];
- const accountNames=new Map([...scopes].reverse().flatMap(s=>s.accounts.map(a=>[a.kind+":"+a.id,a.name+(a.kind==="liability"?" (loan)":"")] as const)));
- const keys=detail==="accounts"?[...accountNames.keys()]:[...new Set([...n.allocation.map(a=>a.classKey),...history.flatMap(s=>Object.keys(selected?historicalScope(s)?.byClass??{}:s.byClass))])];
- const shown=keys.filter(k=>columns===null||columns.includes(k));
- const columnName=(k:string)=>detail==="accounts"?accountNames.get(k)??k:classes.get(k)??k;
- const accounts=n.contributions.filter(c=>c.status==="included");
- const known=accounts.length>0;
- const incomplete=n.completeness.unvalued.length+n.completeness.unowned.length+n.portfolioIssues.length;
- const months=[...new Set([currentMonth,...history.map(s=>s.date.slice(0,7)),...data.flows.filter(r=>!r.deletedAt&&r.mode==="actual"&&r.date<=today()).map(r=>r.date.slice(0,7))])].sort().reverse();
- async function capture(){
-  if(saving.current)return;saving.current=true;setBusy(true);setMessage("");
-  try{await captureSnapshot();setMessage("Today's recorded balances captured.");}catch(e){setMessage((e as Error).message);}finally{saving.current=false;setBusy(false);}
+ const months=[...new Set([currentMonth,...history.map(s=>s.date.slice(0,7)),...data.observations.map(o=>o.month),...addedMonths,...data.flows.filter(r=>!r.deletedAt&&r.mode==="actual"&&r.date<=today()).map(r=>r.date.slice(0,7))])].filter(m=>m<=currentMonth).sort().reverse();
+ const editMap=new Map(drafts.map(d=>[cellId(d.month,d.key),d]));
+ function draftValue(month:string,key:string,fallback:Paise|null){const d=editMap.get(cellId(month,key));return d?parseSheetAmount(d.raw):fallback;}
+ const relevant=new Set<string>();
+ for(const a of liveScope.accounts)relevant.add(detail==="accounts"?a.kind+":"+a.id:a.kind==="asset"?"category:"+a.classKey:"liability:captured-total");
+ for(const s of history){if(detail==="category"){for(const k of Object.keys(selected?historicalScope(s)?.byClass??{}:s.byClass))relevant.add("category:"+k);}else for(const a of historicalScope(s)?.accounts??[])relevant.add(a.kind+":"+a.id);}
+ if(!selected){
+ for(const o of data.observations)relevant.add(detail==="accounts"?o.subjectKey:o.kind==="liability"?"liability:captured-total":"category:"+o.classKey);
+ for(const r of data.balances)if(detail==="accounts"&&!r.blocked)relevant.add(r.key);
  }
+ const keys=[...relevant].filter(k=>k!=="liability:captured-total"&&(detail==="accounts"?!k.startsWith("category:"):k.startsWith("category:")));
+ const available=[...new Set([...keys,...(customize&&detail==="category"&&!selected?[...meta.keys()].filter(k=>k.startsWith("category:")):[])])];
+ const shown=columns===null?keys:columns.filter(k=>meta.has(k)||keys.includes(k));
+ const flowKeys=selected?[]:flowKinds.filter(k=>showExtra||k==="income"||k==="expense").map(k=>"flow:"+k);
+ const fields=[...shown,"total:assets","liability:captured-total","total:net","total:change",...flowKeys,...(!selected?["total:surplus"]:[])];
+ function label(k:string){return k==="total:assets"?"Total assets":k==="liability:captured-total"?"Total loans":k==="total:net"?"Net worth":k==="total:change"?"Change*":k==="total:surplus"?"Recorded surplus":k.startsWith("flow:")?flowLabels[k.slice(5) as MonthlyKind]:meta.get(k)?.name??k.slice(k.indexOf(":")+1);}
+ function original(month:string,key:string):Paise|null{
+  const s=history.find(x=>x.date.slice(0,7)===month);
+  if(key.startsWith("flow:"))return monthFlows(data!.flows,month)[key.slice(5) as MonthlyKind].value;
+  if(month===currentMonth){
+   if(key.startsWith("category:"))return liveScope.byClass[key.slice(9)]??null;
+   return liveScope.accounts.find(a=>a.kind+":"+a.id===key)?.value??null;
+  }
+  if(selected){const scope=historicalScope(s);return key.startsWith("category:")?scope?.byClass[key.slice(9)]??null:scope?.accounts.find(a=>a.kind+":"+a.id===key)?.value??null;}
+  const h=historicalView(s,data!.observations,month);
+  return key.startsWith("category:")?h.byClass[key.slice(9)]??null:key==="liability:captured-total"?h.hasDebt?h.totalLiabilities:null:h.cells.get(key)?.value??null;
+ }
+ function totals(month:string){
+  const s=history.find(x=>x.date.slice(0,7)===month);
+  if(month===currentMonth){
+   const lines=liveScope.accounts.map(a=>({...a,value:draftValue(month,a.kind+":"+a.id,a.value)!}));
+   if(!selected)for(const r of data!.balances){if(!lines.some(a=>a.kind+":"+a.id===r.key)&&editMap.has(cellId(month,r.key))){const c=meta.get(r.key);if(c)lines.push({id:r.record.id,name:r.record.name,kind:r.kind,classKey:c.classKey,value:draftValue(month,r.key,null)!});}}
+   const byClass:Record<string,Paise>={};for(const a of lines.filter(a=>a.kind==="asset"))if(a.classKey)byClass[a.classKey]=sum([byClass[a.classKey]??0,a.value]);
+   const assets=lines.filter(a=>a.kind==="asset"),loans=lines.filter(a=>a.kind==="liability");
+   const a=assets.length?sum(assets.map(x=>x.value)):null,b=loans.length?sum(loans.map(x=>x.value)):null;
+   return {assets:a,debt:b,net:a===null&&b===null?null:sum([a??0,-(b??0)]),byClass};
+  }
+  if(selected){const scope=historicalScope(s);return {assets:scope?.accounts.some(a=>a.kind==="asset")?scope.totalAssets:null,debt:scope?.accounts.some(a=>a.kind==="liability")?scope.totalLiabilities:null,net:scope?.accounts.length?scope.netWorth:null,byClass:scope?.byClass??{}};}
+  const changes=drafts.filter(d=>d.month===month&&!d.key.startsWith("flow:")).flatMap(d=>{const c=meta.get(d.key);return c?[{...c,value:parseSheetAmount(d.raw)}]:[];});
+  const h=historicalView(s,data!.observations,month,changes);
+  return {assets:h.hasAssets?h.totalAssets:null,debt:h.hasDebt?h.totalLiabilities:null,net:h.hasAssets||h.hasDebt?h.netWorth:null,byClass:h.byClass};
+ }
+ let matrix:GridRow[]=[];
+ try{
+ const summaries=new Map(months.map(m=>[m,totals(m)]));
+ matrix=months.map(month=>{
+  const t=summaries.get(month)!,s=history.find(x=>x.date.slice(0,7)===month),past=month!==currentMonth;
+  const h=past&&!selected?historicalView(s,data!.observations,month,drafts.filter(d=>d.month===month).flatMap(d=>{const c=meta.get(d.key);return c?[{...c,value:parseSheetAmount(d.raw)}]:[];})):null;
+  const corrected=past&&(data!.observations.some(o=>o.month===month)||drafts.some(d=>d.month===month&&!d.key.startsWith("flow:")));
+  return {id:month,label:month,note:past?corrected?"Reported / revised":s?s.date:"Not recorded":"Live · "+today(),cells:fields.map(key=>{
+   let v:Paise|null=null,editable=false;
+   if(key==="total:assets")v=t.assets;
+   else if(key==="liability:captured-total"){v=t.debt;editable=!selected&&past;}
+   else if(key==="total:net")v=t.net;
+   else if(key==="total:change"){const prior=summaries.get(priorMonth(month))?.net;v=t.net!==null&&prior!=null?sum([t.net,-prior]):null;}
+   else if(key==="total:surplus"){const a=flowKinds.map(k=>draftValue(month,"flow:"+k,original(month,"flow:"+k)));v=a.every(x=>x!==null)?sum([a[0]!,-a[1]!,-a[2]!,-a[3]!]):null;}
+   else if(key.startsWith("flow:")){v=draftValue(month,key,original(month,key));editable=!selected&&canEditFlow(data!,month,key);}
+   else if(key.startsWith("category:")){v=t.byClass[key.slice(9)]??null;editable=!selected&&past&&meta.has(key);}
+   else {v=draftValue(month,key,original(month,key));const c=meta.get(key);
+    if(past&&h&&((c?.kind==="asset"&&h.categoryOverrides.has(c.classKey!))||(c?.kind==="liability"&&h.totalDebt)))v=null;
+    editable=!selected&&(past?!!c&&!(c.kind==="asset"&&h?.categoryOverrides.has(c.classKey!))&&!(c.kind==="liability"&&h?.totalDebt)&&!data!.wealth.portfolio.links.some(l=>!l.deletedAt&&"asset:"+l.assetId===key):data!.balances.some(r=>r.key===key&&!r.blocked));}
+   return {month,key,value:v,editable,label:month+" "+label(key)} as GridCell;
+  })};
+ });
+ }catch(e){return <Alert color="red">{(e as Error).message}<Button variant="subtle" onClick={()=>{setDrafts([]);setBaseline(null);}}>Discard draft</Button></Alert>;}
+ const originalRows=matrix;
+ const headers=orientation==="months"?fields.map(label):months;
+ if(orientation==="assets")matrix=fields.map((key,i)=>({id:key,label:label(key),cells:originalRows.map(r=>r.cells[i]!)}));
+ function queue(changes:CellEdit[]){
+  if(!baseline)setBaseline(data!);
+  setDrafts(old=>{const m=new Map(old.map(d=>[cellId(d.month,d.key),d]));for(const c of changes){const k=cellId(c.month,c.key);if(parseSheetAmount(c.raw)===original(c.month,c.key))m.delete(k);else m.set(k,c);}return [...m.values()];});setError("");setMessage("");
+ }
+ function discard(){setDrafts([]);setBaseline(null);setReview(false);setError("");}
+ function leave(action:()=>void){if(!drafts.length||window.confirm("Discard unsaved sheet changes?")){discard();action();}}
+ async function save(){if(saving.current)return;saving.current=true;setBusy(true);setError("");try{const count=await saveSheet(data!,today(),drafts);discard();setMessage(count+" changes saved. Historical edits do not affect today's balances.");}catch(e){setError((e as Error).message);setReview(false);}finally{saving.current=false;setBusy(false);}}
+ async function capture(){if(saving.current)return;saving.current=true;setBusy(true);try{await captureSnapshot();setMessage("Today's recorded balances captured.");}catch(e){setError((e as Error).message);}finally{saving.current=false;setBusy(false);}}
+ const dirty=new Set(drafts.map(d=>cellId(d.month,d.key)));
  return <Stack gap="md">
-  <div><Title order={2}>Monthly Wealth Book</Title><Text c="dimmed" size="sm">One sheet to review your money each month. Update what you know; keep earlier captures intact.</Text></div>
-  <Group justify="space-between" align="end"><Group align="end">
-   <Select label="Whose wealth?" value={profile} allowDeselect={false} onChange={v=>{setProfile(v??"all");setColumns(null);}} data={[{value:"all",label:"Family / household"},...data.wealth.profiles.map(p=>({value:p.id,label:p.name}))]}/>
-   <SegmentedControl aria-label="Sheet detail" value={detail} onChange={v=>{setDetail(v);setColumns(null);}} data={[{label:"Categories",value:"category"},{label:"Accounts",value:"accounts"}]}/>
-  </Group><Group gap="xs"><Button variant="default" onClick={onRecords}>Add asset or loan</Button><Button onClick={()=>{setProfile("all");setColumns(null);setEditing(currentMonth);}}>Update this month</Button></Group></Group>
-  <Text size="xs" c="dimmed">Current row uses latest eligible recorded values, which may be older than this month. Past rows use the latest actual capture in each month, not reconstructed balances. — means unavailable, not zero.</Text>
-  {incomplete>0&&<Alert color="orange" variant="light">Some current balances are excluded or unassigned. Review records before relying on the total.</Alert>}
-  {selected&&<Alert variant="light">Current view uses current economic ownership; saved rows use ownership at capture. Older captures lack profile details. Household income and expenses are not allocated to individuals.</Alert>}
-  <Paper withBorder p="md" radius="lg"><Stack gap="sm">
-   <Group justify="space-between"><Title order={3} size="h4">Month by month</Title><Group gap="xs">{!selected&&<Button variant="subtle" size="compact-sm" aria-expanded={showExtra} onClick={()=>setShowExtra(x=>!x)}>{showExtra?"Fewer cash-flow columns":"More cash-flow columns"}</Button>}<Button variant="subtle" size="compact-sm" aria-expanded={customize} onClick={()=>setCustomize(x=>!x)}>Columns</Button></Group></Group>
-   {customize&&<Group>{keys.map(k=><Checkbox key={k} label={columnName(k)} checked={shown.includes(k)} onChange={e=>setColumns(e.currentTarget.checked?[...shown,k]:shown.filter(x=>x!==k))}/>)}<Button variant="subtle" onClick={()=>setColumns(null)}>Show all</Button></Group>}
-   <div className="table-scroll monthly-sheet"><table><thead><tr><th>Month / capture</th>{shown.map(k=><th key={k}>{columnName(k)}</th>)}<th>Total assets</th><th>Total loans</th><th>Net worth</th><th>Change*</th>{!selected&&<><th>Income</th><th>Expenses</th>{showExtra&&<><th>Tax</th><th>Loan payments</th></>}<th>Recorded surplus</th><th>Action</th></>}</tr></thead><tbody>
-   {months.map(month=>{
-    const live=month===currentMonth,s=history.find(x=>x.date.slice(0,7)===month),previous=history.find(x=>x.date.slice(0,7)===priorMonth(month));
-    const scope=live?liveScope:historicalScope(s);
-    const totals=live?known?n.netWorth:null:selected?(scope?.accounts.length?scope.netWorth:null):s?.netWorth;
-    const debt=live?accounts.some(c=>c.subjectType==="liability")?n.totalLiabilities:null:selected?scope?.accounts.some(a=>a.kind==="liability")?scope.totalLiabilities:null:s?.totalLiabilities;
-    const prior=selected?historicalScope(previous):previous;
-    const diff=totals!=null&&prior&&(!selected||historicalScope(previous)?.accounts.length)?safeDiff(totals,prior.netWorth):null;
-    const flows=selected?null:monthFlows(data.flows,month);
-    const surplus=flows&&flowKinds.every(k=>flows[k].value!==null)?safeSurplus(flows.income.value!,flows.expense.value!,flows.tax.value!,flows.debt_payment.value!):null;
-    return <tr key={month}><th scope="row">{month}<Text size="xs" c="dimmed">{live?"Live · "+today():s?.date??"No capture"}</Text></th>
-     {shown.map(k=><td key={k}>{value(detail==="accounts"?scope?.accounts.find(a=>a.kind+":"+a.id===k)?.value:live?liveScope.byClass[k]:selected?scope?.byClass[k]:s?.byClass[k])}</td>)}
-     <td>{value(live?accounts.some(c=>c.subjectType==="asset")?n.totalAssets:null:selected?scope?.accounts.some(a=>a.kind==="asset")?scope.totalAssets:null:s?.totalAssets)}</td><td>{value(debt)}</td><td className="book-total">{value(totals)}</td><td>{value(diff)}</td>
-     {flows&&<>{flowKinds.filter(k=>showExtra||k==="income"||k==="expense").map(k=><td key={k}>{value(flows[k].value)}</td>)}<td>{value(surplus)}</td><td><Button size="compact-sm" variant="subtle" onClick={()=>setEditing(month)}>{live?"Update":"Income / expenses"}</Button></td></>}
-    </tr>;
-   })}
-   </tbody></table></div>
-   <Text size="xs" c="dimmed">* Difference from previous month's saved capture, when available. Not investment return; incomplete or differently scoped captures can distort changes. Surplus shown only if all four cash-flow amounts are recorded; excludes investing and withdrawals.</Text>
-  </Stack></Paper>
-  {!selected&&<Group align="end"><TextInput type="month" label="Add / edit past month income & expenses" max={currentMonth} value={entryMonth} onChange={e=>setEntryMonth(e.currentTarget.value)}/><Button variant="default" disabled={!/^\\d{4}-\\d{2}$/.test(entryMonth)||entryMonth>currentMonth} onClick={()=>setEditing(entryMonth)}>Open month</Button><Button variant="light" loading={busy} disabled={!known||history.some(s=>s.date===today())} onClick={()=>void capture()}>{history.some(s=>s.date===today())?"Today's snapshot saved":"Capture today's balances"}</Button><Button variant="subtle" onClick={onFlows}>Detailed income & expenses</Button></Group>}
-  {message&&<Text role="status">{message}</Text>}
-  <Text size="xs" c="dimmed">Saved captures cannot be rewritten. Capture once a day after reviewing balances. Historical cash-flow totals can be entered independently. Older captures have category totals only; account and profile detail starts with new captures.</Text>
-  {editing&&<MonthEditor key={editing} data={data} month={editing} onClose={()=>setEditing(null)} onSaved={count=>{setEditing(null);setMessage(count+" records updated. Capture today's balances when ready.");}} onFlows={onFlows}/>}
+ <div><Title order={2}>Monthly Wealth Book</Title><Text size="sm" c="dimmed">Maintain your money in one sheet. Double-click a cell or use its pencil; tap on mobile. Enter applies a draft, Tab moves to the next editable cell.</Text></div>
+ <Group align="end" justify="space-between"><Group align="end"><Select label="Whose wealth?" value={profile} allowDeselect={false} onChange={v=>leave(()=>{setProfile(v??"all");setColumns(null);})} data={[{value:"all",label:"Family / household"},...data.wealth.profiles.map(p=>({value:p.id,label:p.name}))]}/><SegmentedControl aria-label="Sheet detail" value={detail} onChange={v=>{setDetail(v);setColumns(null);}} data={[{label:"Categories",value:"category"},{label:"Accounts",value:"accounts"}]}/></Group><Group gap="xs"><Button variant="default" onClick={()=>leave(onRecords)}>Add asset or loan</Button><Button disabled={!!drafts.length||!!selected} onClick={()=>setEditing(currentMonth)}>Update this month</Button></Group></Group>
+ {selected&&<Text size="sm" c="dimmed">Individual views are read-only. Historical profiles retain original captured shares; household corrections are not assigned to individuals.</Text>}
+ {!selected&&<Text size="xs" c="dimmed">Use Accounts to edit today's individual balances. Past category totals override account sums for that category, never add to them. Blank is unknown or unchanged; zero is explicit.</Text>}
+ {error&&<Alert color="red" role="alert">{error}</Alert>}{message&&<Text role="status">{message}</Text>}
+ <Paper withBorder p="md" radius="lg"><Stack gap="sm"><Group justify="space-between"><SegmentedControl size="xs" aria-label="Sheet orientation" value={orientation} onChange={setOrientation} data={[{label:"Months as rows",value:"months"},{label:"Assets as rows",value:"assets"}]}/><Group gap="xs">{!selected&&<Button variant="subtle" size="compact-sm" onClick={()=>setShowExtra(v=>!v)}>{showExtra?"Fewer columns":"More cash-flow columns"}</Button>}<Button variant="subtle" size="compact-sm" onClick={()=>setCustomize(v=>!v)}>Columns</Button></Group></Group>
+ {customize&&<Group>{available.map(k=><Checkbox key={k} label={label(k)} checked={shown.includes(k)} onChange={e=>setColumns(e.currentTarget.checked?[...shown,k]:shown.filter(x=>x!==k))}/>)}<Button variant="subtle" onClick={()=>setColumns(null)}>Default columns</Button></Group>}
+ <SheetGrid headers={headers} rows={matrix} onEdit={queue} dirty={dirty} onError={setError} disabled={busy||review}/>
+ <Text size="xs" c="dimmed">* Recorded balance change, not investment return. Past edits are reported observations, not changes to original captures. Paste an Excel range starting at an editable cell; blank pasted cells leave values unchanged.</Text>
+ {drafts.length>0&&<Group justify="space-between" className="sheet-save"><Text size="sm" fw={600}>{drafts.length} unsaved cells</Text><Group gap="xs"><Button variant="subtle" onClick={discard} disabled={busy}>Discard</Button><Button onClick={()=>setReview(true)} disabled={busy}>Review & save</Button></Group></Group>}
+ </Stack></Paper>
+ {!selected&&<Group align="end"><TextInput type="month" label="Add a past month" max={priorMonth(currentMonth)} value={entryMonth} onChange={e=>setEntryMonth(e.currentTarget.value)}/><Button variant="default" disabled={!validPastMonth(entryMonth)} onClick={()=>{setAddedMonths(x=>[...new Set([...x,entryMonth])]);setEntryMonth("");}}>Add month</Button><Button variant="light" loading={busy} disabled={!!drafts.length||!liveScope.accounts.length||history.some(s=>s.date===today())} onClick={()=>void capture()}>{history.some(s=>s.date===today())?"Today's snapshot saved":"Capture today's balances"}</Button><Button variant="subtle" onClick={()=>leave(onFlows)}>Detailed income & expenses</Button></Group>}
+ {review&&<Modal opened onClose={()=>{if(!busy)setReview(false);}} title="Review sheet changes" size="lg" closeOnClickOutside={false}><Stack><Text size="sm" c="dimmed">Past months are separate historical observations. Current account updates append valuations or update loan balances. All changes save together.</Text>{drafts.map(d=><Group key={cellId(d.month,d.key)} justify="space-between"><Text size="sm">{d.month} · {label(d.key)}</Text><Text size="sm">{value(original(d.month,d.key))} → {value(parseSheetAmount(d.raw))}</Text></Group>)}<Button loading={busy} onClick={()=>void save()}>Confirm and save</Button><Button variant="subtle" disabled={busy} onClick={()=>setReview(false)}>Continue editing</Button></Stack></Modal>}
+ {editing&&<MonthEditor key={editing} data={data} month={editing} onClose={()=>setEditing(null)} onSaved={count=>{setEditing(null);setMessage(count+" records updated.");}} onFlows={onFlows}/>}
  </Stack>;
 }
-function priorMonth(month:string){const d=new Date(month+"-01T00:00:00Z");d.setUTCMonth(d.getUTCMonth()-1);return d.toISOString().slice(0,7);}
-function safeDiff(a:Paise,b:Paise){try{return paise(Number(BigInt(a)-BigInt(b)));}catch{return null;}}
-function safeSurplus(income:Paise,...outgo:Paise[]){try{return paise(Number(outgo.reduce((s,v)=>s-BigInt(v),BigInt(income))));}catch{return null;}}
 function MonthEditor({data,month,onClose,onSaved,onFlows}:{data:MonthlyData;month:string;onClose:()=>void;onSaved:(n:number)=>void;onFlows:()=>void}){
  const [baseline]=useState(data),[date]=useState(today),[draft,setDraft]=useState<Record<string,string>>({}),[flow,setFlow]=useState<Partial<Record<MonthlyKind,string>>>({}),[review,setReview]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const saving=useRef(false);

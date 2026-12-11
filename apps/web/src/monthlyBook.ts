@@ -20,7 +20,7 @@ export function monthFlows(records:CashFlowRecord[],month:string){
  })) as Record<MonthlyKind,{rows:CashFlowRecord[];value:Paise|null;editable:boolean}>;
 }
 export async function readMonthlyBook(){
- return db.transaction("r",db.tables,async()=>({wealth:await wealthData(),flows:await db.cashFlowRecords.toArray(),balances:await readBalanceRows(db,today())}));
+ return db.transaction("r",db.tables,async()=>({wealth:await wealthData(),flows:await db.cashFlowRecords.toArray(),balances:await readBalanceRows(db,today()),observations:await db.monthlyObservations.toArray()}));
 }
 export function monthlyHistory(data:MonthlyData){
  const byMonth=new Map<string,MonthlyData["wealth"]["snapshots"][number]>();

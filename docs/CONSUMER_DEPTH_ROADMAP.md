@@ -19,7 +19,7 @@ captured periods; record coverage and date. Monthly totals and category details
 must be alternative representations or reconciled, never added twice.
 Deliver useful review before demanding transaction history.
 
-## D01B — Sheet-first editing and historical corrections (next)
+## D01B — Sheet-first editing and historical corrections (core source delivered)
 The sheet is the primary maintenance interface, not a read-only report plus
 forms. Desktop double-click, visible edit affordance, touch single-tap and
 keyboard Enter/Tab/Escape; preserve focus, exact rupee entry, blank vs zero,
@@ -124,7 +124,7 @@ Rough monthly entry remains fully supported; imported detail replaces/reconciles
 aggregate, not additive. Never classify an internal investment as consumption.
 
 ## Delivery gate
-Review D01 locally; implement D01B first, D01C next, then UX05 before D02.
+Review D01B locally; complete inline account creation/category expense refinement as needed, D01C next, then UX05 before D02.
 Tour content must reflect the stable sheet interaction. Small progressive
 disclosure improvements apply throughout, not a standalone feature expansion. D02 requires explicit accounting
 design and batched financial checks before D03 attribution claims. D04 can

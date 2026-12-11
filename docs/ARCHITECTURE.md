@@ -66,3 +66,13 @@ Dexie v4 adds cashFlowRecords (id,date,mode,kind) and protectionPolicies (id,kin
 
 ## M07A read model
 Pure netWorth emits contribution evidence alongside totals. Pure resolveWealthLinks supplies effective marks and replacement evidence to the existing web overview composition. Snapshot and scenario consumers keep the same calculation path; the Overview drawer does not independently sum balances.
+
+## D01B — Schema v5 historical sheet observations
+`monthlyObservations` stores append-only user-reported household month/subject
+balances and a supersedesId chain. Independent of current registry valuations,
+liabilities and portfolio ledger. Original snapshots are immutable. Category
+and total-debt overrides replace component sums; individual account display is
+suppressed when an override is authoritative. Backup v4→v5 adds an empty table;
+backup validation verifies unique roots, links, shape and acyclic chains. Old
+applications cannot restore v5 backups. Profile captures remain original;
+reported household history is never distributed using current ownership.
