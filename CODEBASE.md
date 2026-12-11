@@ -174,3 +174,5 @@ UX04: App passes initial scenario into AssetIntelligence. FD and prepayment
 reuse existing engines and ScenarioValue inputs, with extra assumptions and
 charts disclosed on demand. Tabs mount on first selection and retain state
 within a visit; leaving the lab discards temporary drafts unless exported.
+
+D01: [MonthlyBook](apps/web/src/screens/MonthlyBook.tsx) and [monthlyBook](apps/web/src/monthlyBook.ts) combine existing balances and cash flows. Snapshot.details is optional frozen account/profile evidence captured in wealth.ts and validated by backup.ts; no new table. Monthly summary cash flows use source `monthly wealth book`, explicit zero allowed, overlapping detail rejected. Existing backups without details remain readable; do not assume old application versions understand new zero summaries.

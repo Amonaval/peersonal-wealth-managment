@@ -1,5 +1,5 @@
 import { allocation, netWorth } from "@wealth/engine";
-import { paise } from "@wealth/domain";
+import { paise, type SnapshotScope } from "@wealth/domain";
 import { db, repos } from "./db";
 import { portfolioData, portfolioTables, linkedValuations } from "./portfolio";
 
@@ -35,18 +35,31 @@ export function overview(data: Awaited<ReturnType<typeof wealthData>>, asOf: str
   return { ...nw, portfolioIssues: linked.issues, linkEvidence: linked.links, unlinkedPositions: linked.unlinked, portfolioReviewUnavailable: linked.reviewUnavailable, byLiquidity, allocation: allocation(nw.lines, { rollUp: true }) };
 }
 
+export function captureScope(data:Awaited<ReturnType<typeof wealthData>>,n:ReturnType<typeof overview>):SnapshotScope {
+  const assets=new Map(data.assets.map(a=>[a.id,a]));
+  const liabilities=new Map(data.liabilities.map(a=>[a.id,a]));
+  const roots=new Map(n.lines.map(l=>[l.assetId,l.rootClassKey??l.classKey]));
+  return {totalAssets:n.totalAssets,totalLiabilities:n.totalLiabilities,netWorth:n.netWorth,
+    byClass:Object.fromEntries(n.allocation.map(a=>[a.classKey,a.value])),
+    accounts:n.contributions.filter(c=>c.status==="included").map(c=>({id:c.subjectId,kind:c.subjectType,
+      name:(c.subjectType==="asset"?assets:liabilities).get(c.subjectId)?.name??"Record",
+      classKey:c.subjectType==="asset"?roots.get(c.subjectId):undefined,value:c.contribution,asOf:c.asOf}))};
+}
+
 /** A point-in-time household capture, never a reconstruction from today's balances. One capture per calendar day. */
 export async function captureSnapshot() {
   return db.transaction("rw", [db.assets, db.valuations, db.liabilities, db.assetClasses, db.ownerships, db.profiles, db.snapshots, ...portfolioTables], async () => {
     const date = today();
     const existing = await db.snapshots.where("date").equals(date).first();
     if (existing) throw new Error("Today's snapshot already exists. Historical captures are not overwritten.");
-    const n = overview(await wealthData(), date);
+    const data=await wealthData();
+    const n = overview(data, date);
     if (n.portfolioIssues.length) throw new Error("Resolve linked portfolio valuation issues before capturing wealth.");
-    if (n.completeness.assetsCounted === 0 && n.totalLiabilities === 0) throw new Error("Record an asset valuation or liability before capturing wealth.");
+    if (!n.contributions.some(c=>c.status==="included")) throw new Error("Record an asset valuation or liability before capturing wealth.");
     return repos.snapshots.create({
       date, netWorth: n.netWorth, totalAssets: n.totalAssets, totalLiabilities: n.totalLiabilities,
       byClass: Object.fromEntries(n.allocation.map(a => [a.classKey, a.value])), completeness: n.completeness.ratio,
+      details:{household:captureScope(data,n),profiles:data.profiles.map(p=>({id:p.id,name:p.name,scope:captureScope(data,overview(data,date,p.id))}))},
     });
   });
 }

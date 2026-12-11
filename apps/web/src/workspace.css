@@ -42,3 +42,9 @@
 .quick-balance-row > * { min-width:0; overflow-wrap:anywhere; }
 .quick-balance-header { font-size:12px; color:var(--text-muted); font-weight:600; }
 @media(max-width:560px) { .quick-balance-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; } .quick-balance-row > :first-child { grid-column:1/-1; } .quick-balance-header { display:none; } }
+
+.monthly-sheet { max-width:100%; overflow:auto; }
+.monthly-sheet th,.monthly-sheet td { white-space:nowrap; padding:12px 14px; }
+.monthly-sheet thead th { font-size:12px; }
+.monthly-sheet tr > :first-child { position:sticky; left:0; background:var(--surface); z-index:1; }
+.monthly-sheet .book-total { font-weight:650; }

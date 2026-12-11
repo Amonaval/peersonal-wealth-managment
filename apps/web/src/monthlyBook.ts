@@ -1,0 +1,64 @@
+import { isInvestmentDate,paise,parseRupeesString,type CashFlowRecord,type Paise } from "@wealth/domain";
+import { validateCashFlow } from "@wealth/engine";
+import { db,repos } from "./db";
+import { today,wealthData,overview } from "./wealth";
+import { applyBalanceChanges,readBalanceRows,prepareBalanceChanges,type BalanceRow } from "./balanceUpdates";
+
+export type MonthlyData=Awaited<ReturnType<typeof readMonthlyBook>>;
+export const flowKinds=["income","expense","tax","debt_payment"] as const;
+export type MonthlyKind=typeof flowKinds[number];
+export const flowLabels:Record<MonthlyKind,string>={income:"Income",expense:"Living expenses",tax:"Additional tax",debt_payment:"Loan payments"};
+const source="monthly wealth book";
+export function monthFlows(records:CashFlowRecord[],month:string){
+ const active=records.filter(r=>!r.deletedAt&&r.mode==="actual"&&r.date.slice(0,7)===month&&r.date<=today());
+ return Object.fromEntries(flowKinds.map(k=>{
+  const rows=active.filter(r=>r.kind===k);
+  const overlap=rows.length>1&&rows.some(r=>r.source===source);
+  let value:Paise|null=null;
+  try{if(rows.length&&!overlap){rows.forEach(validateCashFlow);value=paise(Number(rows.reduce((s,r)=>s+BigInt(r.amount),0n)));}}catch{/* malformed/overflowing data remains unavailable */}
+  return [k,{rows,value,editable:rows.length===0||rows.length===1&&rows[0]!.source===source}];
+ })) as Record<MonthlyKind,{rows:CashFlowRecord[];value:Paise|null;editable:boolean}>;
+}
+export async function readMonthlyBook(){
+ return db.transaction("r",db.tables,async()=>({wealth:await wealthData(),flows:await db.cashFlowRecords.toArray(),balances:await readBalanceRows(db,today())}));
+}
+export function monthlyHistory(data:MonthlyData){
+ const byMonth=new Map<string,MonthlyData["wealth"]["snapshots"][number]>();
+ for(const s of data.wealth.snapshots){if(s.date<=today())byMonth.set(s.date.slice(0,7),s);}
+ return [...byMonth.values()].sort((a,b)=>b.date.localeCompare(a.date));
+}
+export function liveBook(data:MonthlyData,profile?:string){
+ return overview(data.wealth,today(),profile);
+}
+export function prepareMonthlyFlows(records:CashFlowRecord[],month:string,draft:Partial<Record<MonthlyKind,string>>){
+ const current=monthFlows(records,month);
+ return flowKinds.flatMap(kind=>{
+  const raw=draft[kind]?.trim();if(!raw)return [];
+  const existing=current[kind];
+  if(!existing.editable)throw new Error(flowLabels[kind]+" has detailed entries. Edit them in Income & spending.");
+  const amount=parseRupeesString(raw);
+  if(amount===null||amount<0)throw new Error("Check "+flowLabels[kind]+".");
+  return amount===existing.value?[]:[{kind,amount,baseline:existing.rows}];
+ });
+}
+export async function saveMonthlyBook(date:string,rows:BalanceRow[],balanceDraft:Record<string,string>,originalFlows:CashFlowRecord[],flowDraft:Partial<Record<MonthlyKind,string>>,month=date.slice(0,7)){
+ if(date!==today()||!/^\d{4}-\d{2}$/.test(month)||!isInvestmentDate(month+"-01")||month>date.slice(0,7))throw new Error("Reopen the sheet before saving.");
+ const changes=prepareBalanceChanges(rows,balanceDraft);
+ const flows=prepareMonthlyFlows(originalFlows,month,flowDraft);
+ if(month!==date.slice(0,7)&&changes.length)throw new Error("Historical balance captures cannot be edited.");
+ return db.transaction("rw",db.tables,async()=>{
+  const current=monthFlows(await db.cashFlowRecords.toArray(),month);
+  for(const f of flows){
+   if(!current[f.kind].editable||JSON.stringify(current[f.kind].rows)!==JSON.stringify(f.baseline))throw new Error("Cash-flow records changed. Reopen the sheet; nothing was saved.");
+  }
+  await applyBalanceChanges(db,date,changes);
+  for(const f of flows){
+   const fields={name:flowLabels[f.kind]+" — monthly total",kind:f.kind,amount:f.amount,category:"Monthly total",date:month===date.slice(0,7)?date:month+"-01",mode:"actual" as const,essential:false,source};
+   validateCashFlow(fields);
+   const previous=f.baseline[0];
+   if(previous)await repos.cashFlowRecords.update(previous.id,fields,previous.version);
+   else await repos.cashFlowRecords.create(fields);
+  }
+  return changes.length+flows.length;
+ });
+}

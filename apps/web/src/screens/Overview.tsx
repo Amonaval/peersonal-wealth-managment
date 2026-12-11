@@ -12,7 +12,7 @@ import { AllocationExplorer } from "../components/AllocationExplorer";
 import { QuickBalancesButton } from "../components/QuickBalances";
 import { WealthProvenance } from "../components/WealthProvenance";
 
-type Target = "registry"|"backup"|"history"|"portfolio"|"financial_planning"|"explore";
+type Target = "registry"|"backup"|"history"|"portfolio"|"financial_planning"|"explore"|"monthly_book";
 type Props = {onNavigate:(tab:Target)=>void;onStart?:()=>void};
 
 export function Overview(props:Props) {
@@ -112,7 +112,7 @@ function VisibleHome({onNavigate,onStart}:Props) {
       <Title order={3} size="h4">Your wealth journey</Title>
       {history.length>=2?<><Text size="sm" c="dimmed">Recorded balance changes, not investment returns.</Text><HistoryChart rows={history}/></>:
         <Text size="sm" c="dimmed">{selected?"History is available for household records.":"Save dated balances over time to see how your wealth changes."}</Text>}
-      <Button variant="subtle" mt="sm" onClick={()=>onNavigate("history")}>View wealth history</Button>
+      <Group mt="sm"><Button variant="light" onClick={()=>onNavigate("monthly_book")}>Open monthly wealth book</Button><Button variant="subtle" onClick={()=>onNavigate("history")}>View wealth history</Button></Group>
     </Paper>}
     {anyKnown&&<Accordion variant="contained">
       <Accordion.Item value="details"><Accordion.Control>More about your financial picture</Accordion.Control><Accordion.Panel>

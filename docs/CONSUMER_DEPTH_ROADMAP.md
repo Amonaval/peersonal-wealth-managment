@@ -5,7 +5,7 @@ income/expense tracking, wealth attribution, contextual investment education,
 statement import and retirement decisions. This is planning, not implemented
 functionality. Existing consumer-first rules and release gates remain.
 
-## D01 — Monthly money review (first)
+## D01 — Monthly money review (initial source delivered)
 One month-row, configurable asset/account columns, liabilities, household and
 economic-ownership profile views, consolidated net worth. Support category
 aggregates without invented account detail. Explicit dated observations only;
@@ -68,7 +68,7 @@ Rough monthly entry remains fully supported; imported detail replaces/reconciles
 aggregate, not additive. Never classify an internal investment as consumption.
 
 ## Delivery gate
-Next implement D01 after user local review. D02 requires explicit accounting
+Review D01 locally; refine the sheet before D02. D02 requires explicit accounting
 design and batched financial checks before D03 attribution claims. D04 can
 ship selectively once sources verified; D05 requires real format samples.
 Beta observations and consolidated Codex review continue in parallel with

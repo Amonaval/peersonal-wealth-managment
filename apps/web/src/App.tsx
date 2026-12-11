@@ -14,6 +14,7 @@ import "./workspace.css";
 const Registry = lazy(()=>import("./screens/Registry").then(m=>({default:m.Registry})));
 const Investments = lazy(()=>import("./screens/Investments").then(m=>({default:m.Investments})));
 const Portfolio = lazy(()=>import("./screens/Portfolio").then(m=>({default:m.Portfolio})));
+const MonthlyBook = lazy(()=>import("./screens/MonthlyBook").then(m=>({default:m.MonthlyBook})));
 const History = lazy(()=>import("./screens/History").then(m=>({default:m.History})));
 const AssetIntelligence = lazy(()=>import("./screens/AssetIntelligence").then(m=>({default:m.AssetIntelligence})));
 const FinancialPlanning = lazy(()=>import("./screens/FinancialPlanning").then(m=>({default:m.FinancialPlanning})));
@@ -32,6 +33,7 @@ const destinations = [
   {key:"registry",parent:"money",label:"Assets & liabilities",title:"What I own and owe",description:"Bank balances, deposits, property and loans.",Icon:Wallet},
   {key:"investments",parent:"money",label:"Investments",title:"My investment records",description:"Accounts, holdings and transactions.",Icon:ChartNoAxesCombined},
   {key:"financial_planning",parent:"money",label:"Financial planning",title:"Income, spending and budget",description:"Record money in and out; explore tax and protection estimates.",Icon:CalendarRange},
+  {key:"monthly_book",parent:"money",label:"Monthly Wealth Book",title:"Review my month",description:"Update balances, income and expenses in one sheet.",Icon:CalendarRange},
   {key:"history",parent:"money",label:"Wealth history",title:"How my money changes",description:"Save dated balances and see progress.",Icon:HistoryIcon},
   {key:"asset_intelligence",parent:"explore",label:"Asset intelligence",title:"What if I buy a home or invest?",description:"Compare home, loan, deposit and gold scenarios.",Icon:Building2},
   {key:"retirement",parent:"explore",label:"Retirement & FIRE",title:"When could I stop working?",description:"Explore retirement and phased financial freedom.",Icon:Flag},
@@ -160,13 +162,13 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
             {tab==="overview"&&<Overview onNavigate={go} onStart={canStart&&!privateMode?onStart:undefined}/>}
             {tab==="money"&&hub("money")}{tab==="explore"&&hub("explore")}{tab==="more"&&hub("more")}
             {tab==="registry"&&<Registry onImport={()=>go("backup")}/> }{tab==="investments"&&<Investments/>}{tab==="portfolio"&&<Portfolio/>}
-            {tab==="history"&&<History/>}{tab==="asset_intelligence"&&<AssetIntelligence key={scenario} initialScenario={scenario}/>}
+            {tab==="monthly_book"&&<MonthlyBook onRecords={()=>go("registry")} onFlows={()=>go("financial_planning")}/>}{tab==="history"&&<History/>}{tab==="asset_intelligence"&&<AssetIntelligence key={scenario} initialScenario={scenario}/>}
             {tab==="financial_planning"&&<FinancialPlanning/>}{tab==="retirement"&&<Retirement/>}
             {tab==="settings"&&<Settings/>}{tab==="ownership"&&<Ownerships/>}{tab==="backup"&&<Backup/>}
             {tab==="guide"&&<section className="card"><h2>Getting started</h2>
               {canStart&&!privateMode&&<Button onClick={onStart} mb="md">Quick setup</Button>}
               <p>Start at Home to understand your money. My Money contains records and history. Explore contains decision tools. More contains backup and settings.</p>
-              <h2>What's new — UX04</h2><p>Explore starts with everyday questions about deposits and loan repayment. Change a few familiar inputs, inspect additional assumptions, and open detailed projections when needed. Scenarios never change your recorded wealth.</p><h3>UX03 — Easier updates</h3><p>Update recorded balances together from Home or My Money. Review amounts before saving; earlier asset observations remain. Split an eligible starting balance without adding the same money twice. Menu groups expand one at a time; use the chevron without leaving your screen.</p>
+              <h2>What's new — D01</h2><p>Monthly Wealth Book combines current balances, captured history and monthly income and expenses in a configurable sheet.</p><h3>UX04 — Explore</h3><p>Explore starts with everyday questions about deposits and loan repayment. Change a few familiar inputs, inspect additional assumptions, and open detailed projections when needed. Scenarios never change your recorded wealth.</p><h3>UX03 — Easier updates</h3><p>Update recorded balances together from Home or My Money. Review amounts before saving; earlier asset observations remain. Split an eligible starting balance without adding the same money twice. Menu groups expand one at a time; use the chevron without leaving your screen.</p>
               <h3>Earlier releases</h3><p>Backups validate references and snapshots. Masking hides balances and records. Retirement models phased income and obligations. Settings supports sliders, numbers or both.</p>
             </section>}
           </Suspense>
