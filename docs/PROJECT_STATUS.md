@@ -1,5 +1,7 @@
 # Project status
 
+[D02A](missions/D02A_MONEY_MOVEMENT_ARCHITECTURE.md): proposed event/observed-balance authority, atomic transfer and reversal contracts, ownership, reconciliation and v6 migration gates. Design only; no runtime or schema changes. D01E, SEC02 and earlier branch verification still outstanding. Next: consolidated Codex review before D02B or merge.
+
 [SEC02](missions/SEC02_ENCRYPTED_BACKUP.md): optional password-protected complete backups, authenticated binary container, validated atomic restore. Tests authored; security review and full CI pending. Live browser and ordinary JSON/Excel data remain unencrypted. [User guide](USER_GUIDE.md).
 
 [D01E + UX05](missions/D01E_UX05_MONTHLY_REVIEW.md): current balance review/confirmation, in-place registry creation, reconciled expense breakdown and targeted guidance; previous DEP01 TS2741 fix authored. Full verification pending. [User guide](USER_GUIDE.md).

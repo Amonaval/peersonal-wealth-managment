@@ -12,7 +12,7 @@ it("authenticates randomized encrypted backups and rejects wrong secrets, tamper
  expect(new TextDecoder().decode(a)).not.toContain("Synthetic");
  expect(await decryptBackup(a,secret)).toBe(original);
  await expect(decryptBackup(a,"incorrect passphrase")).rejects.toThrow(/incorrect passphrase or damaged/);
- const tampered=a.slice();tampered[tampered.length-1]^=1;
+ const tampered=a.slice();tampered[tampered.length-1]=tampered[tampered.length-1]!^1;
  await expect(decryptBackup(tampered,secret)).rejects.toThrow(/damaged/);
  const version=a.slice();version[7]=2;
  await expect(decryptBackup(version,secret)).rejects.toThrow(/version/);

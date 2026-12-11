@@ -2,16 +2,7 @@
 
 ## Next delivery sequence (December 2026)
 
-Main is the canonical integration baseline; use a fresh reviewed mission branch.
-BRAND01 identity (in progress), SEC01 financial integrity, DEP01 hosted privacy
-and PWA verification, D01D monthly sheet convenience, SEC02 encrypted backup,
-D01E monthly review, BETA01 household observation, then D02 accounting design
-and implementation, D03 insight and retirement bridge, D04 knowledge and D05
-statement reconciliation. D02 design may be prepared earlier without schema
-changes. Family verification and Playground are delivered; extend their tests
-with each user-facing round. Contextual guidance should reuse Playground rather
-than duplicate it. Later goals and allocation features require explicit review.
-
+Main remains the integration baseline. The active swadhan-integrity branch contains BRAND01, SEC01A/B/B2, D01D, DEP01 + REL01, D01E + UX05, SEC02 and D02A design. Source implementation does not imply passed verification. See [status](PROJECT_STATUS.md) and individual mission records. Next: consolidate Codex verification and independent financial/security review; address all failures before merge. Complete hosted smoke and physical-device checks (DEP01), then BETA01 usability and review [D02A](missions/D02A_MONEY_MOVEMENT_ARCHITECTURE.md). D02B1/B2 atomic transfer implementation only after approval, then D02C integrations, D03 insights/retirement, D04 knowledge and D05 reconciliation. Deferred modules remain subject to evidence.
 
 ## Active direction — consumer first
 [Consumer-first product contract and detailed work plan](CONSUMER_FIRST.md)

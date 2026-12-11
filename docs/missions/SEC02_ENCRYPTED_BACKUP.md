@@ -14,3 +14,5 @@ Not encrypted IndexedDB or Excel; no password recovery, cloud sync or protection
 
 ## Next
 D02A high design only, then consolidated Codex verification high. No production release before green gates and synthetic recovery rehearsal.
+
+D02A handoff includes a test-only strict indexed-access correction to the tamper regression. No crypto implementation change.

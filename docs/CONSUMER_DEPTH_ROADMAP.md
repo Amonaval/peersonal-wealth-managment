@@ -76,6 +76,7 @@ complete and discoverable without advanced settings. No hiding essential
 assumptions, financial risks, save/undo, provenance or accessibility.
 
 ## D02 — Money movements
+[D02A architecture proposal](missions/D02A_MONEY_MOVEMENT_ARCHITECTURE.md) defines the event/observed-balance approach, restricted current-date transfer slice, correction, ownership, migration and verification gates. Design only; no D02B implementation yet.
 One action from account to account, user-confirmed date and amount. Separate
 internal transfers from external income, spending, investment income, trades
 and debt repayment. Define canonical event and balance/ledger authority before

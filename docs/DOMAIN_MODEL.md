@@ -50,3 +50,6 @@ InvestmentAccount references Profile; Instrument has a unique user key and optio
 InvestmentPrice references Instrument; HoldingObservation references account/instrument; PortfolioLink has unique assetId and unique account/instrument pair (including tombstones). Links retain manual asset identity and replace valuation at query time. Prices, observations and links are included in backup.
 
 M07A contribution and link evidence are transient read models, not new persisted records. Source IDs refer to selected observations or synthetic ledger marks; snapshots retain their existing aggregate schema. Dexie and backup formats remain v4.
+
+## D02A proposed (not persisted)
+A bounded append-only movement explanation references two existing authoritative dated manual valuations; it is not a second balance ledger. Proposed v6 table, atomic transfer/reversal and migration gates are specified in [D02A](missions/D02A_MONEY_MOVEMENT_ARCHITECTURE.md). Current DB/backup schema remains v5.

@@ -138,3 +138,6 @@ Use **Add asset or loan** from a clean sheet to open the existing validated regi
 Go to **More → Backup & export → Download encrypted backup**. Choose a unique passphrase of at least 12 characters, repeat it, then Encrypt and download. Keep the .swadhan file and passphrase separately. There is no recovery/reset service. To restore, choose Restore encrypted backup, select the file, enter the passphrase, Unlock and review, then confirm the full replacement. Wrong passphrase, damaged file or cancellation leaves saved records unchanged. Restore can be used in a fresh browser on the same or another device. Test a synthetic backup before relying on it.
 
 Encryption protects the exported file, not the live browser database. Ordinary JSON and Excel files are still unencrypted. Passphrases are not stored or sent to a server. [Mission](missions/SEC02_ENCRYPTED_BACKUP.md).
+
+## D02A — Future money movements (design only)
+No new transfer button yet. Continue to use Update balances and existing investment/cash-flow screens. The proposed workflow is to select two known balances, enter amount, review both before/after, then commit once; internal transfers do not increase net worth. The design deliberately excludes backdated transactions and automatic bank/broker execution. [Architecture and examples](missions/D02A_MONEY_MOVEMENT_ARCHITECTURE.md).
