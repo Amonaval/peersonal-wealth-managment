@@ -99,3 +99,9 @@ Open the welcome screen or Home and check the Swadhan name, app icon and browser
 ## SEC01A — Financial integrity and rejected saves
 
 Normal entry and review are unchanged. If a save would overflow the supported household total or the reviewed record is stale, the app rejects it rather than partially saving. Reopen stale forms, review the newer values and retry. For testing only, use a clean synthetic browser profile: add a cash asset worth ₹90071992547409.91, then try another asset worth ₹0.01. Expect a combined-balance error; close the form and reload, then confirm only the first asset exists. Never enter these amounts in real records. Check ordinary asset/loan updates and archive/restore in the Playground. See [SEC01A mission](missions/SEC01A_FINANCIAL_INTEGRITY.md).
+
+## SEC01B — Review overlap and monthly comparisons
+
+In a clean synthetic workspace, use quick setup with ₹50,000 Bank savings. Open **My Money → Assets & liabilities → Add asset**, select Cash & bank and enter ₹1,000. The form warns that the starting balance may already include it. Save without confirmation should be rejected. If the new money is truly separate, check the acknowledgement and save; after reload Home should show ₹51,000. If the amount was already included, close the form and use **Update balances → Split starting balance** when eligible instead of adding it twice.
+
+Open **My Money → Monthly Wealth Book**. Change is blank when consecutive periods cannot demonstrate matching recorded account coverage. The row note explains unavailable change and lists missing income/expense/tax/loan inputs when surplus cannot be calculated. Record known zero explicitly. The chart still shows recorded balances, not a comparable performance series. See [SEC01B mission](missions/SEC01B_FINANCIAL_CLARITY.md).

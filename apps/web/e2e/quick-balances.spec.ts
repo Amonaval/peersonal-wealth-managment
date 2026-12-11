@@ -63,3 +63,27 @@ test("quick balances review, atomic update, split and privacy",async({page})=>{
   await expect(page.getByRole("button",{name:"Update balances",exact:true})).toHaveCount(0);
   await expect(page.getByTestId("net-worth")).toHaveText("••••");
 });
+
+
+test("starting balance overlap requires explicit review before adding separate money", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Understand my money" }).click();
+  await page.getByLabel("Bank savings (₹)").fill("50000");
+  await page.getByRole("button", { name: "Save my starting balances" }).click();
+  await page.getByRole("button", { name: "Confirm and save" }).click();
+  await navigate(page, "Assets & liabilities");
+  await page.getByRole("button", { name: "Add asset", exact: true }).click();
+  const form = page.getByRole("form", { name: "Add asset" });
+  await form.getByLabel("Asset name").fill("Separate cash");
+  await form.getByLabel("Asset class").selectOption("cash");
+  await form.getByLabel("Current value").fill("1000");
+  await expect(form.getByText("Review possible overlap", { exact: true })).toBeVisible();
+  await form.getByRole("button", { name: "Add asset" }).click();
+  await expect(page.getByRole("dialog").getByText(/review possible overlap with a starting balance/i)).toBeVisible();
+  await form.getByLabel("This is separate money, not included in the starting balances").check();
+  await form.getByRole("button", { name: "Add asset" }).click();
+  await expect(page.getByRole("cell", { name: "Separate cash", exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId("net-worth")).toHaveText("₹51,000");
+});

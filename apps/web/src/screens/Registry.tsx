@@ -7,6 +7,7 @@ import { Card, Field, Money } from "@wealth/ui";
 import { db, repos } from "../db";
 import { QuickBalancesButton } from "../components/QuickBalances";
 import { today, wealthData, wealthTables, assertWealthRange } from "../wealth";
+import { startingBalanceOverlaps } from "../integrityReview";
 
 function amount(raw: FormDataEntryValue | null, required = true): Paise | null {
   if (!required && !String(raw ?? "").trim()) return null;
@@ -30,6 +31,8 @@ const moneyInput = (v?: Paise | null) => v == null ? "" : formatRupeesDecimal(v)
 export function Registry({onImport}:{onImport?:()=>void}={}) {
   const data = useLiveQuery(wealthData);
   const [assetOpen,setAssetOpen]=useState(false);
+  const [newClass,setNewClass]=useState("");
+  const [separateBalance,setSeparateBalance]=useState(false);
   const [liabilityOpen,setLiabilityOpen]=useState(false);
   const [assetEdit, setAssetEdit] = useState<Asset | null>(null);
   const [liabilityEdit, setLiabilityEdit] = useState<Liability | null>(null);
@@ -42,6 +45,7 @@ export function Registry({onImport}:{onImport?:()=>void}={}) {
   const [error, setError] = useState("");
   if (!data) return <p>Loading…</p>;
   const classes = data.classes.filter(c => !c.deletedAt && c.countsTowardsNetWorth);
+  const startingOverlaps = startingBalanceOverlaps(data.assets, data.classes, newClass || classes[0]?.key || "");
   const history = data.valuations.filter(v => v.assetId === historyId && !v.deletedAt).sort((a,b) => b.asOf.localeCompare(a.asOf) || b.updatedAt.localeCompare(a.updatedAt) || b.version-a.version || b.id.localeCompare(a.id));
   const historyLinked = data.portfolio.links.some(link=>link.assetId===historyId&&!link.deletedAt);
   const latest = (id:string) => data.valuations.filter(v => v.assetId === id && !v.deletedAt && v.asOf <= today()).sort((a,b) => b.asOf.localeCompare(a.asOf) || b.updatedAt.localeCompare(a.updatedAt) || b.version-a.version || b.id.localeCompare(a.id))[0];
@@ -66,6 +70,10 @@ export function Registry({onImport}:{onImport?:()=>void}={}) {
           await repos.assets.update(assetEdit.id, fields, assetEdit.version);
         }
         else {
+          const overlaps = startingBalanceOverlaps(await db.assets.toArray(), await db.assetClasses.toArray(), classKey);
+          if (overlaps.length && (!separateBalance || overlaps.some(a => !startingOverlaps.some(old => old.id === a.id && old.version === a.version)))) {
+            throw new Error("Review possible overlap with a starting balance before adding this asset. Nothing was saved.");
+          }
           const v = amount(f.get("value"))!;
           const asOf = dateOf(f);
           const source = nameOf(f,"source");
@@ -117,14 +125,14 @@ export function Registry({onImport}:{onImport?:()=>void}={}) {
     },"Custom category created.");
   }
   return <>
-    <Group justify="space-between" mb="sm"><h2>Assets &amp; liabilities</h2><Group gap="xs"><QuickBalancesButton variant="light"/>{onImport&&<Button variant="subtle" onClick={onImport}>Import Excel</Button>}<Button variant="default" onClick={()=>{setLiabilityEdit(null);setError("");setLiabilityOpen(true);}}>Add liability</Button><Button leftSection={<Plus size={16}/>} onClick={()=>{setAssetEdit(null);setError("");setAssetOpen(true);}}>Add asset</Button></Group></Group>
+    <Group justify="space-between" mb="sm"><h2>Assets &amp; liabilities</h2><Group gap="xs"><QuickBalancesButton variant="light"/>{onImport&&<Button variant="subtle" onClick={onImport}>Import Excel</Button>}<Button variant="default" onClick={()=>{setLiabilityEdit(null);setError("");setLiabilityOpen(true);}}>Add liability</Button><Button leftSection={<Plus size={16}/>} onClick={()=>{setAssetEdit(null);setNewClass(classes[0]?.key??"");setSeparateBalance(false);setError("");setAssetOpen(true);}}>Add asset</Button></Group></Group>
     <p className="muted">Use positive balances. Updating a valuation records a new dated observation; it does not erase history.</p>
     {msg && <p role="status">{msg}</p>}{error && <p role="alert" style={{color:"var(--danger)"}}>{error}</p>}
     <Drawer opened={assetOpen} onClose={()=>{if(!busy){setAssetOpen(false);setAssetEdit(null);}}} position="right" size="lg" title={assetEdit?"Edit asset":"Add asset"}><p className="muted">Record the asset details and its dated valuation.</p>{error&&<Alert color="red" mb="md">{error}</Alert>}
       <form key={assetEdit?.id ?? "new"} aria-label={assetEdit ? "Edit asset" : "Add asset"} onSubmit={saveAsset}>
         <div className="form-grid">
           <Field label="Name"><input required name="name" aria-label="Asset name" defaultValue={assetEdit?.name}/></Field>
-          <Field label="Class"><select name="classKey" aria-label="Asset class" defaultValue={assetEdit?.classKey}>{classes.map(c=><option key={c.key} value={c.key}>{c.name}</option>)}</select></Field>
+          <Field label="Class"><select name="classKey" aria-label="Asset class" defaultValue={assetEdit?.classKey??newClass} onChange={e=>{setNewClass(e.currentTarget.value);setSeparateBalance(false);}}>{classes.map(c=><option key={c.key} value={c.key}>{c.name}</option>)}</select></Field>
           <Field label="Liquidity"><select name="liquidity" defaultValue={assetEdit?.liquidity ?? "liquid"}><option value="liquid">Liquid</option><option value="semi_liquid">Semi-liquid</option><option value="illiquid">Illiquid</option></select></Field>
           <Field label="Acquired on (optional)"><input name="acquisitionDate" type="date" max={today()} defaultValue={assetEdit?.acquisitionDate ?? ""}/></Field>
           <Field label="Acquisition cost (₹, optional)"><input name="cost" inputMode="decimal" defaultValue={moneyInput(assetEdit?.acquisitionCost)}/></Field>
@@ -132,6 +140,7 @@ export function Registry({onImport}:{onImport?:()=>void}={}) {
           <Field label="Notes"><input name="notes" defaultValue={assetEdit?.notes ?? ""}/></Field>
           {!assetEdit && <><Field label="Current value (₹)"><input required name="value" inputMode="decimal" aria-label="Current value"/></Field><Field label="Valued on"><input required name="asOf" type="date" max={today()} defaultValue={today()} aria-label="Valuation date"/></Field><Field label="Source"><input required name="source" defaultValue="user"/></Field></>}
         </div>
+        {!assetEdit&&startingOverlaps.length>0&&<Alert color="yellow" title="Review possible overlap" my="sm"><p>Your starting balance may already include this asset: {startingOverlaps.map(a=>a.name).join(", ")}. If it does, close this form and use Update balances → Split starting balance (when eligible), or review the original amount. Nothing is deducted automatically.</p><label><input type="checkbox" checked={separateBalance} onChange={e=>setSeparateBalance(e.currentTarget.checked)}/> This is separate money, not included in the starting balances</label></Alert>}
         <div className="form-actions"><button disabled={busy} className="btn" type="submit">{assetEdit ? "Save asset" : "Add asset"}</button>{assetEdit && <button type="button" className="btn secondary" onClick={()=>{setAssetEdit(null);setAssetOpen(false);}}>Cancel edit</button>}</div>
       </form>
     </Drawer>
