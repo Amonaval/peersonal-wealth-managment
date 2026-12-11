@@ -96,7 +96,7 @@ export async function saveSheet(data:MonthlyData,date:string,edits:CellEdit[]){
       if(cell.kind==="liability"&&cell.subjectKey!=="liability:captured-total"&&view.totalDebt)throw new Error("This month has a total loan balance. Edit that total instead.");
       const prev=now.get(cell.subjectKey);
       if(prev?.value===cell.value)continue;
-      await repos.monthlyObservations.create({...cell,supersedesId:prev?.id});count++;
+      await repos.monthlyObservations.create({month,subjectKey:cell.subjectKey,name:cell.name,kind:cell.kind,classKey:cell.classKey,value:cell.value,supersedesId:prev?.id});count++;
     }
    }
    if(Object.keys(balanceDraft).length||Object.keys(flowDraft).length)count+=await saveMonthlyBook(date,month===date.slice(0,7)?data.balances:[],balanceDraft,data.flows,flowDraft,month);
