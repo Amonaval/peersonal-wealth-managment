@@ -19,6 +19,8 @@ export async function navigate(page:Page,name:string) {
   if(await shortcut.isVisible()){await shortcut.click();return;}
   const parent=parents[name];
   if(!parent)throw new Error("Unknown destination: "+name);
+  const disclosure=primary.getByRole("button",{name:"Expand "+parent,exact:true});
+  if(await disclosure.isVisible()){await disclosure.click();await shortcut.click();return;}
   await primary.getByRole("button",{name:parent,exact:true}).click();
   await page.getByRole("button",{name,exact:true}).click();
 }

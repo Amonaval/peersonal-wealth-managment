@@ -19,6 +19,7 @@ test("direct desktop menu and hierarchical chart exploration reconcile",async({p
     await form.getByLabel("Asset class").selectOption(key!);
     await form.getByLabel("Current value").fill(value!);
     await form.getByRole("button",{name:"Add asset"}).click();
+    await expect(form).toBeHidden();
     await expect(page.getByRole("cell",{name:name!,exact:true})).toBeVisible();
   }
   await navigate(page,"Home");
@@ -56,12 +57,15 @@ test("direct desktop menu and hierarchical chart exploration reconcile",async({p
   await page.getByRole("button",{name:"Open all pages"}).click();
   const menu=page.getByRole("navigation",{name:"All pages navigation"});
   await expect(menu.getByTestId("direct-financial_planning")).toBeDisabled();
+  await menu.getByRole("button",{name:"Expand More"}).click();
+  await expect(menu.getByTestId("direct-financial_planning")).toHaveCount(0);
   await expect(menu.getByTestId("direct-settings")).toBeEnabled();
   await menu.getByTestId("direct-settings").click();
   await expect(page.getByRole("dialog",{name:"All pages"})).toBeHidden();
   await expect(page.getByRole("heading",{name:"Settings",exact:true})).toBeVisible();
   await page.getByRole("button",{name:"Show balances"}).click();
   await page.getByRole("button",{name:"Open all pages"}).click();
+  await menu.getByRole("button",{name:"Expand My Money"}).click();
   await menu.getByTestId("direct-financial_planning").click();
   await expect(page.getByRole("heading",{name:"Financial planning",exact:true})).toBeVisible();
   await expect(page.getByRole("dialog",{name:"All pages"})).toBeHidden();

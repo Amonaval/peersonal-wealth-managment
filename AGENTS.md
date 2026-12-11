@@ -17,14 +17,25 @@ plain-language contextual education; advanced tools on demand. Prefer removing
 complexity and reusing engines to adding features. No new financial modules
 without observed need and explicit reprioritization. Protect mobile startup,
 accessibility, privacy, exact financial semantics and offline use.
+Depth means completing a valuable user journey, not exposing more features.
+Favor immediate, meaningful outcomes and voluntary repeat use: clear answers,
+minimal entry and taps, trust, useful context and effortless maintenance.
+Do not pursue engagement through artificial urgency, streaks, notifications or
+financial anxiety. Judge enhancements by user outcomes and observed friction,
+not feature count or session length.
 
 ## Mission-based delivery
 
 Inspect the current remote HEAD and local changes. Prefer one cohesive mission
 commit. Use a small number of independently verifiable commits when a mission
 spans distinct batches. Preserve unrelated work and never force-push. Use the
-pinned toolchain and frozen install. Report commands and outcomes actually
-observed, including gates that could not run.
+pinned toolchain and frozen install when running checks. User reviews each
+mission locally. Do not routinely run full checks, browser suites or CI for
+small edits or every push; batch verification at substantial risk/mission
+boundaries, explicit review requests or release/Codex review. Keep targeted
+tests for new financial invariants and fix known defects. Full CI runs on main
+push, PR ready-for-review, or manual dispatch, not ordinary draft commits.
+Report observed results and distinguish authored tests from executed checks.
 
 ## Lean knowledge synchronization
 
@@ -33,7 +44,7 @@ or the affected area guide only when navigation, contracts or architecture
 change; update the calculation catalogue when financial semantics change.
 Update roadmap/product direction only on priority changes. Other docs only
 when affected. Preserve historical evidence; no repeated boilerplate or
-mandatory per-feature doc set. Run pnpm docs:check.
+mandatory per-feature doc set. Include docs:check in batched review gates.
 
 ## Financial and data safeguards
 
@@ -44,6 +55,6 @@ Reject stale import writes. Cloud calls using user data require explicit consent
 ## Design system
 
 Use Mantine, Apache ECharts and Lucide React. Use existing patterns for forms,
-charts, feedback and navigation. Verify actual populated desktop/mobile and
-keyboard workflows in the running app. Label synthetic examples and keep them
+charts, feedback and navigation. Review actual populated desktop/mobile and keyboard workflows at meaningful
+review boundaries; user validates the incremental experience locally. Label synthetic examples and keep them
 isolated from real workspaces.

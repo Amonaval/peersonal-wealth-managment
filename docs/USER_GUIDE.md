@@ -47,3 +47,25 @@ before choosing **Reload to update**.
 On Overview, choose View calculation beneath Net worth. Included shows effective recorded balances, dates, sources, ownership and contributions; Excluded shows why a subject did not enter the total. Portfolio reconciliation shows replaced manual observations and unlinked positions (whole-position amounts, not profile shares). Review portfolio links opens the existing mapping screen. Do not add a manual aggregate that already represents these holdings. Hide balances removes the detail view. See [synthetic walkthrough](examples/m07a-validation.md).
 
 M07A review hardening: the calculation drawer distinguishes pre-acquisition observations and ledger-derived closed-position zero, provides same-class household overlap hints without automatic deductions, and inspects unlinked positions on demand when no links are active. Runtime verification remains pending; see the M07A mission record.
+
+## UX03 — Update money with less effort
+From Home or Assets & liabilities choose Update balances. Enter only changed
+amounts, leaving other fields blank. Review before/after amounts and confirm.
+Use the per-record Update balance action for a single asset or loan. Asset
+observations append to history; loans use latest-state balances. If another
+edit occurred since opening, reopen and review. Linked investments must be
+updated through portfolio prices. For eligible starting aggregates choose Split
+starting balance; names and positive amounts must add up exactly to the old
+total. First part retains original record/history (older marks describe the old
+aggregate). Other parts start today. No trades or cost basis are inferred.
+Import Excel from registry opens the existing preview workflow. Use the sidebar
+chevrons to show one menu group without leaving your screen.
+
+## UX04 — Explore a financial question
+Open Explore and select Explore my deposit or Compare my options. Enter the
+basic amounts and rates; the summary changes immediately. Change additional
+assumptions reveals tax/inflation/interest handling or the alternative return
+and horizon. All default values are illustrative. Reveal the growth or comparison
+chart for more detail. Export scenario to retain assumptions and results; the
+scenario does not change actual financial records. All original scenario tabs
+remain available. Scenario drafts are temporary within a lab visit.

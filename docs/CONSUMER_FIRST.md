@@ -14,6 +14,9 @@ details, not through mandatory setup or a separate product.
 - Minimize interaction count as well as visual complexity. Group existing child
   destinations in a directly selectable desktop sidebar and mobile All pages
   menu. Keep four primary groups, not four mandatory intermediate pages.
+- Only one submenu expands at a time; opening a child selects its group. A
+  separate chevron opens/closes without changing the current page. Avoid hover-
+  only or double-click behaviors; use keyboard and touch-friendly controls.
 - No compulsory sign-in, import, portfolio, financial jargon or multi-step tutorial.
 - A new user can try an isolated example immediately or enter their own amounts.
   Never seed example balances into real data. Label all illustrative results.
@@ -30,6 +33,28 @@ details, not through mandatory setup or a separate product.
 - A new feature requires an observed user problem, an outcome measure, and a
   reason existing capabilities cannot solve it. Remove/simplify before adding.
 - No new financial modules until beta evidence supports them.
+
+## Depth of value and voluntary return (approved direction)
+Less functionality is not the goal by itself. A small set of complete, genuinely
+useful journeys is the goal. Depth means the user can answer a real question,
+understand why the answer is credible, act on it when appropriate, and return
+later with little effort. Sophistication belongs behind the experience.
+
+Prioritize three recurring outcomes before new modules:
+- Understand: what I own, owe, and can access; what changed and what is unknown.
+- Maintain: update the money I already track without repeating setup or forms.
+- Decide: explore a relevant financial question with editable assumptions and
+  an understandable result; no unsolicited recommendation or prediction.
+
+A meaningful wow moment is personal clarity from existing records, not visual
+complexity. Design for voluntary return when circumstances change (salary,
+expenses, loan balance, valuations, decisions), not daily checking for its own
+sake. Avoid artificial engagement loops, scores, streaks and notifications.
+Before enhancing a journey, identify the exact user need, smallest improvement,
+expected outcome, taps/effort removed, and what can be hidden or removed.
+Review observed first value, comprehension, confidence, update effort and
+willingness to return; do not equate time spent with value. Keep these as
+hypotheses until observed in beta. Preserve privacy and honest data semantics.
 
 ## Primary audience
 1. First salary / modest savings: bank, FD, PF, income, spending, debt; may own no
@@ -116,17 +141,19 @@ table parity, masking, small viewport and no fabricated history. Review actual
 screenshots and device performance. No new financial engines or primary destinations. Direct grouped menu shortcuts
 are the approved refinement; mobile retains four bottom destinations.
 
-## UX03 — Reduce ongoing effort (third iteration)
-Quick edit of recorded balance, simple spreadsheet entry and one actual
-holdings importer after redacted sample files arrive. Preview and reconcile
+## UX03 — Reduce ongoing effort (active)
+Quick edit of recorded balance, spreadsheet-like bulk entry, explicit review,
+and one actual holdings importer after redacted sample files arrive. Existing
+Excel preview remains accessible directly from the registry. Preview and reconcile
 before applying; aggregate refinement replaces the represented balance, never
 silently adds it. No synthetic cost basis or trade history. Existing import
 and backup safeguards remain mandatory. No more adapters without demand.
 
-## UX04 — Explore and learn
+## UX04 — Explore and learn (source delivered)
 Expose existing FD, loan, home and future/retirement calculators as questions.
-Start with one or two high-use journeys (selected from observed users), not
-all at once. Simple result and editable assumptions; advanced options
+Initial journeys: fixed-deposit growth and loan prepayment versus investing,
+selected as hypotheses for ordinary savers and borrowers (not validated demand).
+Other calculators remain available through the existing scenario labs. Simple result and editable assumptions; advanced options
 contextual. Reuse engine and existing scenario data; no second formula path.
 No automatic advice, unsourced tax rules or guaranteed forecasts.
 
