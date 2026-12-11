@@ -1,4 +1,4 @@
-import { allocation, netWorth } from "@wealth/engine";
+import { allocation, netWorth, validateWealthRange } from "@wealth/engine";
 import { paise, type SnapshotScope } from "@wealth/domain";
 import type { WealthDb } from "@wealth/data";
 import { db, repos } from "./db";
@@ -28,6 +28,12 @@ export async function wealthData(d=db) {
       snapshots: (await d.snapshots.filter(s=>!s.deletedAt).toArray()).sort((a, b) => a.date.localeCompare(b.date)),
     };
   });
+}
+
+/** Run inside the caller's write transaction; rollback if the resulting counted totals overflow. */
+export async function assertWealthRange(d = db, date = today()) {
+  const data = await wealthData(d);
+  validateWealthRange({ ...data.portfolio, classes: data.classes, liabilities: data.liabilities }, date);
 }
 
 export function overview(data: Awaited<ReturnType<typeof wealthData>>, asOf: string, profileId?: string, inspect = false) {
