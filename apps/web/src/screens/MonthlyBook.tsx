@@ -15,7 +15,7 @@ const value=(n:Paise|null|undefined)=>n==null?<Text size="xs" c="dimmed">—</Te
 const cellId=(month:string,key:string)=>month+"|"+key;
 const sum=(values:number[])=>paise(Number(values.reduce((a,b)=>a+BigInt(b),0n)));
 function priorMonth(month:string){const d=new Date(month+"-01T00:00:00Z");d.setUTCMonth(d.getUTCMonth()-1);return d.toISOString().slice(0,7);}
-export function MonthlyBook({confirmLeave,onRecords,onFlows}:{confirmLeave:MutableRefObject<(() => boolean)|null>;onRecords:()=>void;onFlows:()=>void}){
+export function MonthlyBook({confirmLeave,onRecords,onFlows,onSave}:{confirmLeave:MutableRefObject<(() => boolean)|null>;onRecords:()=>void;onFlows:()=>void;onSave?:(edits:readonly CellEdit[])=>void}){
  const [generation,setGeneration]=useState(0);
  const [committed,setCommitted]=useState<MonthlyData|null>(null);
  const live=useLiveQuery(async()=>({generation,data:await readMonthlyBook()}),[generation]);
@@ -146,7 +146,7 @@ export function MonthlyBook({confirmLeave,onRecords,onFlows}:{confirmLeave:Mutab
  }
  function discard(){grid.current?.cancel();setActiveCell(false);setDrafts([]);setBaseline(null);setReview(false);setError("");}
  function leave(action:()=>void){if((!drafts.length&&!activeCell)||window.confirm("Discard unsaved sheet changes?")){discard();action();}}
- async function save(){if(saving.current)return;saving.current=true;setBusy(true);setError("");try{const result=await saveSheet(data!,sessionDate.current,drafts);setCommitted(result.data);setGeneration(g=>g+1);discard();setMessage(result.count+" changes saved.");}catch(e){setError((e as Error).message);setReview(false);}finally{saving.current=false;setBusy(false);}}
+ async function save(){if(saving.current)return;saving.current=true;setBusy(true);setError("");try{const result=await saveSheet(data!,sessionDate.current,drafts);setCommitted(result.data);setGeneration(g=>g+1);discard();setMessage(result.count+" changes saved.");onSave?.(drafts);}catch(e){setError((e as Error).message);setReview(false);}finally{saving.current=false;setBusy(false);}}
  async function capture(){if(saving.current)return;saving.current=true;setBusy(true);try{await captureSnapshot();setMessage("Today's recorded balances captured.");}catch(e){setError((e as Error).message);}finally{saving.current=false;setBusy(false);}}
  const dirty=new Set(drafts.map(d=>cellId(d.month,d.key)));
  return <Stack gap="md">

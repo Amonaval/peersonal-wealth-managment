@@ -4,8 +4,12 @@ import type { WealthDb } from "@wealth/data";
 import { db, repos } from "./db";
 import { portfolioData, portfolioTablesFor, linkedValuations } from "./portfolio";
 
-export function today(now = new Date()): string {
-  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+import { exampleDate, isPlayground } from "./playground";
+
+export function today(now?: Date): string {
+  const clock = now ?? new Date();
+  const date = [clock.getFullYear(), String(clock.getMonth() + 1).padStart(2, "0"), String(clock.getDate()).padStart(2, "0")].join("-");
+  return isPlayground && !now && date < exampleDate ? exampleDate : date;
 }
 
 export const wealthTables=(d:WealthDb)=>[d.assets,d.valuations,d.liabilities,d.assetClasses,d.ownerships,d.profiles,d.snapshots,...portfolioTablesFor(d)];

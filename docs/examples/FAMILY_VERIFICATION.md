@@ -9,6 +9,12 @@ rules.
 
 ## Explore the sample
 
+For guided practice in the app, choose **Try a sample household** on the
+welcome screen or **Playground** in **More → Guide & What's new**. The two
+activities use the normal Home and Monthly Wealth Book screens. Select
+**Explore freely** to browse the rest of the sample workspace. Try the manual
+steps below when you want to exercise the complete backup and restore controls.
+
 1. Open Wealth OS in a new browser profile and skip quick setup. This keeps the
    example in a separate workspace from your own records.
 2. In **More → Backup & export**, use **Restore from file** under **Complete
