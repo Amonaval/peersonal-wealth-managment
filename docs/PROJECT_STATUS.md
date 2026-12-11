@@ -1,5 +1,8 @@
 # Project status
 
+SEC01A (development branch): canonical counted-household range guard added to registry, linked prices/mappings, investment event UI, balance updates/refinement and registry import; backup inspection checks current counted totals and corrected historical months. Reviewed archive/restore versions supplied for registry, cash flow, policies and unlink. No schema or backup version change. New overflow, rollback and stale-version cases authored. BRAND01 CI 48798310925 passed static/unit/build gates but failed offline branding locator and family sheet focus timing (32/34 browser cases); both test fixes authored. Full post-change verification pending. Outstanding: future-date projections, full-state conflict tokens across workspace replacement, and aggregate planning/portfolio boundaries outside counted wealth.
+
+
 BRAND01 (development branch): Swadhan browser, welcome, workspace and PWA identity; shared SVG mark; About explains browser-local storage, sample isolation and plaintext backup risks. Existing database names, backup format and financial contracts unchanged. Browser regression authored; execution pending GitHub CI. Main remains the release baseline until review and merge.
 
 [QA03 consolidated review](reviews/QA03_CONSOLIDATED_REVIEW.md) is the current
