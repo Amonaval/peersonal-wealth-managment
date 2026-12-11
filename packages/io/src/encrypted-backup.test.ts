@@ -8,17 +8,24 @@ const secret="a synthetic long passphrase";
 it("authenticates randomized encrypted backups and rejects wrong secrets, tampering and unsupported versions",async()=>{
  const original=JSON.stringify({name:"Synthetic निजी account",value:1234});
  const a=await encryptBackup(original,secret),b=await encryptBackup(original,secret);
- expect(a).not.toEqual(b);
+ expect(a.subarray(8,24)).not.toEqual(b.subarray(8,24));
+ expect(a.subarray(24,36)).not.toEqual(b.subarray(24,36));
  expect(new TextDecoder().decode(a)).not.toContain("Synthetic");
  expect(await decryptBackup(a,secret)).toBe(original);
  await expect(decryptBackup(a,"incorrect passphrase")).rejects.toThrow(/incorrect passphrase or damaged/);
- const tampered=a.slice();tampered[tampered.length-1]=tampered[tampered.length-1]!^1;
- await expect(decryptBackup(tampered,secret)).rejects.toThrow(/damaged/);
+ for(const offset of [8,24,36,a.length-1]){
+  const tampered=a.slice();tampered[offset]=tampered[offset]!^1;
+  await expect(decryptBackup(tampered,secret)).rejects.toThrow(/damaged/);
+ }
+ const backed=new Uint8Array(a.length+14);backed.set(a,7);
+ expect(await decryptBackup(backed.subarray(7,7+a.length),secret)).toBe(original);
  const version=a.slice();version[7]=2;
  await expect(decryptBackup(version,secret)).rejects.toThrow(/version/);
  await expect(decryptBackup(a.slice(0,20),secret)).rejects.toThrow(/Invalid/);
  await expect(decryptBackup(new Uint8Array(MAX_ENCRYPTED_BACKUP_SIZE+1),secret)).rejects.toThrow(/oversized/);
  await expect(encryptBackup(original,"short")).rejects.toThrow(/12 characters/);
+ await expect(encryptBackup(original,"अ".repeat(342))).rejects.toThrow(/1024 UTF-8 bytes/);
+ await expect(encryptBackup(original,secret+"\ud800")).rejects.toThrow(/valid backup passphrase/);
 });
 it("keeps the standard restore validator and all-table atomic replacement",async()=>{
  const source=new WealthDb("encrypted-test-source"),target=new WealthDb("encrypted-test-target");
@@ -35,5 +42,9 @@ it("keeps the standard restore validator and all-table atomic replacement",async
   const bad=await encryptBackup(JSON.stringify({...original,checksum:"invalid"}),secret);
   await expect(restoreBackup(target,await decryptBackup(bad,secret),before)).rejects.toThrow();
   expect(await readRestoreBaseline(target)).toBe(before);
+  await createRepos(target).assets.update(a.id,{name:"Concurrent deposit update"},a);
+  const modified=await readRestoreBaseline(target);
+  await expect(restoreBackup(target,await decryptBackup(bytes,secret),before)).rejects.toThrow(/changed/);
+  expect(await readRestoreBaseline(target)).toBe(modified);
  }finally{await source.delete();await target.delete();}
 });

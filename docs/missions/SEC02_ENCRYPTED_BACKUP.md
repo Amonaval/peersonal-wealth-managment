@@ -16,3 +16,8 @@ Not encrypted IndexedDB or Excel; no password recovery, cloud sync or protection
 D02A high design only, then consolidated Codex verification high. No production release before green gates and synthetic recovery rehearsal.
 
 D02A handoff includes a test-only strict indexed-access correction to the tamper regression. No crypto implementation change.
+
+## December 11 branch review
+
+Node OpenSSL-backed checks independently decrypted a browser export and generated a file for mobile-emulated recovery. The review exercised Unicode and spaces, password clearing, tampering, stale destination state, cancellation and all 18 re-exported tables. The crypto path avoids unnecessary large copies. Timings and device limitations are recorded in the branch review.
+[Project verification status](../PROJECT_STATUS.md).

@@ -91,7 +91,7 @@ export function Backup() {
         if(secret!==confirmation)throw new Error("Passphrases do not match. Enter both again.");
         const env=await createBackup(db);
         const bytes=await encryptBackup(JSON.stringify(env),secret);
-        download("swadhan-encrypted-"+env.createdAt.slice(0,10)+".swadhan",Uint8Array.from(bytes).buffer,"application/octet-stream");
+        download("swadhan-encrypted-"+env.createdAt.slice(0,10)+".swadhan",bytes,"application/octet-stream");
         localStorage.setItem(LAST_BACKUP_KEY,env.createdAt);
         closeEncrypted();setMsg("Encrypted backup downloaded. Keep the file and passphrase separately.");
       }else{

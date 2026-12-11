@@ -5,7 +5,7 @@
 financial table. Restore verifies the checksum, migrates v1–v4 envelopes to
 v5 and validates every table before writing. V5 includes historical revisions,
 frozen profile snapshots and explicitly recorded zero summaries. Backup restore is atomic and the UI checks the local review baseline.
-Backups contain plaintext personal data.
+Ordinary JSON and Excel exports contain plaintext personal data.
 
 [Excel](../../packages/io/src/excel.ts) restores complete workspace data from
 template v2. The [workspace worksheet](../../packages/io/src/workspace-sheet.ts)
@@ -38,4 +38,4 @@ upgrade, all-table v5 round-trip and rollback evidence. Extend adapters with syn
 revalidation intact. Original user workbooks are outside the repository.
 
 ## SEC02
-[Encrypted container](../../packages/io/src/encrypted-backup.ts) wraps existing backup JSON with Web Crypto PBKDF2/AES-GCM. Header version fixes KDF parameters; salt and IV are random and header authenticated. Decryption is followed by ordinary inspection, reviewed baseline and atomic restore. Plain JSON and Excel remain supported. See [format contract](../missions/SEC02_ENCRYPTED_BACKUP.md).
+[Encrypted container](../../packages/io/src/encrypted-backup.ts) wraps existing backup JSON with Web Crypto PBKDF2/AES-GCM. The header version fixes KDF parameters. Each export generates a salt and IV and authenticates the entire header. Decryption is followed by ordinary inspection, reviewed baseline and atomic restore. Plain JSON and Excel remain supported. See the [format contract](../missions/SEC02_ENCRYPTED_BACKUP.md) and [project verification status](../PROJECT_STATUS.md).
