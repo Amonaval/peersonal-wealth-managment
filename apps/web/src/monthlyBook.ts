@@ -42,17 +42,44 @@ export function prepareMonthlyFlows(records:CashFlowRecord[],month:string,draft:
   return amount===existing.value?[]:[{kind,amount,baseline:existing.rows}];
  });
 }
-export async function saveMonthlyBook(date:string,rows:BalanceRow[],balanceDraft:Record<string,string>,originalFlows:CashFlowRecord[],flowDraft:Partial<Record<MonthlyKind,string>>,month=date.slice(0,7)){
+export type ExpensePart={category:string;raw:string};
+export function prepareExpenseBreakdown(parts:ExpensePart[],existing:ReturnType<typeof monthFlows>["expense"],explicitTotal?:string){
+ if(!parts.length)return [];
+ if(!existing.editable)throw new Error("Detailed expenses already exist. Edit them in Income & spending.");
+ if(parts.length>20)throw new Error("Use at most 20 expense categories.");
+ const result=parts.map(p=>{
+  const category=p.category.trim(),amount=parseRupeesString(p.raw);
+  if(!category||!p.raw.trim()||amount===null||amount<0)throw new Error("Each expense category needs a name and a known amount.");
+  return {category,amount};
+ });
+ if(new Set(result.map(p=>p.category.toLowerCase())).size!==result.length)throw new Error("Use distinct expense categories.");
+ const sum=paise(Number(result.reduce((n,p)=>n+BigInt(p.amount),0n)));
+ const target=explicitTotal?.trim()?parseRupeesString(explicitTotal):existing.value;
+ if(target!==null&&target!==undefined&&sum!==target)throw new Error("Expense categories must add up to the reviewed living expenses total.");
+ return result;
+}
+export async function saveMonthlyBook(date:string,rows:BalanceRow[],balanceDraft:Record<string,string>,originalFlows:CashFlowRecord[],flowDraft:Partial<Record<MonthlyKind,string>>,month=date.slice(0,7),confirmed:readonly string[]=[],expenseParts:ExpensePart[]=[]){
  if(date!==today()||!/^\d{4}-\d{2}$/.test(month)||!isInvestmentDate(month+"-01")||month>date.slice(0,7))throw new Error("Reopen the sheet before saving.");
- const changes=prepareBalanceChanges(rows,balanceDraft);
- const flows=prepareMonthlyFlows(originalFlows,month,flowDraft);
+ const changes=prepareBalanceChanges(rows,balanceDraft,confirmed,date);
+ const reviewedExpenses=monthFlows(originalFlows,month,date).expense;
+ const parts=prepareExpenseBreakdown(expenseParts,reviewedExpenses,flowDraft.expense);
+ const flows=prepareMonthlyFlows(originalFlows,month,parts.length?{...flowDraft,expense:undefined}:flowDraft);
  if(month!==date.slice(0,7)&&changes.length)throw new Error("Historical balance captures cannot be edited.");
  return db.transaction("rw",db.tables,async()=>{
   const current=monthFlows(await db.cashFlowRecords.toArray(),month,date);
   for(const f of flows){
    if(!current[f.kind].editable||JSON.stringify(current[f.kind].rows)!==JSON.stringify(f.baseline))throw new Error("Cash-flow records changed. Reopen the sheet; nothing was saved.");
   }
+  if(parts.length&&(!current.expense.editable||JSON.stringify(current.expense.rows)!==JSON.stringify(reviewedExpenses.rows)))throw new Error("Expense records changed. Reopen the sheet; nothing was saved.");
   await applyBalanceChanges(db,date,changes);
+  if(parts.length){
+   const previous=reviewedExpenses.rows[0];
+   if(previous)await repos.cashFlowRecords.remove(previous.id,previous);
+   for(const p of parts){
+    const fields={name:p.category+" — monthly expense",kind:"expense" as const,amount:p.amount,category:p.category,date:month===date.slice(0,7)?date:month+"-01",mode:"actual" as const,essential:false,source:"monthly review category"};
+    validateCashFlow(fields);await repos.cashFlowRecords.create(fields);
+   }
+  }
   for(const f of flows){
    const fields={name:flowLabels[f.kind]+" — monthly total",kind:f.kind,amount:f.amount,category:"Monthly total",date:month===date.slice(0,7)?date:month+"-01",mode:"actual" as const,essential:false,source};
    validateCashFlow(fields);
@@ -60,6 +87,6 @@ export async function saveMonthlyBook(date:string,rows:BalanceRow[],balanceDraft
    if(previous)await repos.cashFlowRecords.update(previous.id,fields,previous.version);
    else await repos.cashFlowRecords.create(fields);
   }
-  return changes.length+flows.length;
+  return changes.length+flows.length+parts.length;
  });
 }

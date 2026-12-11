@@ -79,3 +79,13 @@ it("splits a starting aggregate without adding wealth or rewriting old observati
   await expect(refineStartingBalance(db,date,row,parts)).rejects.toThrow(/changed since review/);
   expect(await db.assets.count()).toBe(2);
 });
+
+it("explicitly confirms older known unchanged marks once without changing wealth",async()=>{
+ const {a}=await fixture();const rows=await readBalanceRows(db,date);const key="asset:"+a.id;
+ const confirmed=prepareBalanceChanges(rows,{},[key],date);expect(confirmed).toHaveLength(1);
+ expect(await applyBalanceChanges(db,date,confirmed)).toBe(1);
+ const after=await readBalanceRows(db,date);const mark=latestValuations(await db.valuations.toArray(),date).get(a.id);
+ expect(mark).toMatchObject({asOf:date,value:5000000,kind:"estimated",source:"monthly review confirmation"});
+ expect(()=>prepareBalanceChanges(after,{},[key],date)).toThrow(/not eligible/);
+ await expect(applyBalanceChanges(db,date,confirmed)).rejects.toThrow(/changed since review/);
+});

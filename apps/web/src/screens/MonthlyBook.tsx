@@ -2,10 +2,10 @@ import { useState,useRef,useEffect,type MutableRefObject } from "react";
 import { Alert,Button,Checkbox,Group,Modal,Paper,SegmentedControl,Select,Stack,Text,TextInput,Title } from "@mantine/core";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Money } from "@wealth/ui";
-import { paise,type Paise,type SnapshotScope } from "@wealth/domain";
-import { balanceValue,prepareBalanceChanges } from "../balanceUpdates";
+import { formatRupeesDecimal,paise,type Paise,type SnapshotScope } from "@wealth/domain";
+import { balanceValue,balanceDate,canConfirmBalance,prepareBalanceChanges } from "../balanceUpdates";
 import { captureScope,captureSnapshot,today } from "../wealth";
-import { flowKinds,flowLabels,liveBook,monthlyHistory,monthFlows,prepareMonthlyFlows,readMonthlyBook,saveMonthlyBook,type MonthlyData,type MonthlyKind } from "../monthlyBook";
+import { flowKinds,flowLabels,liveBook,monthlyHistory,monthFlows,prepareExpenseBreakdown,prepareMonthlyFlows,readMonthlyBook,saveMonthlyBook,type MonthlyData,type MonthlyKind,type ExpensePart } from "../monthlyBook";
 import { historicalColumns,historicalView,validPastMonth,parseSheetAmount,saveSheet,canEditFlow,type CellEdit } from "../sheetModel";
 import { SheetTrends } from "../components/SheetTrends";
 import { copyMonthCells } from "../sheetCopy";
@@ -13,6 +13,7 @@ import { workspacePreference } from "../playground";
 import { loadSheetPreferences,persistSheetPreferences,defaultSheetPreferences,type SheetDetail,type SheetOrientation } from "../sheetPreferences";
 import { emptyDraftState,stageDraftOperation,undoDraftOperation } from "../sheetDrafts";
 import { comparableChange } from "../integrityReview";
+import { Registry } from "./Registry";
 import { SheetGrid,type GridCell,type GridRow,type SheetGridHandle } from "../components/SheetGrid";
 
 const value=(n:Paise|null|undefined)=>n==null?<Text size="xs" c="dimmed">—</Text>:<Money value={n}/>;
@@ -46,7 +47,8 @@ export function MonthlyBook({confirmLeave,onRecords,onFlows,onSave}:{confirmLeav
  const [entryMonth,setEntryMonth]=useState(""),[addedMonths,setAddedMonths]=useState<string[]>([]);
  const [customize,setCustomize]=useState(false),[editing,setEditing]=useState<string|null>(null),[message,setMessage]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false),[review,setReview]=useState(false);
  const saving=useRef(false);
- const hasUnsaved=!!drafts.length||activeCell||formDirty;
+ const [createKind,setCreateKind]=useState<"choose"|"asset"|"liability"|null>(null);
+ const hasUnsaved=!!drafts.length||activeCell||formDirty||createKind==="asset"||createKind==="liability";
  useEffect(()=>{if(!hasUnsaved)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue="";};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn);},[hasUnsaved]);
  useEffect(()=>{
   confirmLeave.current=()=>!busy&&!formBusy&&(!hasUnsaved||window.confirm("Discard unsaved sheet changes?"));
@@ -187,7 +189,7 @@ export function MonthlyBook({confirmLeave,onRecords,onFlows,onSave}:{confirmLeav
  const dirty=new Set(drafts.map(d=>cellId(d.month,d.key)));
  return <Stack gap="md">
  <div><Title order={2}>Monthly Wealth Book</Title><Text size="sm" c="dimmed">Maintain your money in one sheet. Double-click a cell or use its pencil; tap on mobile. Enter applies a draft, Tab moves to the next editable cell.</Text></div>
- <Group align="end" justify="space-between"><Group align="end"><Select label="Whose wealth?" value={profile} allowDeselect={false} onChange={v=>leave(()=>{setProfile(v??"all");setProfileColumns(null);})} data={[{value:"all",label:"Family / household"},...data.wealth.profiles.map(p=>({value:p.id,label:p.name}))]}/><SegmentedControl aria-label="Sheet detail" value={detail} onChange={v=>{if(grid.current?.flush()!==false&&(v==="category"||v==="accounts"))setDetail(v);}} data={[{label:"Categories",value:"category"},{label:"Accounts",value:"accounts"}]}/></Group><Group gap="xs">{!selected&&<Button variant="light" disabled={busy||review||months.length<2} onClick={()=>{if(grid.current?.flush()===false)return;setCopyFrom(months[1]??null);setCopyTo(months[0]??null);setCopyOverwrite(false);setExcludedCopyKeys([]);setCopyOpen(true);}}>Copy month</Button>}<Button variant="default" onClick={onRecords}>Add asset or loan</Button><Button disabled={!!drafts.length||activeCell||!!selected} onClick={()=>setEditing(currentMonth)}>Update this month</Button></Group></Group>
+ <Group align="end" justify="space-between"><Group align="end"><Select label="Whose wealth?" value={profile} allowDeselect={false} onChange={v=>leave(()=>{setProfile(v??"all");setProfileColumns(null);})} data={[{value:"all",label:"Family / household"},...data.wealth.profiles.map(p=>({value:p.id,label:p.name}))]}/><SegmentedControl aria-label="Sheet detail" value={detail} onChange={v=>{if(grid.current?.flush()!==false&&(v==="category"||v==="accounts"))setDetail(v);}} data={[{label:"Categories",value:"category"},{label:"Accounts",value:"accounts"}]}/></Group><Group gap="xs">{!selected&&<Button variant="light" disabled={busy||review||months.length<2} onClick={()=>{if(grid.current?.flush()===false)return;setCopyFrom(months[1]??null);setCopyTo(months[0]??null);setCopyOverwrite(false);setExcludedCopyKeys([]);setCopyOpen(true);}}>Copy month</Button>}<Button variant="default" disabled={hasUnsaved||busy||!!selected} onClick={()=>setCreateKind("choose")}>Add asset or loan</Button><Button disabled={!!drafts.length||activeCell||!!selected} onClick={()=>setEditing(currentMonth)}>Update this month</Button></Group></Group>
  {selected&&<Text size="sm" c="dimmed">Individual views are read-only. Historical profiles retain original captured shares; household corrections are not assigned to individuals.</Text>}
  {!selected&&<Text size="xs" c="dimmed">Use Accounts to edit today's individual balances. Past category totals override account sums for that category, never add to them. Blank is unknown or unchanged; zero is explicit.</Text>}
  {message&&<Alert color="teal" role="status" withCloseButton onClose={()=>setMessage("")}>{message}</Alert>}
@@ -222,6 +224,8 @@ export function MonthlyBook({confirmLeave,onRecords,onFlows,onSave}:{confirmLeav
  <Button disabled={!selectedCopy.length} onClick={()=>{queue(selectedCopy);setCopyOpen(false);}}>Copy to sheet</Button><Button variant="subtle" onClick={()=>setCopyOpen(false)}>Cancel copy</Button>
  </Stack></Modal>}
  {review&&drafts.length>0&&<Modal opened onClose={()=>{if(!busy)setReview(false);}} title="Review sheet changes" size="lg" closeOnClickOutside={false}><Stack><Text size="sm" c="dimmed">Past months are separate historical observations. Current account updates append valuations or update loan balances. All changes save together.</Text>{drafts.map(d=><Group key={cellId(d.month,d.key)} justify="space-between"><Text size="sm">{d.month} · {label(d.key)}</Text><Group gap={6} wrap="nowrap">{value(original(d.month,d.key))}<Text component="span" size="sm">→</Text>{value(parseSheetAmount(d.raw))}</Group></Group>)}<Button loading={busy} onClick={()=>void save()}>Confirm and save</Button><Button variant="subtle" disabled={busy} onClick={()=>setReview(false)}>Continue editing</Button></Stack></Modal>}
+ {createKind==="choose"&&<Modal opened title="Add to your wealth book" onClose={()=>setCreateKind(null)}><Stack><Text size="sm">Add a current record without leaving your sheet. Save or discard any sheet drafts first.</Text><Button onClick={()=>setCreateKind("asset")}>Add asset</Button><Button variant="default" onClick={()=>setCreateKind("liability")}>Add loan</Button><Button variant="subtle" onClick={()=>{setCreateKind(null);onRecords();}}>Open full registry</Button></Stack></Modal>}
+ {(createKind==="asset"||createKind==="liability")&&<Registry key={createKind} createOnly={createKind} onCreateBusy={setFormBusy} onCreateDone={saved=>{setCreateKind(null);if(saved){setMessage("Record added. Check Accounts or Columns if it is hidden by your layout.");}}}/>}
  {editing&&<MonthEditor key={editing} data={data} month={editing} onClose={()=>setEditing(null)} onSaved={count=>{setEditing(null);setMessage(count+" records updated.");}} onFlows={onFlows} onDirtyChange={setFormDirty} onBusyChange={setFormBusy}/>}
  </Stack>;
 }
@@ -230,19 +234,28 @@ function MonthEditor({data,month,onClose,onSaved,onFlows,onDirtyChange,onBusyCha
  const saving=useRef(false);
  const current=month===date.slice(0,7),rows=current?baseline.balances:[],flows=monthFlows(baseline.flows,month);
  const [extra,setExtra]=useState(false);
- const dirty=Object.values(draft).some(Boolean)||Object.values(flow).some(Boolean);
+ const [confirmed,setConfirmed]=useState<string[]>([]),[expenseParts,setExpenseParts]=useState<ExpensePart[]>([]);
+ const eligible=rows.filter(r=>canConfirmBalance(r,date)&&!draft[r.key]?.trim());
+ const dirty=Object.values(draft).some(Boolean)||Object.values(flow).some(Boolean)||confirmed.length>0||expenseParts.length>0;
  useEffect(()=>{onDirtyChange(dirty);return()=>onDirtyChange(false);},[dirty,onDirtyChange]);
  useEffect(()=>{onBusyChange(busy);return()=>onBusyChange(false);},[busy,onBusyChange]);
  const close=()=>{if(!busy&&(!dirty||window.confirm("Discard unsaved changes?")))onClose();};
- function preview(){try{const a=prepareBalanceChanges(rows,draft),b=prepareMonthlyFlows(baseline.flows,month,flow);if(!a.length&&!b.length)throw new Error("No changed amounts.");setError("");setReview(true);}catch(e){setError((e as Error).message);}}
- async function save(){if(saving.current)return;saving.current=true;setBusy(true);try{onSaved(await saveMonthlyBook(date,rows,draft,baseline.flows,flow,month));}catch(e){setError((e as Error).message);}finally{saving.current=false;setBusy(false);}}
+ function preview(){try{const a=prepareBalanceChanges(rows,draft,confirmed,date),parts=prepareExpenseBreakdown(expenseParts,flows.expense,flow.expense),b=prepareMonthlyFlows(baseline.flows,month,parts.length?{...flow,expense:undefined}:flow);if(!a.length&&!b.length&&!parts.length)throw new Error("No changed amounts.");setError("");setReview(true);}catch(e){setError((e as Error).message);}}
+ async function save(){if(saving.current)return;saving.current=true;setBusy(true);try{onSaved(await saveMonthlyBook(date,rows,draft,baseline.flows,flow,month,confirmed,expenseParts));}catch(e){setError((e as Error).message);}finally{saving.current=false;setBusy(false);}}
  return <Modal opened onClose={close} title={"Update "+month} size="xl" closeOnClickOutside={false} closeOnEscape={!busy} withCloseButton={!busy}><Stack gap="md">
   <Text size="sm" c="dimmed">Household amounts in rupees. Blank leaves a record unchanged; enter 0 to record a known zero. Review before saving; asset balances are new dated observations.</Text>
   {error&&<Alert color="red">{error}</Alert>}
-  {current&&<><Title order={3} size="h5">Assets and loans</Title>{rows.map(r=><div className="quick-balance-row" key={r.key}><div><Text fw={550} size="sm">{r.record.name}</Text><Text size="xs" c="dimmed">{r.blocked??(r.kind==="asset"?"Asset":"Loan")}</Text></div><div>{r.blocked?"Review separately":value(balanceValue(r))}</div>{review?<Text>{draft[r.key]||"Unchanged"}</Text>:<TextInput aria-label={"New balance for "+r.record.name} placeholder="No change" inputMode="decimal" disabled={!!r.blocked} value={draft[r.key]??""} onChange={e=>{const v=e.currentTarget.value;setDraft(x=>({...x,[r.key]:v}));}}/>}</div>)}</>}
+  {current&&<><Title order={3} size="h5">Assets and loans</Title><Text size="xs" c="dimmed">Missing amounts need entry. Confirm an unchanged older balance only if you reviewed it today; this records a dated observation, not a money movement.</Text>{!review&&<Group><Button variant="light" size="xs" disabled={!eligible.length} onClick={()=>setConfirmed(eligible.map(r=>r.key))}>Confirm all unchanged known balances</Button><Button variant="subtle" size="xs" disabled={!confirmed.length} onClick={()=>setConfirmed([])}>Clear confirmations</Button></Group>}{rows.map(r=><div className="quick-balance-row" key={r.key}><div><Text fw={550} size="sm">{r.record.name}</Text><Text size="xs" c="dimmed">{r.blocked??(balanceDate(r)?"Recorded "+balanceDate(r):"Not recorded")}</Text></div><div>{r.blocked?"Review separately":value(balanceValue(r))}</div>{review?<Text>{draft[r.key]||(confirmed.includes(r.key)?"Confirm unchanged today":"Leave unchanged")}</Text>:<Stack gap={4}><TextInput aria-label={"New balance for "+r.record.name} placeholder="No change" inputMode="decimal" disabled={!!r.blocked} value={draft[r.key]??""} onChange={e=>{const v=e.currentTarget.value;setDraft(x=>({...x,[r.key]:v}));setConfirmed(old=>old.filter(k=>k!==r.key));}}/>{canConfirmBalance(r,date)&&!draft[r.key]?.trim()&&<Checkbox size="xs" label={"Confirm unchanged "+r.record.name} checked={confirmed.includes(r.key)} onChange={e=>{const checked=e.currentTarget.checked;setConfirmed(old=>checked?[...new Set([...old,r.key])]:old.filter(k=>k!==r.key));}}/>}</Stack>}</div>)}</>}
   <Title order={3} size="h5">Income and expenses</Title><Text size="xs" c="dimmed">Use take-home income or gross income with separately entered tax, never both. Exclude investments and account transfers from living expenses. Detailed entries are read-only here. Enter known zero for tax and loan payments if neither applies, to calculate surplus.</Text>
   <Button variant="subtle" aria-expanded={extra} onClick={()=>setExtra(x=>!x)}>{extra?"Hide tax and loan payments":"Add tax and loan payments (optional)"}</Button>
   {flowKinds.filter(k=>extra||k==="income"||k==="expense"||!!flow[k]).map(k=><div className="quick-balance-row" key={k}><Text fw={550} size="sm">{flowLabels[k]}</Text><div>{value(flows[k].value)}</div>{review?<Text>{flow[k]||"Unchanged"}</Text>:<TextInput aria-label={flowLabels[k]+" total (₹)"} inputMode="decimal" placeholder={flows[k].editable?"No change":"Detailed records"} disabled={!flows[k].editable} value={flow[k]??""} onChange={e=>{const v=e.currentTarget.value;setFlow(x=>({...x,[k]:v}));}}/>}</div>)}
+  <details open={expenseParts.length?true:undefined}><summary>Living expense categories (optional)</summary><Stack gap="xs" mt="xs">
+  <Text size="xs" c="dimmed">Use categories instead of a single living expenses total, not in addition to it. When a total exists, the breakdown must match it or the new total you explicitly enter.</Text>
+  {!flows.expense.editable?<>{flows.expense.rows.filter(r=>r.date<=date).map(r=><Group key={r.id} justify="space-between"><Text size="sm">{r.category}</Text><Money value={r.amount}/></Group>)}<Text size="xs">Edit detailed records in Income & expenses.</Text></>:<>
+  {expenseParts.map((part,i)=><Group key={i} align="end" wrap="wrap"><TextInput label={"Expense category "+(i+1)} value={part.category} disabled={review} onChange={e=>{const category=e.currentTarget.value;setExpenseParts(old=>old.map((p,j)=>i===j?{...p,category}:p));}}/><TextInput label={"Category amount "+(i+1)+" (₹)"} inputMode="decimal" value={part.raw} disabled={review} onChange={e=>{const raw=e.currentTarget.value;setExpenseParts(old=>old.map((p,j)=>i===j?{...p,raw}:p));}}/>{!review&&<Button variant="subtle" onClick={()=>setExpenseParts(old=>old.filter((_,j)=>i!==j))}>Remove category {i+1}</Button>}</Group>)}
+  {!review&&<Button variant="light" disabled={expenseParts.length>=20} onClick={()=>setExpenseParts(old=>[...old,{category:"",raw:""}])}>Add expense category</Button>}
+  {review&&expenseParts.length>0&&<Text size="sm">Save these category records instead of the existing monthly total.</Text>}</>}
+  </Stack></details>
   <Button variant="subtle" disabled={busy} onClick={onFlows}>Open detailed income & expenses</Button>
   {review?<><Button loading={busy} onClick={()=>void save()}>Confirm and save</Button><Button variant="subtle" disabled={busy} onClick={()=>setReview(false)}>Edit amounts</Button></>:<Button disabled={!dirty} onClick={preview}>Review changes</Button>}
   <Button variant="subtle" disabled={busy} onClick={close}>Cancel</Button>

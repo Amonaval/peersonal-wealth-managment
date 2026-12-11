@@ -63,7 +63,7 @@ export function FirstValue({classes,onExit}:{classes:AssetClassDef[];onExit:()=>
       <Group gap="xs"><img src="/icon.svg" width={36} height={36} alt="" aria-hidden="true"/><Title order={1} size="h3" aria-label="Swadhan">swadhan.</Title></Group>
       <Group gap={5}><ShieldCheck size={16}/><Text size="xs" c="dimmed">Private & local</Text></Group>
     </Group>
-    <AppUpdate/>
+    <AppUpdate canReload={()=>!busy&&(!Object.values(amounts).some(v=>v.trim())||window.confirm("Discard unsaved starting amounts?"))}/>
     {mode==="welcome"?<Card withBorder className="first-run-card" padding="xl" radius="lg">
       <Stack gap="lg">
         <ThemeIcon size={52} radius="lg" variant="light" color="teal"><PiggyBank size={29} strokeWidth={1.6}/></ThemeIcon>

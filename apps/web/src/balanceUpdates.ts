@@ -6,11 +6,13 @@ import { assertWealthRange, wealthTables } from "./wealth";
 export type BalanceRow =
   | {key:string;kind:"asset";record:Asset;mark:Valuation|null;blocked:string|null;canSplit:boolean}
   | {key:string;kind:"liability";record:Liability;blocked:string|null;canSplit:false};
-export type BalanceChange={row:BalanceRow;value:Paise};
+export type BalanceChange={row:BalanceRow;value:Paise;confirmUnchanged?:boolean};
 export type SplitPart={name:string;value:Paise};
 
 function localDate(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
 export function balanceValue(row:BalanceRow):Paise|null{return row.kind==="asset"?row.mark?.value??null:row.record.outstanding;}
+export function balanceDate(row:BalanceRow){return row.kind==="asset"?row.mark?.asOf??null:row.record.asOf;}
+export function canConfirmBalance(row:BalanceRow,date:string){const observed=balanceDate(row);return !row.blocked&&balanceValue(row)!==null&&observed!==null&&observed<date;}
 function validateDate(date:string){if(!isInvestmentDate(date)||date!==localDate())throw new Error("The date changed. Reopen balance updates before saving.");}
 function validateValue(value:Paise){if(!Number.isSafeInteger(value)||value<0)throw new Error("Enter a valid non-negative amount.");}
 const tables=(db:WealthDb)=>[db.assets,db.assetClasses,db.valuations,db.liabilities,db.portfolioLinks,db.ownerships,db.transactions];
@@ -49,15 +51,18 @@ async function inspect(db:WealthDb,date:string):Promise<BalanceRow[]> {
 export function readBalanceRows(db:WealthDb,date:string){return db.transaction("r",tables(db),()=>inspect(db,date));}
 
 /** Blank is unchanged; zero is explicit. No per-keystroke writes. */
-export function prepareBalanceChanges(rows:BalanceRow[],draft:Record<string,string>):BalanceChange[]{
+export function prepareBalanceChanges(rows:BalanceRow[],draft:Record<string,string>,confirmed:readonly string[]=[],date=localDate()):BalanceChange[]{
+  const selected=new Set(confirmed);
+  if(selected.size!==confirmed.length||confirmed.some(key=>!rows.some(row=>row.key===key)))throw new Error("Invalid balance confirmation.");
   const changes:BalanceChange[]=[];
   for(const row of rows){
     const raw=draft[row.key]?.trim();
-    if(!raw)continue;
+    if(!raw&&!selected.has(row.key))continue;
     if(row.blocked)throw new Error(row.record.name+": "+row.blocked);
-    const value=parseRupeesString(raw);
+    const value=raw?parseRupeesString(raw):balanceValue(row);
     if(value===null||value<0)throw new Error("Check amount for "+row.record.name+".");
     if(value!==balanceValue(row))changes.push({row,value});
+    else if(selected.has(row.key)){if(!canConfirmBalance(row,date))throw new Error("Balance is not eligible for a dated confirmation.");changes.push({row,value,confirmUnchanged:true});}
   }
   return changes;
 }
@@ -89,9 +94,11 @@ export async function applyBalanceChanges(db:WealthDb,date:string,changes:Balanc
     const repos=createRepos(db);
     let count=0;
     for(const c of changes){
-      if(balanceValue(c.row)===c.value)continue;
-      if(c.row.kind==="asset")await appendMark(db,c.row.record.id,c.value,date,"quick balance update");
-      else await repos.liabilities.update(c.row.record.id,{outstanding:c.value,asOf:date,source:"quick balance update"},c.row.record.version);
+      if(balanceValue(c.row)===c.value&&!c.confirmUnchanged)continue;
+      if(c.confirmUnchanged&&(!canConfirmBalance(c.row,date)||balanceValue(c.row)!==c.value))throw new Error("Invalid unchanged balance confirmation.");
+      const source=c.confirmUnchanged?"monthly review confirmation":"quick balance update";
+      if(c.row.kind==="asset")await appendMark(db,c.row.record.id,c.value,date,source,c.confirmUnchanged?c.row.mark?.kind??"manual":"manual");
+      else await repos.liabilities.update(c.row.record.id,{outstanding:c.value,asOf:date,source},c.row.record);
       count++;
     }
     await assertWealthRange(db,date);

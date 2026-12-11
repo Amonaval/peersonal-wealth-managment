@@ -1,6 +1,6 @@
 import { Button, Drawer, Group, Alert } from "@mantine/core";
 import { Plus } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { formatRupeesDecimal, parseRupeesString, type Asset, type Liability, type Liquidity, type LiabilityKind, type ValuationKind, type Paise } from "@wealth/domain";
 import { Card, Field, Money } from "@wealth/ui";
@@ -29,12 +29,12 @@ function dateOf(f: FormData, key = "asOf") {
 const kinds: [LiabilityKind,string][] = [["home_loan","Home loan"],["vehicle_loan","Vehicle loan"],["personal_loan","Personal loan"],["credit_card","Credit card"],["education_loan","Education loan"],["other","Other"]];
 const moneyInput = (v?: Paise | null) => v == null ? "" : formatRupeesDecimal(v);
 
-export function Registry({onImport}:{onImport?:()=>void}={}) {
+export function Registry({onImport,createOnly,onCreateDone,onCreateBusy}:{onImport?:()=>void;createOnly?:"asset"|"liability";onCreateDone?:(saved:boolean)=>void;onCreateBusy?:(busy:boolean)=>void}={}) {
   const data = useLiveQuery(wealthData);
-  const [assetOpen,setAssetOpen]=useState(false);
+  const [assetOpen,setAssetOpen]=useState(createOnly==="asset");
   const [newClass,setNewClass]=useState("");
   const [separateBalance,setSeparateBalance]=useState<string|null>(null);
-  const [liabilityOpen,setLiabilityOpen]=useState(false);
+  const [liabilityOpen,setLiabilityOpen]=useState(createOnly==="liability");
   const [assetEdit, setAssetEdit] = useState<Asset | null>(null);
   const [liabilityEdit, setLiabilityEdit] = useState<Liability | null>(null);
   const [historyId, setHistoryId] = useState("");
@@ -44,6 +44,7 @@ export function Registry({onImport}:{onImport?:()=>void}={}) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
+  useEffect(()=>{onCreateBusy?.(busy);return()=>onCreateBusy?.(false);},[busy,onCreateBusy]);
   if (!data) return <p>Loading…</p>;
   const classes = data.classes.filter(c => !c.deletedAt && c.countsTowardsNetWorth);
   const startingOverlaps = startingBalanceOverlaps(data.assets, data.classes, newClass || classes[0]?.key || "");
@@ -84,7 +85,7 @@ export function Registry({onImport}:{onImport?:()=>void}={}) {
         }
         await assertWealthRange();
       });
-      setAssetEdit(null);setAssetOpen(false);form.reset();
+      setAssetEdit(null);setAssetOpen(false);form.reset();if(createOnly)onCreateDone?.(true);
     },assetEdit ? "Asset updated." : "Asset and valuation saved.");
   }
   async function saveLiability(e: FormEvent<HTMLFormElement>) {
@@ -99,7 +100,7 @@ export function Registry({onImport}:{onImport?:()=>void}={}) {
         else await repos.liabilities.create(fields);
         await assertWealthRange();
       });
-      setLiabilityEdit(null);setLiabilityOpen(false);form.reset();
+      setLiabilityEdit(null);setLiabilityOpen(false);form.reset();if(createOnly)onCreateDone?.(true);
     },"Liability saved.");
   }
   async function addValuation(e: FormEvent<HTMLFormElement>) {
@@ -125,15 +126,11 @@ export function Registry({onImport}:{onImport?:()=>void}={}) {
       await repos.assetClasses.create({key,name,builtIn:false,valuationMethod:"manual",countsTowardsNetWorth:true});form.reset();
     },"Custom category created.");
   }
-  return <>
-    <Group justify="space-between" mb="sm"><h2>Assets &amp; liabilities</h2><Group gap="xs"><QuickBalancesButton variant="light"/>{onImport&&<Button variant="subtle" onClick={onImport}>Import Excel</Button>}<Button variant="default" onClick={()=>{setLiabilityEdit(null);setError("");setLiabilityOpen(true);}}>Add liability</Button><Button leftSection={<Plus size={16}/>} onClick={()=>{setAssetEdit(null);setNewClass(classes[0]?.key??"");setSeparateBalance(null);setError("");setAssetOpen(true);}}>Add asset</Button></Group></Group>
-    <p className="muted">Use positive balances. Updating a valuation records a new dated observation; it does not erase history.</p>
-    {msg && <p role="status">{msg}</p>}{error && <p role="alert" style={{color:"var(--danger)"}}>{error}</p>}
-    <Drawer opened={assetOpen} onClose={()=>{if(!busy){setAssetOpen(false);setAssetEdit(null);}}} position="right" size="lg" title={assetEdit?"Edit asset":"Add asset"}><p className="muted">Record the asset details and its dated valuation.</p>{error&&<Alert color="red" mb="md">{error}</Alert>}
+  const assetDrawer=<Drawer opened={assetOpen} onClose={()=>{if(!busy){setAssetOpen(false);setAssetEdit(null);if(createOnly)onCreateDone?.(false);}}} position="right" size="lg" title={assetEdit?"Edit asset":"Add asset"}><p className="muted">Record the asset details and its dated valuation.</p>{error&&<Alert color="red" mb="md">{error}</Alert>}
       <form key={assetEdit?.id ?? "new"} aria-label={assetEdit ? "Edit asset" : "Add asset"} onSubmit={saveAsset}>
         <div className="form-grid">
           <Field label="Name"><input required name="name" aria-label="Asset name" defaultValue={assetEdit?.name}/></Field>
-          <Field label="Class"><select name="classKey" aria-label="Asset class" defaultValue={assetEdit?.classKey??newClass} onChange={e=>{setNewClass(e.currentTarget.value);setSeparateBalance(null);}}>{classes.map(c=><option key={c.key} value={c.key}>{c.name}</option>)}</select></Field>
+          <Field label="Class"><select name="classKey" aria-label="Asset class" defaultValue={assetEdit?.classKey||newClass||classes[0]?.key||""} onChange={e=>{setNewClass(e.currentTarget.value);setSeparateBalance(null);}}>{classes.map(c=><option key={c.key} value={c.key}>{c.name}</option>)}</select></Field>
           <Field label="Liquidity"><select name="liquidity" defaultValue={assetEdit?.liquidity ?? "liquid"}><option value="liquid">Liquid</option><option value="semi_liquid">Semi-liquid</option><option value="illiquid">Illiquid</option></select></Field>
           <Field label="Acquired on (optional)"><input name="acquisitionDate" type="date" max={today()} defaultValue={assetEdit?.acquisitionDate ?? ""}/></Field>
           <Field label="Acquisition cost (₹, optional)"><input name="cost" inputMode="decimal" defaultValue={moneyInput(assetEdit?.acquisitionCost)}/></Field>
@@ -144,7 +141,19 @@ export function Registry({onImport}:{onImport?:()=>void}={}) {
         {!assetEdit&&startingOverlaps.length>0&&<Alert color="yellow" title="Review possible overlap" my="sm"><p>An aggregate balance may already include this asset: {startingOverlaps.map(a=>a.name).join(", ")}. If it does, close this form and use Update balances → Split starting balance (when eligible), or review the original amount. Nothing is deducted automatically.</p><label><input type="checkbox" checked={separateBalance===recordState(startingOverlaps)} onChange={e=>setSeparateBalance(e.currentTarget.checked?recordState(startingOverlaps):null)}/> This is separate money, not included in the starting balances</label></Alert>}
         <div className="form-actions"><button disabled={busy} className="btn" type="submit">{assetEdit ? "Save asset" : "Add asset"}</button>{assetEdit && <button type="button" className="btn secondary" onClick={()=>{setAssetEdit(null);setAssetOpen(false);}}>Cancel edit</button>}</div>
       </form>
-    </Drawer>
+    </Drawer>;
+  const liabilityDrawer=<Drawer opened={liabilityOpen} onClose={()=>{if(!busy){setLiabilityOpen(false);setLiabilityEdit(null);if(createOnly)onCreateDone?.(false);}}} position="right" size="lg" title={liabilityEdit?"Edit liability":"Add liability"}>{error&&<Alert color="red" mb="md">{error}</Alert>}
+      <form key={liabilityEdit?.id??"new"} aria-label={liabilityEdit?"Edit liability":"Add liability"} onSubmit={saveLiability}>
+        <div className="form-grid"><Field label="Name"><input name="name" required aria-label="Liability name" defaultValue={liabilityEdit?.name}/></Field><Field label="Type"><select name="kind" defaultValue={liabilityEdit?.kind??"other"}>{kinds.map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></Field><Field label="Outstanding (₹)"><input name="outstanding" required inputMode="decimal" aria-label="Outstanding amount" defaultValue={moneyInput(liabilityEdit?.outstanding)}/></Field><Field label="As of"><input name="asOf" required type="date" max={today()} aria-label="Liability date" defaultValue={liabilityEdit?.asOf??today()}/></Field><Field label="Annual interest (%)"><input name="rate" type="number" min="0" max="100" step="any" defaultValue={liabilityEdit?.annualRatePct??""}/></Field><Field label="Source"><input name="source" required defaultValue={liabilityEdit?.source??"user"}/></Field><Field label="Notes"><input name="notes" defaultValue={liabilityEdit?.notes??""}/></Field></div>
+        <div className="form-actions"><button className="btn" disabled={busy}>{liabilityEdit?"Save liability":"Add liability"}</button>{liabilityEdit && <button type="button" className="btn secondary" onClick={()=>{setLiabilityEdit(null);setLiabilityOpen(false);}}>Cancel edit</button>}</div>
+      </form>
+    </Drawer>;
+  if(createOnly)return createOnly==="asset"?assetDrawer:liabilityDrawer;
+  return <>
+    <Group justify="space-between" mb="sm"><h2>Assets &amp; liabilities</h2><Group gap="xs"><QuickBalancesButton variant="light"/>{onImport&&<Button variant="subtle" onClick={onImport}>Import Excel</Button>}<Button variant="default" onClick={()=>{setLiabilityEdit(null);setError("");setLiabilityOpen(true);}}>Add liability</Button><Button leftSection={<Plus size={16}/>} onClick={()=>{setAssetEdit(null);setNewClass(classes[0]?.key??"");setSeparateBalance(null);setError("");setAssetOpen(true);}}>Add asset</Button></Group></Group>
+    <p className="muted">Use positive balances. Updating a valuation records a new dated observation; it does not erase history.</p>
+    {msg && <p role="status">{msg}</p>}{error && <p role="alert" style={{color:"var(--danger)"}}>{error}</p>}
+    {assetDrawer}
     <Card title="Asset registry">
       <div className="row"><Field label="Search assets"><input value={search} onChange={e=>setSearch(e.target.value)} /></Field><Field label="Filter class"><select value={category} onChange={e=>setCategory(e.target.value)}><option value="">All categories</option>{classes.map(c=><option key={c.key} value={c.key}>{c.name}</option>)}</select></Field><label><input type="checkbox" checked={archived} onChange={e=>setArchived(e.target.checked)}/> Show archived</label></div>
       <div className="table-scroll"><table><thead><tr><th>Name</th><th>Class</th><th>Value</th><th>As of</th><th>Actions</th></tr></thead><tbody>
@@ -161,12 +170,7 @@ export function Registry({onImport}:{onImport?:()=>void}={}) {
       <div className="table-scroll"><table><thead><tr><th>Date</th><th>Value</th><th>Kind</th><th>Source</th></tr></thead><tbody>{history.map(v=><tr key={v.id}><td>{v.asOf}</td><td><Money value={v.value}/></td><td>{v.kind}</td><td>{v.source}</td></tr>)}</tbody></table></div><button className="btn secondary" onClick={()=>setHistoryId("")}>Close history</button>
     </Drawer>
     <Card title="Custom categories"><form className="row" onSubmit={addClass}><Field label="Category name"><input name="name" required/></Field><button className="btn" disabled={busy}>Add category</button></form></Card>
-    <Drawer opened={liabilityOpen} onClose={()=>{if(!busy){setLiabilityOpen(false);setLiabilityEdit(null);}}} position="right" size="lg" title={liabilityEdit?"Edit liability":"Add liability"}>{error&&<Alert color="red" mb="md">{error}</Alert>}
-      <form key={liabilityEdit?.id??"new"} aria-label={liabilityEdit?"Edit liability":"Add liability"} onSubmit={saveLiability}>
-        <div className="form-grid"><Field label="Name"><input name="name" required aria-label="Liability name" defaultValue={liabilityEdit?.name}/></Field><Field label="Type"><select name="kind" defaultValue={liabilityEdit?.kind??"other"}>{kinds.map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></Field><Field label="Outstanding (₹)"><input name="outstanding" required inputMode="decimal" aria-label="Outstanding amount" defaultValue={moneyInput(liabilityEdit?.outstanding)}/></Field><Field label="As of"><input name="asOf" required type="date" max={today()} aria-label="Liability date" defaultValue={liabilityEdit?.asOf??today()}/></Field><Field label="Annual interest (%)"><input name="rate" type="number" min="0" max="100" step="any" defaultValue={liabilityEdit?.annualRatePct??""}/></Field><Field label="Source"><input name="source" required defaultValue={liabilityEdit?.source??"user"}/></Field><Field label="Notes"><input name="notes" defaultValue={liabilityEdit?.notes??""}/></Field></div>
-        <div className="form-actions"><button className="btn" disabled={busy}>{liabilityEdit?"Save liability":"Add liability"}</button>{liabilityEdit && <button type="button" className="btn secondary" onClick={()=>{setLiabilityEdit(null);setLiabilityOpen(false);}}>Cancel edit</button>}</div>
-      </form>
-    </Drawer>
+    {liabilityDrawer}
     <Card title="Liabilities"><div className="table-scroll"><table><thead><tr><th>Name</th><th>Type</th><th>Outstanding</th><th>As of</th><th>Actions</th></tr></thead><tbody>{data.liabilities.filter(l=>archived||!l.deletedAt).map(l=><tr key={l.id}><td>{l.name}{l.deletedAt?" (archived)":""}</td><td>{kinds.find(([k])=>k===l.kind)?.[1]}</td><td><Money value={l.outstanding}/></td><td>{l.asOf}</td><td><div className="form-actions">{!l.deletedAt&&<QuickBalancesButton label={"Update balance for "+l.name} singleKey={"liability:"+l.id} variant="subtle"/>}{!l.deletedAt && <button className="btn secondary" disabled={busy} onClick={()=>{setLiabilityEdit(l);setError("");setLiabilityOpen(true);}} aria-label={"Edit "+l.name}>Edit</button>}<button className="btn secondary" disabled={busy} onClick={()=>void run(async()=>{await db.transaction("rw", wealthTables(db), async()=>{if(l.deletedAt){await repos.liabilities.restore(l.id,l);await assertWealthRange();}else await repos.liabilities.remove(l.id,l);});if(liabilityEdit?.id===l.id)setLiabilityEdit(null);},l.deletedAt?"Liability restored.":"Liability archived.")} aria-label={(l.deletedAt?"Restore ":"Archive ")+l.name}>{l.deletedAt?"Restore":"Archive"}</button></div></td></tr>)}</tbody></table></div>
     </Card>
   </>;
