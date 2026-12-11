@@ -261,14 +261,18 @@ export async function inspectBackup(json: string): Promise<{ envelope: BackupEnv
   const historicalShape=RecordShape.extend({month:z.string().refine(m=>/^\d{4}-\d{2}$/.test(m)&&isInvestmentDate(m+"-01")),subjectKey:nonempty,name:nonempty,kind:z.enum(["asset","liability","category"]),classKey:nonempty.optional(),value:nonnegative,supersedesId:nonempty.optional()});
   const historical=parseRows(historicalShape,full.monthlyObservations,"monthly observation");
   const historicalIds=new Map(historical.map(r=>[r.id,r]));
-  const successors=new Set<string>(),roots=new Set<string>();
+  const successors=new Map<string,string>(),roots=new Map<string,string>();
   for(const r of historical){
-    const key=r.month+":"+r.subjectKey;
+    const key=JSON.stringify([r.month,r.subjectKey]);
     if(r.deletedAt||!Number.isSafeInteger(r.value)||!r.subjectKey.startsWith(r.kind+":")||r.subjectKey===r.kind+":"||(r.kind==="liability"?r.classKey!==undefined:!r.classKey)||r.kind==="category"&&r.subjectKey!=="category:"+r.classKey)throw new BackupError("invalid_format","Invalid historical balance observation.");
-    if(r.supersedesId){const p=historicalIds.get(r.supersedesId);if(!p||p.month!==r.month||p.subjectKey!==r.subjectKey||p.kind!==r.kind||p.classKey!==r.classKey||successors.has(p.id))throw new BackupError("invalid_format","Invalid historical revision chain.");successors.add(p.id);
-      const visited=new Set([r.id]);let next=p;while(next){if(visited.has(next.id))throw new BackupError("invalid_format","Cyclic historical revision.");visited.add(next.id);if(!next.supersedesId)break;const ancestor=historicalIds.get(next.supersedesId);if(!ancestor)throw new BackupError("invalid_format","Missing historical revision.");next=ancestor;}
-    }else{if(roots.has(key))throw new BackupError("invalid_format","Duplicate historical balance root.");roots.add(key);}
+    if(r.supersedesId){const p=historicalIds.get(r.supersedesId);if(!p||p.month!==r.month||p.subjectKey!==r.subjectKey||p.kind!==r.kind||p.classKey!==r.classKey||successors.has(p.id))throw new BackupError("invalid_format","Invalid historical revision chain.");successors.set(p.id,r.id);
+    }else{if(roots.has(key))throw new BackupError("invalid_format","Duplicate historical balance root.");roots.set(key,r.id);}
   }
+  // Every reachable chain is linear: each row has at most one predecessor and one successor.
+  // A remaining row therefore belongs to a cycle. Count each revision once.
+  let reachable=0;
+  for(const root of roots.values())for(let id:string|undefined=root;id;id=successors.get(id))reachable++;
+  if(reachable!==historical.length)throw new BackupError("invalid_format","Cyclic historical revision.");
   const counts: Record<string, number> = {};
   for (const t of BACKUP_TABLES) counts[t] = full[t].length;
   return { envelope: { ...env, tables: full, checksum: await sha256Hex(stableStringify(full)), schemaVersion: DB_SCHEMA_VERSION }, summary: { schemaVersion: env.schemaVersion, createdAt: env.createdAt, counts } };
