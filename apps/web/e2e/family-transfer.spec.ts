@@ -19,6 +19,7 @@ test("family transfer restores each saved table in a clean browser and re-export
   const historicalEdit = page.getByRole("textbox", { name: "Edit 2026-11 Cash & bank", exact: true });
   await historicalEdit.fill("301234.56");
   await historicalEdit.press("Enter");
+  await expect(historicalBank).toBeFocused();
   const income = page.getByRole("button", { name: "2026-11 Income, editable", exact: true });
   await income.press("F2");
   await page.getByRole("textbox", { name: "Edit 2026-11 Income", exact: true }).fill("160010.25");

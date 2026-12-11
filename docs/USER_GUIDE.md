@@ -95,3 +95,7 @@ In Monthly Wealth Book, choose Copy month, select source and destination, review
 ## BRAND01 — Swadhan identity
 
 Open the welcome screen or Home and check the Swadhan name, app icon and browser title. Open **More → Guide & What's new → About Swadhan** for the alpha version and browser-local storage limitations. Try the Playground, then exit to your personal workspace. Rebranding does not migrate the database; use the same website origin and browser profile to retain records. Existing installed PWA identity may update on a later browser/manifest refresh. See [BRAND01 mission](missions/BRAND01_SWADHAN.md).
+
+## SEC01A — Financial integrity and rejected saves
+
+Normal entry and review are unchanged. If a save would overflow the supported household total or the reviewed record is stale, the app rejects it rather than partially saving. Reopen stale forms, review the newer values and retry. For testing only, use a clean synthetic browser profile: add a cash asset worth ₹90071992547409.91, then try another asset worth ₹0.01. Expect a combined-balance error; close the form and reload, then confirm only the first asset exists. Never enter these amounts in real records. Check ordinary asset/loan updates and archive/restore in the Playground. See [SEC01A mission](missions/SEC01A_FINANCIAL_INTEGRITY.md).

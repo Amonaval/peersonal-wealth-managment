@@ -40,3 +40,29 @@ test("edit asset, append valuation, snapshot, archive and restore", async ({page
   await page.getByRole("button",{name:"Restore Edited asset"}).click();
   await expect(page.getByRole("cell",{name:"Edited asset",exact:true})).toBeVisible();
 });
+
+
+test("registry rejects combined overflow and preserves committed balances", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Skip for now", exact: true }).click();
+  await navigate(page, "Assets & liabilities");
+  const add = async (name: string, value: string) => {
+    await page.getByRole("button", { name: "Add asset", exact: true }).click();
+    const form = page.getByRole("form", { name: "Add asset" });
+    await form.getByLabel("Asset name").fill(name);
+    await form.getByLabel("Current value").fill(value);
+    await form.getByRole("button", { name: "Add asset" }).click();
+  };
+  await add("Maximum supported balance", "90071992547409.91");
+  await expect(page.getByRole("cell", { name: "Maximum supported balance", exact: true })).toBeVisible();
+  await expect(page.getByRole("form", { name: "Add asset" })).toBeHidden();
+  await add("Overflow balance", "0.01");
+  await expect(page.getByRole("dialog").getByText(/combined household balances exceed/i)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("form", { name: "Add asset" })).toBeHidden();
+  await expect(page.getByRole("cell", { name: "Overflow balance", exact: true })).toHaveCount(0);
+  await page.reload();
+  await navigate(page, "Assets & liabilities");
+  await expect(page.getByRole("cell", { name: "Maximum supported balance", exact: true })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Overflow balance", exact: true })).toHaveCount(0);
+});

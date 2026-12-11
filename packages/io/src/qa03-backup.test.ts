@@ -101,3 +101,51 @@ it("round-trips frozen profile shares, explicit zero and revised historical bala
     await target.delete();
   }
 });
+
+
+it("rejects aggregate overflow in current and historical balances before restore", async () => {
+  const source = new WealthDb("sec01a-overflow-source");
+  const target = new WealthDb("sec01a-overflow-target");
+  try {
+    await seedDefaults(source);
+    await seedDefaults(target);
+    const repos = createRepos(source);
+    const a = await repos.assets.create({ name: "Large", classKey: "cash", currency: "INR", liquidity: "liquid", tags: [] });
+    const b = await repos.assets.create({ name: "Small", classKey: "cash", currency: "INR", liquidity: "liquid", tags: [] });
+    await repos.valuations.create({ assetId: a.id, value: paise(Number.MAX_SAFE_INTEGER), asOf: "2020-01-01", kind: "manual", source: "test" });
+    const env = await createBackup(source);
+    await restoreBackup(target, JSON.stringify(env));
+    const before = await readRestoreBaseline(target);
+    await repos.valuations.create({ assetId: b.id, value: paise(1), asOf: "2020-01-01", kind: "manual", source: "test" });
+    await expect(restoreBackup(target, JSON.stringify(await createBackup(source)), before)).rejects.toThrow(/supported amount range/);
+    expect(await readRestoreBaseline(target)).toBe(before);
+    const meta = { version: 1, createdAt: "2020-01-01T00:00:00Z", updatedAt: "2020-01-01T00:00:00Z", deletedAt: null };
+    const rows = [
+      { ...meta, id: "cash", month: "2020-01", subjectKey: "category:cash", name: "Cash", kind: "category", classKey: "cash", value: Number.MAX_SAFE_INTEGER },
+      { ...meta, id: "fd", month: "2020-01", subjectKey: "category:fixed_deposit", name: "FD", kind: "category", classKey: "fixed_deposit", value: 1 },
+    ];
+    await expect(restoreBackup(target, await signed(env, { ...env.tables, monthlyObservations: rows }), before)).rejects.toThrow(/historical wealth/);
+    expect(await readRestoreBaseline(target)).toBe(before);
+  } finally {
+    await source.delete();
+    await target.delete();
+  }
+});
+
+it("rejects reviewed stale archive and restore versions without changing the record", async () => {
+  const db = new WealthDb("sec01a-stale-archive");
+  try {
+    await seedDefaults(db);
+    const repo = createRepos(db).assets;
+    const original = await repo.create({ name: "Original", classKey: "cash", currency: "INR", liquidity: "liquid", tags: [] });
+    const edited = await repo.update(original.id, { name: "Edited" }, original.version);
+    await expect(repo.remove(original.id, original.version)).rejects.toThrow(/version conflict/i);
+    expect(await repo.get(original.id)).toEqual(edited);
+    await repo.remove(edited.id, edited.version);
+    const archived = (await repo.get(edited.id))!;
+    await expect(repo.restore(edited.id, edited.version)).rejects.toThrow(/version conflict/i);
+    expect(await repo.get(edited.id)).toEqual(archived);
+    await repo.restore(archived.id, archived.version);
+    expect((await repo.get(archived.id))?.deletedAt).toBeNull();
+  } finally { await db.delete(); }
+});

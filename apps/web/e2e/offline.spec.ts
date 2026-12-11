@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test("works with the network disabled after first load (PWA offline + persistence)", async ({ page, context }) => {
   await page.goto("/");
  await page.getByRole("button",{name:"Skip for now",exact:true}).click();
-  await expect(page.getByRole("heading", { name: "Wealth OS" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Swadhan" })).toBeVisible();
 
   // wait until the service worker controls the page (app shell is precached)
   await page.evaluate(async () => {
@@ -15,7 +15,7 @@ test("works with the network disabled after first load (PWA offline + persistenc
 
   await context.setOffline(true);
   await page.reload(); // must load from the cache
-  await expect(page.getByRole("heading", { name: "Wealth OS" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Swadhan" })).toBeVisible();
 
   await navigate(page,"Assets & liabilities");
   await page.getByRole("button",{name:"Add asset",exact:true}).click();

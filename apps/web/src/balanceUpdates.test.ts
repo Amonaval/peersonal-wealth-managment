@@ -58,7 +58,7 @@ it("rolls back individually valid amounts that exceed the household paise limit 
  const rows=await readBalanceRows(db,date);
  const before=await db.valuations.toArray();
  const updates=prepareBalanceChanges(rows,{["asset:"+a.id]:"90071992547409.91",["liability:"+b.id]:"0"});
- await expect(applyBalanceChanges(db,date,updates)).rejects.toThrow(/supported household total/);
+ await expect(applyBalanceChanges(db,date,updates)).rejects.toThrow(/supported amount range/);
  expect(await db.valuations.toArray()).toEqual(before);
  expect(await db.liabilities.get(b.id)).toEqual(b);
 });

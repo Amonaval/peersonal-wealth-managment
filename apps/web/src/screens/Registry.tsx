@@ -6,7 +6,7 @@ import { formatRupeesDecimal, parseRupeesString, type Asset, type Liability, typ
 import { Card, Field, Money } from "@wealth/ui";
 import { db, repos } from "../db";
 import { QuickBalancesButton } from "../components/QuickBalances";
-import { today, wealthData } from "../wealth";
+import { today, wealthData, wealthTables, assertWealthRange } from "../wealth";
 
 function amount(raw: FormDataEntryValue | null, required = true): Paise | null {
   if (!required && !String(raw ?? "").trim()) return null;
@@ -57,7 +57,7 @@ export function Registry({onImport}:{onImport?:()=>void}={}) {
       const classKey = String(f.get("classKey"));
       const acquisitionDate = f.get("acquisitionDate") ? dateOf(f,"acquisitionDate") : null;
       const fields = {name:nameOf(f), classKey, liquidity:String(f.get("liquidity")) as Liquidity, acquisitionDate, acquisitionCost:amount(f.get("cost"),false), tags:String(f.get("tags")??"").split(",").map(t=>t.trim()).filter(Boolean), notes:String(f.get("notes")??"").trim() || null};
-      await db.transaction("rw", [db.assets,db.valuations,db.assetClasses,db.portfolioLinks], async () => {
+      await db.transaction("rw", wealthTables(db), async () => {
         const cls = await db.assetClasses.where("key").equals(classKey).first();
         if (!cls || cls.deletedAt || !cls.countsTowardsNetWorth) throw new Error("Choose an active investment asset class.");
         if (assetEdit) {
@@ -73,6 +73,7 @@ export function Registry({onImport}:{onImport?:()=>void}={}) {
           const a = await repos.assets.create({...fields,currency:"INR"});
           await repos.valuations.create({assetId:a.id,value:v,asOf,kind:"manual",source});
         }
+        await assertWealthRange();
       });
       setAssetEdit(null);setAssetOpen(false);form.reset();
     },assetEdit ? "Asset updated." : "Asset and valuation saved.");
@@ -84,8 +85,11 @@ export function Registry({onImport}:{onImport?:()=>void}={}) {
       const rate=raw.trim() ? Number(raw) : null;
       if(rate !== null && (!Number.isFinite(rate) || rate < 0 || rate > 100)) throw new Error("Interest rate must be between 0 and 100.");
       const fields={name:nameOf(f),kind:String(f.get("kind")) as LiabilityKind,outstanding:amount(f.get("outstanding"))!,asOf:dateOf(f),annualRatePct:rate,source:nameOf(f,"source"),notes:String(f.get("notes")??"").trim()||null};
-      if(liabilityEdit) await repos.liabilities.update(liabilityEdit.id,fields,liabilityEdit.version);
-      else await repos.liabilities.create(fields);
+      await db.transaction("rw", wealthTables(db), async () => {
+        if(liabilityEdit) await repos.liabilities.update(liabilityEdit.id,fields,liabilityEdit.version);
+        else await repos.liabilities.create(fields);
+        await assertWealthRange();
+      });
       setLiabilityEdit(null);setLiabilityOpen(false);form.reset();
     },"Liability saved.");
   }
@@ -93,13 +97,14 @@ export function Registry({onImport}:{onImport?:()=>void}={}) {
     e.preventDefault();const form=e.currentTarget;const f=new FormData(form);
     await run(async()=>{
       const value=amount(f.get("value"))!, asOf=dateOf(f), source=nameOf(f,"source"), kind=String(f.get("kind")) as ValuationKind;
-      await db.transaction("rw",[db.assets,db.valuations,db.portfolioLinks],async()=>{
+      await db.transaction("rw",wealthTables(db),async()=>{
         const a=await db.assets.get(historyId);
         if(!a || a.deletedAt) throw new Error("Restore the asset before recording a valuation.");
         const link=await db.portfolioLinks.where("assetId").equals(a.id).first();
         if(link&&!link.deletedAt)throw new Error("Update this linked holding in Portfolio intelligence.");
         if(a.acquisitionDate && asOf<a.acquisitionDate) throw new Error("Valuation cannot precede acquisition.");
         await repos.valuations.create({assetId:historyId,value,asOf,source,kind});
+        await assertWealthRange();
       });form.reset();
     },"Valuation recorded; earlier values are retained.");
   }
@@ -136,7 +141,7 @@ export function Registry({onImport}:{onImport?:()=>void}={}) {
         {data.assets.filter(a=>(archived || !a.deletedAt) && (!category || a.classKey===category) && (a.name+" "+a.tags.join(" ")).toLowerCase().includes(search.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name)).map(a=>{
           const linked=data.portfolio.links.some(l=>!l.deletedAt&&l.assetId===a.id);
           const v=latest(a.id);
-          return <tr key={a.id}><td>{a.name}{a.deletedAt ? " (archived)" : ""}</td><td>{data.classes.find(c=>c.key===a.classKey)?.name ?? a.classKey}</td><td>{linked ? "Ledger linked" : v ? <Money value={v.value}/> : "Unvalued"}</td><td>{linked ? "See Portfolio intelligence" : v ? v.asOf+" ("+v.kind+")" : "—"}</td><td><div className="form-actions">{!a.deletedAt&&!linked&&<QuickBalancesButton label={"Update balance for "+a.name} singleKey={"asset:"+a.id} variant="subtle"/>}{!a.deletedAt && <button className="btn secondary" disabled={busy} onClick={()=>{setAssetEdit(a);setError("");setAssetOpen(true);}} aria-label={"Edit "+a.name}>Edit</button>}<button className="btn secondary" onClick={()=>setHistoryId(a.id)} aria-label={"Valuations for "+a.name}>Valuations</button><button disabled={busy} className="btn secondary" onClick={()=>void run(async()=>{if(a.deletedAt) await repos.assets.restore(a.id);else {await repos.assets.remove(a.id);if(assetEdit?.id===a.id)setAssetEdit(null);}},a.deletedAt?"Asset restored.":"Asset archived; history retained.")} aria-label={(a.deletedAt?"Restore ":"Archive ")+a.name}>{a.deletedAt?"Restore":"Archive"}</button></div></td></tr>;
+          return <tr key={a.id}><td>{a.name}{a.deletedAt ? " (archived)" : ""}</td><td>{data.classes.find(c=>c.key===a.classKey)?.name ?? a.classKey}</td><td>{linked ? "Ledger linked" : v ? <Money value={v.value}/> : "Unvalued"}</td><td>{linked ? "See Portfolio intelligence" : v ? v.asOf+" ("+v.kind+")" : "—"}</td><td><div className="form-actions">{!a.deletedAt&&!linked&&<QuickBalancesButton label={"Update balance for "+a.name} singleKey={"asset:"+a.id} variant="subtle"/>}{!a.deletedAt && <button className="btn secondary" disabled={busy} onClick={()=>{setAssetEdit(a);setError("");setAssetOpen(true);}} aria-label={"Edit "+a.name}>Edit</button>}<button className="btn secondary" onClick={()=>setHistoryId(a.id)} aria-label={"Valuations for "+a.name}>Valuations</button><button disabled={busy} className="btn secondary" onClick={()=>void run(async()=>{await db.transaction("rw", wealthTables(db), async()=>{if(a.deletedAt){await repos.assets.restore(a.id,a.version);await assertWealthRange();}else await repos.assets.remove(a.id,a.version);});if(assetEdit?.id===a.id)setAssetEdit(null);},a.deletedAt?"Asset restored.":"Asset archived; history retained.")} aria-label={(a.deletedAt?"Restore ":"Archive ")+a.name}>{a.deletedAt?"Restore":"Archive"}</button></div></td></tr>;
         })}
       </tbody></table></div>
       {data.assets.length===0 && <p className="muted">No assets yet.</p>}
@@ -152,7 +157,7 @@ export function Registry({onImport}:{onImport?:()=>void}={}) {
         <div className="form-actions"><button className="btn" disabled={busy}>{liabilityEdit?"Save liability":"Add liability"}</button>{liabilityEdit && <button type="button" className="btn secondary" onClick={()=>{setLiabilityEdit(null);setLiabilityOpen(false);}}>Cancel edit</button>}</div>
       </form>
     </Drawer>
-    <Card title="Liabilities"><div className="table-scroll"><table><thead><tr><th>Name</th><th>Type</th><th>Outstanding</th><th>As of</th><th>Actions</th></tr></thead><tbody>{data.liabilities.filter(l=>archived||!l.deletedAt).map(l=><tr key={l.id}><td>{l.name}{l.deletedAt?" (archived)":""}</td><td>{kinds.find(([k])=>k===l.kind)?.[1]}</td><td><Money value={l.outstanding}/></td><td>{l.asOf}</td><td><div className="form-actions">{!l.deletedAt&&<QuickBalancesButton label={"Update balance for "+l.name} singleKey={"liability:"+l.id} variant="subtle"/>}{!l.deletedAt && <button className="btn secondary" disabled={busy} onClick={()=>{setLiabilityEdit(l);setError("");setLiabilityOpen(true);}} aria-label={"Edit "+l.name}>Edit</button>}<button className="btn secondary" disabled={busy} onClick={()=>void run(async()=>{if(l.deletedAt)await repos.liabilities.restore(l.id);else {await repos.liabilities.remove(l.id);if(liabilityEdit?.id===l.id)setLiabilityEdit(null);}},l.deletedAt?"Liability restored.":"Liability archived.")} aria-label={(l.deletedAt?"Restore ":"Archive ")+l.name}>{l.deletedAt?"Restore":"Archive"}</button></div></td></tr>)}</tbody></table></div>
+    <Card title="Liabilities"><div className="table-scroll"><table><thead><tr><th>Name</th><th>Type</th><th>Outstanding</th><th>As of</th><th>Actions</th></tr></thead><tbody>{data.liabilities.filter(l=>archived||!l.deletedAt).map(l=><tr key={l.id}><td>{l.name}{l.deletedAt?" (archived)":""}</td><td>{kinds.find(([k])=>k===l.kind)?.[1]}</td><td><Money value={l.outstanding}/></td><td>{l.asOf}</td><td><div className="form-actions">{!l.deletedAt&&<QuickBalancesButton label={"Update balance for "+l.name} singleKey={"liability:"+l.id} variant="subtle"/>}{!l.deletedAt && <button className="btn secondary" disabled={busy} onClick={()=>{setLiabilityEdit(l);setError("");setLiabilityOpen(true);}} aria-label={"Edit "+l.name}>Edit</button>}<button className="btn secondary" disabled={busy} onClick={()=>void run(async()=>{await db.transaction("rw", wealthTables(db), async()=>{if(l.deletedAt){await repos.liabilities.restore(l.id,l.version);await assertWealthRange();}else await repos.liabilities.remove(l.id,l.version);});if(liabilityEdit?.id===l.id)setLiabilityEdit(null);},l.deletedAt?"Liability restored.":"Liability archived.")} aria-label={(l.deletedAt?"Restore ":"Archive ")+l.name}>{l.deletedAt?"Restore":"Archive"}</button></div></td></tr>)}</tbody></table></div>
     </Card>
   </>;
 }

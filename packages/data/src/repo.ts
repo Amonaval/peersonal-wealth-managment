@@ -60,18 +60,20 @@ export class Repo<T extends RecordMeta> {
   }
 
   /** Soft delete (tombstone). Data stays for audit/sync; use `restore` to undo. */
-  async remove(id: string): Promise<void> {
+  async remove(id: string, expectedVersion?: number): Promise<void> {
     await this.table.db.transaction("rw", this.table, async () => {
       const cur = await this.table.get(id);
+      if (expectedVersion !== undefined && cur?.version !== expectedVersion) throw new ConflictError(id, expectedVersion, cur?.version ?? 0);
       if (!cur || cur.deletedAt) return;
       const ts = this.clock.now().toISOString();
       await this.table.put({ ...cur, version: cur.version + 1, updatedAt: ts, deletedAt: ts });
     });
   }
 
-  async restore(id: string): Promise<void> {
+  async restore(id: string, expectedVersion?: number): Promise<void> {
     await this.table.db.transaction("rw", this.table, async () => {
       const cur = await this.table.get(id);
+      if (expectedVersion !== undefined && cur?.version !== expectedVersion) throw new ConflictError(id, expectedVersion, cur?.version ?? 0);
       if (!cur || !cur.deletedAt) return;
       await this.table.put({ ...cur, version: cur.version + 1, updatedAt: this.clock.now().toISOString(), deletedAt: null });
     });
