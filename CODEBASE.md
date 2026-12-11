@@ -27,7 +27,9 @@ ledger and read-only scenario planners. INR is the supported currency.
 | M05 | Actual cash flow, monthly plans, custom marginal tax, policies and protection estimates |
 | M06 | Phased FIRE, deferred capital, obligations, reserves, corpus inversion, stress and seeded risk |
 | QA02 | Dependency, runtime, financial, persistence, import, browser and documentation audit |
-| M07A | Contribution evidence, explicit link reconciliation and Overview calculation drawer; runtime gates pending |
+| M07A | Contribution evidence, explicit link reconciliation and Overview calculation drawer |
+| UX02A/B | Focused onboarding and consumer home; CI verified |
+| UX02C | Direct grouped navigation and reconciled interactive allocation explorer; runtime verification pending |
 
 See the [roadmap](docs/ROADMAP.md) for active UX priorities and frozen opportunities. Market
 feeds, cloud sync and comprehensive statutory data are deferred.
@@ -60,7 +62,8 @@ and [ESLint](eslint.config.js) enforce strict types and selected pure imports.
 ## Runtime entry points
 
 - [main.tsx](apps/web/src/main.tsx) initializes the local database and mounts Mantine.
-- [App.tsx](apps/web/src/App.tsx) gates first run before mounting the workspace; owns tabs, navigation, appearance, masking and What's New.
+- [App.tsx](apps/web/src/App.tsx) gates first run; owns Home / My Money / Explore / More, contextual destinations, lazy screens, appearance and masking.
+- [Overview.tsx](apps/web/src/screens/Overview.tsx) assembles the consumer home from counted wealth, recorded cash flow and real snapshots; masked home unmounts financial content.
 - [FirstValue.tsx](apps/web/src/screens/FirstValue.tsx) is the focused onboarding screen; [firstRun.ts](apps/web/src/firstRun.ts) checks workspace emptiness and saves confirmed starting balances atomically.
 - [AppUpdate.tsx](apps/web/src/components/AppUpdate.tsx) offers to apply a waiting worker.
 - [db.ts](apps/web/src/db.ts) creates and seeds the singleton database.
@@ -154,3 +157,8 @@ point. Follow the [knowledge-sync checklist](docs/codebase/10_EXTENSION_PLAYBOOK
 See [QA02 evidence](docs/audits/QA02_ENGINEERING_AUDIT.md) before claiming verification.
 
 M07A review hardening: the calculation drawer distinguishes pre-acquisition observations and ledger-derived closed-position zero, provides same-class household overlap hints without automatic deductions, and inspects unlinked positions on demand when no links are active. Runtime verification remains pending; see the M07A mission record.
+
+UX02C entry points: [allocation hierarchy](apps/web/src/allocationTree.ts),
+[allocation explorer](apps/web/src/components/AllocationExplorer.tsx), and
+[App shell](apps/web/src/App.tsx). UI grouping uses counted lines, not another
+financial calculation. See [mission](docs/missions/UX02C_VISUAL_WEALTH.md).
