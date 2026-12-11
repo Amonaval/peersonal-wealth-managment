@@ -54,8 +54,10 @@ export function prepareExpenseBreakdown(parts:ExpensePart[],existing:ReturnType<
  });
  if(new Set(result.map(p=>p.category.toLowerCase())).size!==result.length)throw new Error("Use distinct expense categories.");
  const sum=paise(Number(result.reduce((n,p)=>n+BigInt(p.amount),0n)));
- const target=explicitTotal?.trim()?parseRupeesString(explicitTotal):existing.value;
- if(target!==null&&target!==undefined&&sum!==target)throw new Error("Expense categories must add up to the reviewed living expenses total.");
+ const entered=Boolean(explicitTotal?.trim());
+ const target=entered?parseRupeesString(explicitTotal!):existing.value;
+ if(entered&&(target===null||target<0))throw new Error("Check living expenses total.");
+ if(target!==null&&sum!==target)throw new Error("Expense categories must add up to the reviewed living expenses total.");
  return result;
 }
 export async function saveMonthlyBook(date:string,rows:BalanceRow[],balanceDraft:Record<string,string>,originalFlows:CashFlowRecord[],flowDraft:Partial<Record<MonthlyKind,string>>,month=date.slice(0,7),confirmed:readonly string[]=[],expenseParts:ExpensePart[]=[]){

@@ -2,7 +2,7 @@ import { useState,useRef,useEffect,type MutableRefObject } from "react";
 import { Alert,Button,Checkbox,Group,Modal,Paper,SegmentedControl,Select,Stack,Text,TextInput,Title } from "@mantine/core";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Money } from "@wealth/ui";
-import { formatRupeesDecimal,paise,type Paise,type SnapshotScope } from "@wealth/domain";
+import { paise,type Paise,type SnapshotScope } from "@wealth/domain";
 import { balanceValue,balanceDate,canConfirmBalance,prepareBalanceChanges } from "../balanceUpdates";
 import { captureScope,captureSnapshot,today } from "../wealth";
 import { flowKinds,flowLabels,liveBook,monthlyHistory,monthFlows,prepareExpenseBreakdown,prepareMonthlyFlows,readMonthlyBook,saveMonthlyBook,type MonthlyData,type MonthlyKind,type ExpensePart } from "../monthlyBook";

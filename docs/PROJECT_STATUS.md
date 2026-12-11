@@ -1,5 +1,7 @@
 # Project status
 
+[SEC02](missions/SEC02_ENCRYPTED_BACKUP.md): optional password-protected complete backups, authenticated binary container, validated atomic restore. Tests authored; security review and full CI pending. Live browser and ordinary JSON/Excel data remain unencrypted. [User guide](USER_GUIDE.md).
+
 [D01E + UX05](missions/D01E_UX05_MONTHLY_REVIEW.md): current balance review/confirmation, in-place registry creation, reconciled expense breakdown and targeted guidance; previous DEP01 TS2741 fix authored. Full verification pending. [User guide](USER_GUIDE.md).
 
 [DEP01 + REL01](missions/DEP01_REL01_RELEASE_READINESS.md): Vercel config, preview CSP/security headers, public build identity, update confirmation and release runbook. Prior D01D CI 48812304624 failed boolean setter typecheck; fix included. Full new CI and actual hosted smoke checks pending. See [deployment](DEPLOYMENT.md) and [user guide](USER_GUIDE.md).

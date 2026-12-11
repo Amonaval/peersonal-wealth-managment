@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Alert, Button, FileButton, Group } from "@mantine/core";
+import { Alert, Button, FileButton, Group, Modal, PasswordInput, Stack, Text } from "@mantine/core";
 import { useLiveQuery } from "dexie-react-hooks";
 import { backupNudge } from "@wealth/data";
 import type { BackupSummary, ImportPreview } from "@wealth/io";
@@ -32,6 +32,12 @@ export function Backup() {
   const [failure, setFailure] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [preview, setPreview] = useState<WorkbookPreview | null>(null);
+  const [encrypted,setEncrypted]=useState<{kind:"export"}|{kind:"restore";file:File}|null>(null);
+  const [passphrase,setPassphrase]=useState(""),[repeat,setRepeat]=useState("");
+  const encryptedInputReset=useRef<()=>void>(null);
+  const encryptionLock=useRef(false);
+  function closeEncrypted(){setEncrypted(null);setPassphrase("");setRepeat("");}
+  function startEncrypted(mode:{kind:"export"}|{kind:"restore";file:File}){setPreview(null);setMsg(null);setFailure(false);setPassphrase("");setRepeat("");setEncrypted(mode);}
   const jsonInputReset = useRef<() => void>(null);
   const excelInputReset = useRef<() => void>(null);
   const records = useLiveQuery(async () => (await db.assets.count()) + (await db.liabilities.count()) + (await db.investmentEvents.count()) + (await db.cashFlowRecords.count()) + (await db.protectionPolicies.count()), [], 0);
@@ -72,6 +78,33 @@ export function Backup() {
       await restoreBackup(db, text, baseline);
       setMsg(`Restored ${total} records.`);
     });
+  }
+
+  async function submitEncrypted() {
+    if(!encrypted||encryptionLock.current||busy)return;
+    encryptionLock.current=true;
+    const mode=encrypted,secret=passphrase,confirmation=repeat;
+    setPassphrase("");setRepeat("");
+    try{await perform(async()=>{
+      const {createBackup,encryptBackup,decryptBackup,inspectBackup,readRestoreBaseline,restoreBackup,MAX_ENCRYPTED_BACKUP_SIZE}=await loadIo();
+      if(mode.kind==="export"){
+        if(secret!==confirmation)throw new Error("Passphrases do not match. Enter both again.");
+        const env=await createBackup(db);
+        const bytes=await encryptBackup(JSON.stringify(env),secret);
+        download("swadhan-encrypted-"+env.createdAt.slice(0,10)+".swadhan",Uint8Array.from(bytes).buffer,"application/octet-stream");
+        localStorage.setItem(LAST_BACKUP_KEY,env.createdAt);
+        closeEncrypted();setMsg("Encrypted backup downloaded. Keep the file and passphrase separately.");
+      }else{
+        if(mode.file.size>MAX_ENCRYPTED_BACKUP_SIZE)throw new Error("Encrypted backup exceeds the supported size limit.");
+        const baseline=await readRestoreBaseline(db);
+        const json=await decryptBackup(new Uint8Array(await mode.file.arrayBuffer()),secret);
+        const {summary}=await inspectBackup(json);
+        const total=recordCount(summary);
+        if(!window.confirm("Restore "+total+" records from "+summary.createdAt+"? This replaces all data on this device.")){closeEncrypted();return;}
+        await restoreBackup(db,json,baseline);
+        closeEncrypted();setMsg("Restored "+total+" records from encrypted backup.");
+      }
+    });}finally{encryptionLock.current=false;}
   }
 
   function excelExport() {
@@ -121,7 +154,12 @@ export function Backup() {
   return (
     <>
       {nudge !== "none" && <Banner>{nudge === "strong" ? "You haven't backed up recently (or ever). Browser storage can be cleared — download a backup." : "Consider downloading a fresh backup."}</Banner>}
-      {msg && <Alert mb="md" color={failure ? "red" : "teal"} role={failure ? "alert" : "status"}>{msg}</Alert>}
+      {msg && !encrypted && <Alert mb="md" color={failure ? "red" : "teal"} role={failure ? "alert" : "status"}>{msg}</Alert>}
+      <Card title="Encrypted backup (recommended)">
+        <p className="muted">Protect a complete backup with a passphrase. Encryption happens in this browser; your live records and ordinary JSON/Excel exports are not encrypted. There is no password reset. Keep the passphrase separately from the file.</p>
+        <Group><Button disabled={busy} onClick={()=>startEncrypted({kind:"export"})}>Download encrypted backup</Button><FileButton onChange={file=>{encryptedInputReset.current?.();if(file)startEncrypted({kind:"restore",file});}} resetRef={encryptedInputReset} accept=".swadhan">{props=><Button {...props} disabled={busy} variant="default">Restore encrypted backup</Button>}</FileButton></Group>
+      </Card>
+      {encrypted&&<Modal opened title={encrypted.kind==="export"?"Protect your backup":"Unlock encrypted backup"} onClose={()=>{if(!busy)closeEncrypted();}} closeOnEscape={!busy} closeOnClickOutside={false} withCloseButton={!busy}><Stack><Text size="sm">{encrypted.kind==="export"?"Choose a unique passphrase of at least 12 characters. Keep it safe; Swadhan cannot recover it.":"Enter the passphrase used when this file was exported. Unlocking does not replace data until you confirm."}</Text><PasswordInput label="Backup passphrase" autoComplete="off" value={passphrase} disabled={busy} onChange={e=>setPassphrase(e.currentTarget.value)}/>{encrypted.kind==="export"&&<PasswordInput label="Repeat passphrase" autoComplete="off" value={repeat} disabled={busy} onChange={e=>setRepeat(e.currentTarget.value)}/>} {failure&&msg&&<Alert color="red" role="alert">{msg}</Alert>}<Button loading={busy} disabled={!passphrase.trim()||encrypted.kind==="export"&&!repeat.trim()} onClick={()=>void submitEncrypted()}>{encrypted.kind==="export"?"Encrypt and download":"Unlock and review"}</Button><Button variant="subtle" disabled={busy} onClick={closeEncrypted}>Cancel</Button></Stack></Modal>}
       <Card title="Complete backup (JSON)">
         <p className="muted">Lossless and checksummed. Use this to move to another device or recover from data loss.</p>
         <Group>

@@ -36,3 +36,6 @@ and [QA02 integrity tests](../../packages/io/src/qa02-integrity.test.ts).
 The [QA03 review](../reviews/QA03_CONSOLIDATED_REVIEW.md) records native v4
 upgrade, all-table v5 round-trip and rollback evidence. Extend adapters with synthetic fixtures. Keep size limits and transaction
 revalidation intact. Original user workbooks are outside the repository.
+
+## SEC02
+[Encrypted container](../../packages/io/src/encrypted-backup.ts) wraps existing backup JSON with Web Crypto PBKDF2/AES-GCM. Header version fixes KDF parameters; salt and IV are random and header authenticated. Decryption is followed by ordinary inspection, reviewed baseline and atomic restore. Plain JSON and Excel remain supported. See [format contract](../missions/SEC02_ENCRYPTED_BACKUP.md).
