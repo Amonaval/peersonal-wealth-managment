@@ -21,6 +21,9 @@ against the transaction's projected state.
 [Investment imports](../../packages/io/src/investment.ts) map CSV/first XLSX
 sheet fields and hand them to event replay. Registry workbooks include reference
 tabs for saved monthly balances, original wealth snapshots and actual cash flow.
+Entries with missing or unusable dates go to the Rows to review tab with their
+stored amounts. Some early Monthly Wealth Book builds saved observations without
+a reporting month. Export keeps those amounts available and leaves the month unknown.
 Excel import skips the reference tabs and reuses identical built-in categories
 by key when IDs differ. JSON restores planning, snapshots, ledger and historical records.
 

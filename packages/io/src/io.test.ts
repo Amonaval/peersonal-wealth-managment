@@ -82,6 +82,52 @@ describe("JSON backup/restore", () => {
 });
 
 describe("Excel export/import", () => {
+  it("exports old observations with missing months for review without moving or suppressing dated rows", async () => {
+    const db = await freshDb();
+    try {
+      const meta = { version: 1, createdAt: "2026-04-02T00:00:00.000Z", updatedAt: "2026-04-02T00:00:00.000Z", deletedAt: null };
+      const entry = { ...meta, name: "Synthetic bank", subjectKey: "category:cash", classKey: "cash", kind: "category" };
+      await db.table("monthlyObservations").bulkAdd([
+        { ...entry, id: "a-dated", month: "2026-02", value: 10025 },
+        { ...entry, id: "b-dated", month: "2026-03", value: 30075 },
+        { ...entry, id: "c-undated", value: 250005, supersedesId: "a-dated" },
+        { ...entry, id: "d-invalid", month: "2026-13", value: 0 },
+      ]);
+      await db.table("snapshots").bulkAdd([
+        { ...meta, id: "snapshot-known", date: "2026-03-31", totalAssets: 500, totalLiabilities: 0, netWorth: 500 },
+        { ...meta, id: "snapshot-undated", totalAssets: 600, totalLiabilities: 100, netWorth: 500 },
+      ]);
+      const expense = { ...meta, name: "Synthetic expense", kind: "expense", mode: "actual", amount: 79 };
+      await db.table("cashFlowRecords").bulkAdd([
+        { ...expense, id: "cash-flow-known", date: "2026-03-01" },
+        { ...expense, id: "cash-flow-undated" },
+      ]);
+      const before = await createBackup(db);
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(await exportExcel(db) as unknown as ExcelJS.Buffer);
+      const balances = workbook.getWorksheet("Monthly balances")!;
+      expect(balances.rowCount).toBe(3);
+      expect(balances.getCell("A2").value).toBe("2026-02");
+      expect(balances.getCell("E2").value).toBe(100.25);
+      expect(balances.getCell("A3").value).toBe("2026-03");
+      expect(workbook.getWorksheet("Wealth snapshots")?.getCell("A2").value).toBe("2026-03-31");
+      expect(workbook.getWorksheet("Actual cash flow")?.getCell("B2").value).toBe("2026-03-01");
+
+      const review = workbook.getWorksheet("Rows to review")!;
+      const rows = Array.from({ length: review.rowCount - 1 }, (_, i) => review.getRow(i + 2));
+      expect(rows.map(row => row.getCell(2).value)).toEqual(["c-undated", "d-invalid", "snapshot-undated", "cash-flow-undated"]);
+      expect(rows[0]?.getCell(5).value).toBeNull();
+      expect(rows[0]?.getCell(6).value).toBe("Missing or invalid reporting month");
+      expect(rows[0]?.getCell(7).value).toBe(2500.05);
+      expect(rows[0]?.getCell(8).value).toBe(meta.createdAt);
+      expect(rows[1]?.getCell(5).value).toBe("2026-13");
+      expect(rows[1]?.getCell(7).value).toBe(0);
+      expect((await createBackup(db)).tables).toEqual(before.tables);
+    } finally {
+      await db.delete();
+    }
+  });
+
   it("reuses matching built-in keys in a seeded workspace and keeps monthly reports separate from registry import", async () => {
     const db = await freshDb();
     const target = await freshDb();
@@ -106,6 +152,7 @@ describe("Excel export/import", () => {
       expect(workbook.getWorksheet("Actual cash flow")?.rowCount).toBe(2);
       expect(workbook.getWorksheet("Actual cash flow")?.getCell("F2").value).toBe(501.25);
       expect(workbook.getWorksheet("Wealth snapshots")?.getCell("D2").value).toBe(69.27);
+      expect(workbook.getWorksheet("Rows to review")).toBeUndefined();
       const preview = await previewExcelImport(target, bytes);
       expect(preview.counts.invalid + preview.counts.conflict).toBe(0);
       expect(preview.outcomes.filter(row => row.sheet === "AssetClasses").map(row => row.status)).toEqual(classes.map(() => "unchanged"));

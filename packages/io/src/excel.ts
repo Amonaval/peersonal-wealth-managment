@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
 import { loadWorkbook } from "./workbook";
-import { BACKUP_TABLES } from "@wealth/domain";
+import { BACKUP_TABLES, isInvestmentDate } from "@wealth/domain";
 import { DB_SCHEMA_VERSION, type WealthDb } from "@wealth/data";
 import { excelRupees, SHEETS } from "./sheets";
 import { applyImport, hashFile, previewImport, type ImportPreview, type SheetRows } from "./pipeline";
@@ -11,6 +11,10 @@ import { csvToObjects, parseCsv } from "./csv";
  * Template version is stamped on the README sheet; an unknown newer template is rejected.
  */
 export const EXCEL_TEMPLATE_VERSION = 1;
+
+function validReportDate(date: unknown): date is string {
+  return typeof date === "string" && isInvestmentDate(date);
+}
 
 export async function exportExcel(db: WealthDb, now: Date = new Date()): Promise<Uint8Array> {
   const wb = new ExcelJS.Workbook();
@@ -31,7 +35,7 @@ export async function exportExcel(db: WealthDb, now: Date = new Date()): Promise
     ["• This file is a convenience export. For a complete, lossless backup use the JSON backup."],
     ["• Monthly balances shows saved household observations. Wealth snapshots shows original household captures."],
     ["• Actual cash flow lists saved income, expenses and other actual entries. Current registry balances are in Valuations and Liabilities."],
-    ["• The three report tabs are for reference and are skipped by Excel import. Restore monthly history and cash flow from a JSON backup."],
+    ["• The report tabs are for reference and are skipped by Excel import. Restore monthly history and cash flow from a JSON backup."],
   ]);
   readme.getColumn(1).width = 24;
   readme.getRow(1).font = { bold: true, size: 14 };
@@ -65,19 +69,50 @@ export async function exportExcel(db: WealthDb, now: Date = new Date()): Promise
     for (const column of sheet.columns) column.width = 22;
     return sheet;
   }
+  const reviewRows: ExcelJS.CellValue[][] = [];
   const balanceSheet = report("Monthly balances", ["Month", "Record", "Kind", "Category key", "Balance (INR)"]);
-  const superseded = new Set(observations.map(row => row.supersedesId));
-  for (const row of observations.filter(row => !superseded.has(row.id)).sort((a, b) =>
+  const datedObservations = observations.filter(row => {
+    const hasMonth = typeof row.month === "string" && /^\d{4}-\d{2}$/.test(row.month) && validReportDate(row.month + "-01");
+    const hasSubject = typeof row.subjectKey === "string" && row.subjectKey.trim().length > 0;
+    if (hasMonth && hasSubject) return true;
+    reviewRows.push(["Monthly balances", row.id, row.name, row.subjectKey, row.month,
+      hasMonth ? "Missing record key" : "Missing or invalid reporting month", excelRupees(row.value), row.createdAt]);
+    return false;
+  });
+  const datedById = new Map(datedObservations.map(row => [row.id, row]));
+  const superseded = new Set(datedObservations.flatMap(row => {
+    const prior = row.supersedesId ? datedById.get(row.supersedesId) : undefined;
+    return prior && prior.month === row.month && prior.subjectKey === row.subjectKey ? [prior.id] : [];
+  }));
+  for (const row of datedObservations.filter(row => !superseded.has(row.id)).sort((a, b) =>
     a.month.localeCompare(b.month) || a.subjectKey.localeCompare(b.subjectKey))) {
     balanceSheet.addRow([row.month, row.name, row.kind, row.classKey ?? "", excelRupees(row.value)]);
   }
   const snapshotSheet = report("Wealth snapshots", ["Capture date", "Assets (INR)", "Loans (INR)", "Net worth (INR)"]);
-  for (const row of snapshots.sort((a, b) => a.date.localeCompare(b.date))) {
+  const datedSnapshots = snapshots.filter(row => {
+    if (validReportDate(row.date)) return true;
+    reviewRows.push(["Wealth snapshots", row.id, "Household net worth", "", row.date,
+      "Missing or invalid capture date", excelRupees(row.netWorth), row.createdAt]);
+    return false;
+  });
+  for (const row of datedSnapshots.sort((a, b) => a.date.localeCompare(b.date))) {
     snapshotSheet.addRow([row.date, excelRupees(row.totalAssets), excelRupees(row.totalLiabilities), excelRupees(row.netWorth)]);
   }
   const cashFlowSheet = report("Actual cash flow", ["Month", "Date", "Entry", "Kind", "Category", "Amount (INR)", "Source"]);
-  for (const row of cashFlows.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))) {
+  const datedCashFlows = cashFlows.filter(row => {
+    if (validReportDate(row.date)) return true;
+    reviewRows.push(["Actual cash flow", row.id, row.name, row.kind, row.date,
+      "Missing or invalid entry date", excelRupees(row.amount), row.createdAt]);
+    return false;
+  });
+  for (const row of datedCashFlows.sort((a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(b.id)))) {
     cashFlowSheet.addRow([row.date.slice(0, 7), row.date, row.name, row.kind, row.category, excelRupees(row.amount), row.source]);
+  }
+  if (reviewRows.length) {
+    const reviewSheet = report("Rows to review", ["Report", "Record ID", "Record", "Subject or kind", "Stored month or date", "Issue", "Amount (INR)", "Recorded at"]);
+    reviewSheet.getColumn(6).width = 40;
+    reviewSheet.addRows(reviewRows);
+    readme.addRow([`Rows to review contains ${reviewRows.length} saved entries with missing or invalid report fields. Their amounts are shown separately from the dated reports.`]);
   }
   const buf = await wb.xlsx.writeBuffer();
   return new Uint8Array(buf as ArrayBuffer);

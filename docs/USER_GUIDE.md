@@ -37,6 +37,10 @@ files private. The Excel download has editable registry tabs and reference tabs
 for saved monthly balances, original wealth snapshots and actual cash flow.
 Save sheet edits before exporting. Excel import reads registry tabs. Use the
 complete JSON backup to restore monthly history, cash flow and investment records.
+If the workbook has a **Rows to review** tab, it lists saved entries with missing
+or invalid reporting details. An early sheet version could save a balance
+without its month. Use the stored amount to re-enter the balance when you can
+confirm the reporting month.
 
 Use **Hide balances** to hide named records, allocation figures, charts and
 snapshot history. Shared device access is controlled by the OS/browser profile.

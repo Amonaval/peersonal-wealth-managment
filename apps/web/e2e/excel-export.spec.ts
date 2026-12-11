@@ -24,8 +24,26 @@ test("exports saved monthly reports and imports the registry into a seeded works
   await page.getByRole("dialog", { name: "Review sheet changes" }).getByRole("button", { name: "Confirm and save" }).click();
   await expect(cash).toHaveText("₹30,000.50");
 
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open("wealth-os");
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const database = request.result;
+      const tx = database.transaction("monthlyObservations", "readwrite");
+      tx.oncomplete = () => { database.close(); resolve(); };
+      tx.onerror = () => { database.close(); reject(tx.error); };
+      // Early sheet builds stored this shape before the reporting month was included.
+      tx.objectStore("monthlyObservations").add({
+        id: "synthetic-legacy-undated", version: 1, name: "Synthetic legacy bank",
+        kind: "category", subjectKey: "category:cash", classKey: "cash",
+        value: 212345, createdAt: "2026-02-05T12:00:00.000Z",
+        updatedAt: "2026-02-05T12:00:00.000Z", deletedAt: null,
+      });
+    };
+  }));
+
   await navigate(page, "Backup & export");
-  const download = page.waitForEvent("download");
+  const download = page.waitForEvent("download", { timeout: 10_000 });
   await page.getByRole("button", { name: "Export to Excel" }).click();
   const workbook = testInfo.outputPath("synthetic-registry.xlsx");
   await (await download).saveAs(workbook);

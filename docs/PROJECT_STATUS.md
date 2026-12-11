@@ -9,6 +9,9 @@ across separately seeded workspaces. The workbook includes reference tabs for
 saved monthly balances, original wealth snapshots and actual cash flow. The
 production browser export/import regression and synthetic report checks passed.
 A complete workspace is restored through JSON.
+The browser regression also reproduced the export crash using an observation
+from the early sheet format with no reporting month. The fixed export preserves
+the undated amount in Rows to review and downloads the valid reports.
 
 QA02 revalidated the application from remote main at 5a79bb4fde3572268961e315fcecdeb3a876b5e9.
 [Audit evidence](audits/QA02_ENGINEERING_AUDIT.md) covers the scope of the
