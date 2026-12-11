@@ -1,7 +1,7 @@
 import { createRepos, type WealthDb } from "@wealth/data";
 import { isInvestmentDate, parseRupeesString, type Asset, type Liability, type Valuation, type Paise } from "@wealth/domain";
 import { latestValuations } from "@wealth/engine";
-import { overview, wealthData, wealthTables } from "./wealth";
+import { assertWealthRange, wealthTables } from "./wealth";
 
 export type BalanceRow =
   | {key:string;kind:"asset";record:Asset;mark:Valuation|null;blocked:string|null;canSplit:boolean}
@@ -94,11 +94,7 @@ export async function applyBalanceChanges(db:WealthDb,date:string,changes:Balanc
       else await repos.liabilities.update(c.row.record.id,{outstanding:c.value,asOf:date,source:"quick balance update"},c.row.record.version);
       count++;
     }
-    try { overview(await wealthData(db),date); }
-    catch(error) {
-      if(error instanceof RangeError)throw new Error("Updated balances exceed the supported household total. No changes were saved.");
-      throw error;
-    }
+    await assertWealthRange(db,date);
     return count;
   });
 }
@@ -121,7 +117,7 @@ export function prepareSplit(parts:{name:string;amount:string}[],total:Paise):Sp
 export async function refineStartingBalance(db:WealthDb,date:string,row:BalanceRow,parts:SplitPart[]){
   validateDate(date);
   if(row.kind!=="asset"||!row.canSplit||!row.mark)throw new Error("This starting balance cannot be split here.");
-  return db.transaction("rw",tables(db),async()=>{
+  return db.transaction("rw",[...new Set([...tables(db),...wealthTables(db)])],async()=>{
     const current=new Map((await inspect(db,date)).map(r=>[r.key,r]));
     const actual=checked(current,row);
     if(actual.kind!=="asset"||!actual.canSplit||!actual.mark)throw new Error("This balance is no longer eligible to split.");
@@ -139,5 +135,6 @@ export async function refineStartingBalance(db:WealthDb,date:string,row:BalanceR
       const created=await repos.assets.create({name:part.name.trim(),classKey:a.classKey,currency:"INR",liquidity:a.liquidity,tags:["refined-starting-balance"],notes:"Split from starting balance '"+a.name+"' on "+date+". No acquisition history inferred."});
       await appendMark(db,created.id,part.value,date,"starting balance refinement","estimated");
     }
+    await assertWealthRange(db,date);
   });
 }
