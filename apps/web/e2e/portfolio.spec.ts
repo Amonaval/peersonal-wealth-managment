@@ -57,6 +57,13 @@ test("manual price, reconciliation and explicit dashboard link",async({page})=>{
  await expect(drawer.getByText(/Ledger: 10 units/)).toContainText("₹1,200");
  await expect(drawer.getByText(/Asset contribution:/)).toContainText("₹1,200");
  await drawer.getByRole("button",{name:"Review portfolio links"}).click();
+ await navigate(page,"Assets & liabilities");
+ await page.getByRole("button",{name:"Valuations for Manual test equity"}).click();
+ const manualHistory=page.getByRole("dialog",{name:"Valuation history — Manual test equity"});
+ await expect(manualHistory.getByText(/investment ledger supplies this asset/)).toBeVisible();
+ await expect(manualHistory.getByRole("button",{name:"Record valuation"})).toHaveCount(0);
+ await expect(manualHistory.getByRole("cell",{name:"₹900",exact:true})).toBeVisible();
+ await manualHistory.getByRole("button",{name:"Close history"}).click();
  await navigate(page,"Overview");
  await page.getByRole("button",{name:"Hide balances"}).click();
  await expect(page.getByRole("button",{name:"View calculation"})).toHaveCount(0);

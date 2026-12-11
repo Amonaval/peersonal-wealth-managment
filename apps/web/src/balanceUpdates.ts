@@ -1,6 +1,7 @@
 import { createRepos, type WealthDb } from "@wealth/data";
 import { isInvestmentDate, parseRupeesString, type Asset, type Liability, type Valuation, type Paise } from "@wealth/domain";
 import { latestValuations } from "@wealth/engine";
+import { overview, wealthData, wealthTables } from "./wealth";
 
 export type BalanceRow =
   | {key:string;kind:"asset";record:Asset;mark:Valuation|null;blocked:string|null;canSplit:boolean}
@@ -82,7 +83,7 @@ export async function applyBalanceChanges(db:WealthDb,date:string,changes:Balanc
   validateDate(date);
   if(!changes.length)return 0;
   if(new Set(changes.map(c=>c.row.key)).size!==changes.length)throw new Error("Duplicate balance update.");
-  return db.transaction("rw",tables(db),async()=>{
+  return db.transaction("rw",[...new Set([...tables(db),...wealthTables(db)])],async()=>{
     const current=new Map((await inspect(db,date)).map(row=>[row.key,row]));
     for(const c of changes){validateValue(c.value);checked(current,c.row);}
     const repos=createRepos(db);
@@ -92,6 +93,11 @@ export async function applyBalanceChanges(db:WealthDb,date:string,changes:Balanc
       if(c.row.kind==="asset")await appendMark(db,c.row.record.id,c.value,date,"quick balance update");
       else await repos.liabilities.update(c.row.record.id,{outstanding:c.value,asOf:date,source:"quick balance update"},c.row.record.version);
       count++;
+    }
+    try { overview(await wealthData(db),date); }
+    catch(error) {
+      if(error instanceof RangeError)throw new Error("Updated balances exceed the supported household total. No changes were saved.");
+      throw error;
     }
     return count;
   });

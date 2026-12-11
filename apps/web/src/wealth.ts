@@ -1,24 +1,27 @@
 import { allocation, netWorth } from "@wealth/engine";
 import { paise, type SnapshotScope } from "@wealth/domain";
+import type { WealthDb } from "@wealth/data";
 import { db, repos } from "./db";
-import { portfolioData, portfolioTables, linkedValuations } from "./portfolio";
+import { portfolioData, portfolioTablesFor, linkedValuations } from "./portfolio";
 
 export function today(now = new Date()): string {
   return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
 }
 
-export async function wealthData() {
-  return db.transaction("r", [db.assets, db.valuations, db.liabilities, db.assetClasses, db.ownerships, db.profiles, db.snapshots, ...portfolioTables], async () => {
-    const portfolio = await portfolioData();
+export const wealthTables=(d:WealthDb)=>[d.assets,d.valuations,d.liabilities,d.assetClasses,d.ownerships,d.profiles,d.snapshots,...portfolioTablesFor(d)];
+
+export async function wealthData(d=db) {
+  return d.transaction("r", wealthTables(d), async () => {
+    const portfolio = await portfolioData(d);
     return {
       portfolio,
       assets: portfolio.assets,
       valuations: portfolio.valuations,
-      liabilities: await db.liabilities.toArray(),
-      classes: await db.assetClasses.toArray(),
-      ownerships: await db.ownerships.toArray(),
-      profiles: await repos.profiles.list(),
-      snapshots: (await repos.snapshots.list()).sort((a, b) => a.date.localeCompare(b.date)),
+      liabilities: await d.liabilities.toArray(),
+      classes: await d.assetClasses.toArray(),
+      ownerships: await d.ownerships.toArray(),
+      profiles: await d.profiles.filter(p=>!p.deletedAt).toArray(),
+      snapshots: (await d.snapshots.filter(s=>!s.deletedAt).toArray()).sort((a, b) => a.date.localeCompare(b.date)),
     };
   });
 }
@@ -48,7 +51,7 @@ export function captureScope(data:Awaited<ReturnType<typeof wealthData>>,n:Retur
 
 /** A point-in-time household capture, never a reconstruction from today's balances. One capture per calendar day. */
 export async function captureSnapshot() {
-  return db.transaction("rw", [db.assets, db.valuations, db.liabilities, db.assetClasses, db.ownerships, db.profiles, db.snapshots, ...portfolioTables], async () => {
+  return db.transaction("rw", wealthTables(db), async () => {
     const date = today();
     const existing = await db.snapshots.where("date").equals(date).first();
     if (existing) throw new Error("Today's snapshot already exists. Historical captures are not overwritten.");

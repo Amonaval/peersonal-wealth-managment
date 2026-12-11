@@ -51,6 +51,17 @@ it("rejects changed valuation and newly linked asset",async()=>{
   await db.portfolioLinks.add({id:"synthetic-link",version:1,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),assetId:a.id,accountId:"synthetic",instrumentId:"synthetic"});
   await expect(applyBalanceChanges(db,date,prepareBalanceChanges(updated,{["asset:"+a.id]:"200"}))).rejects.toThrow(/changed since review/);
 });
+it("rolls back individually valid amounts that exceed the household paise limit together",async()=>{
+ const {a,b,r}=await fixture();
+ const other=await r.assets.create({name:"Other bank",classKey:"cash",currency:"INR",liquidity:"liquid",tags:[]});
+ await r.valuations.create({assetId:other.id,value:paise(1),asOf:"2025-01-01",kind:"manual",source:"test"});
+ const rows=await readBalanceRows(db,date);
+ const before=await db.valuations.toArray();
+ const updates=prepareBalanceChanges(rows,{["asset:"+a.id]:"90071992547409.91",["liability:"+b.id]:"0"});
+ await expect(applyBalanceChanges(db,date,updates)).rejects.toThrow(/supported household total/);
+ expect(await db.valuations.toArray()).toEqual(before);
+ expect(await db.liabilities.get(b.id)).toEqual(b);
+});
 it("splits a starting aggregate without adding wealth or rewriting old observations",async()=>{
   const {a}=await fixture();
   const row=(await readBalanceRows(db,date)).find(r=>r.key==="asset:"+a.id)!;
