@@ -27,6 +27,14 @@ details, not through mandatory setup or a separate product.
   investment recommendations. No unsupported statutory or market assumptions.
 - Show the result before asking for extra configuration; precise numeric input
   is always available. Progressive disclosure, not parallel calculators.
+- Default to the smallest complete journey. Advanced options appear within
+  the relevant task; no global expert mode, duplicate modules or hidden
+  essential assumptions. Remove unnecessary features when evidence supports it.
+- Optional spotlight guidance after first value: short, skippable, replayable
+  via Guide, accessible by keyboard/touch, never recurring nag or mandatory tour.
+- Sheet-first maintenance: inline edit with visible touch/keyboard alternatives,
+  explicit draft/save, historical corrections with original evidence preserved,
+  alternate orientations and linked charts from the same records.
 - Mobile-first, fast startup, lazy-load advanced tools where compatible with
   offline guarantees. Measure actual cold-start performance; no new dependencies
   by default. Preserve accessibility, privacy, backup and financial invariants.
