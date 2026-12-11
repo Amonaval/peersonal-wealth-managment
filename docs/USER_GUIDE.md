@@ -69,3 +69,6 @@ and horizon. All default values are illustrative. Reveal the growth or compariso
 chart for more detail. Export scenario to retain assumptions and results; the
 scenario does not change actual financial records. All original scenario tabs
 remain available. Scenario drafts are temporary within a lab visit.
+
+### Reuse a month
+In Monthly Wealth Book, choose Copy month, select source and destination, review the eligible balances, then Copy to sheet. Missing cells fill by default. You can explicitly replace saved editable balances; pending edits are protected. Adjust changed amounts and review/save. Income and expenses are not copied. Use Accounts view for current individual balances. Highlighted drafts and Review & save mean the changes have not yet been committed.

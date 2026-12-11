@@ -1,4 +1,5 @@
 import { isInvestmentDate,paise,parseRupeesString,type MonthlyObservation,type Paise,type Snapshot } from "@wealth/domain";
+import { latestValuations } from "@wealth/engine";
 import { db,repos } from "./db";
 import { today } from "./wealth";
 import { saveMonthlyBook,readMonthlyBook,type MonthlyData,type MonthlyKind,flowKinds,monthFlows } from "./monthlyBook";
@@ -100,18 +101,20 @@ export async function saveSheet(data:MonthlyData,date:string,edits:CellEdit[]){
    }
    if(Object.keys(balanceDraft).length||Object.keys(flowDraft).length)count+=await saveMonthlyBook(date,month===date.slice(0,7)?data.balances:[],balanceDraft,data.flows,flowDraft,month);
   }
-  const saved=await readMonthlyBook();
+  const persistedObservations=await db.monthlyObservations.toArray();
+  const persistedFlows=await db.cashFlowRecords.toArray();
+  const persistedMarks=latestValuations(await db.valuations.toArray(),date);
+  const persistedLoans=new Map((await db.liabilities.toArray()).filter(r=>!r.deletedAt).map(r=>[r.id,r]));
   for(const e of edits){
    const expected=parseSheetAmount(e.raw);
    let actual:Paise|null|undefined;
-   if(e.key.startsWith("flow:"))actual=monthFlows(saved.flows,e.month)[e.key.slice(5) as MonthlyKind]?.value;
+   if(e.key.startsWith("flow:"))actual=monthFlows(persistedFlows,e.month)[e.key.slice(5) as MonthlyKind]?.value;
    else if(e.month===date.slice(0,7)){
-    const r=saved.balances.find(b=>b.key===e.key);
-    actual=r?.kind==="asset"?r.mark?.value:r?.record.outstanding;
-   }else actual=latestObservations(saved.observations,e.month).get(e.key)?.value;
-   if(actual!==expected)throw new Error("Save verification failed for "+e.month+" "+e.key+". Nothing was saved.");
+    actual=e.key.startsWith("asset:")?persistedMarks.get(e.key.slice(6))?.value:persistedLoans.get(e.key.slice(10))?.outstanding;
+   }else actual=latestObservations(persistedObservations,e.month).get(e.key)?.value;
+   if(actual!==expected)throw new Error("Could not verify "+e.month+" · "+(columns.get(e.key)?.name??e.key.replace("flow:",""))+". No changes committed. Your edits are retained.");
   }
-  return {count,data:saved};
+  return {count,data:await readMonthlyBook()};
  });
 }
 export function canEditFlow(data:MonthlyData,month:string,key:string){const kind=key.slice(5) as MonthlyKind;return flowKinds.includes(kind)&&monthFlows(data.flows,month)[kind].editable;}
