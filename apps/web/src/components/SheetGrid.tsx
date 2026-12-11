@@ -2,23 +2,23 @@ import { useState,useRef,useEffect,useImperativeHandle,forwardRef,type KeyboardE
 import { Button,Group,Text } from "@mantine/core";
 import { Pencil } from "lucide-react";
 import { Money } from "@wealth/ui";
-import type { Paise } from "@wealth/domain";
+import { formatRupeesDecimal, type Paise } from "@wealth/domain";
 import { parseSheetAmount,pasteRectangle,type CellEdit } from "../sheetModel";
 export type GridCell={month:string;key:string;value:Paise|null;editable:boolean;label:string};
 export type GridRow={id:string;label:string;note?:string;cells:GridCell[]};
 export type SheetGridHandle={flush:()=>boolean;cancel:()=>void};
-type Props={headers:string[];rows:GridRow[];onEdit:(edits:CellEdit[])=>void;dirty:Set<string>;onError:(message:string)=>void;onActiveChange:(active:boolean)=>void;disabled?:boolean};
-export const SheetGrid=forwardRef<SheetGridHandle,Props>(function SheetGrid({headers,rows,onEdit,dirty,onError,onActiveChange,disabled=false},ref){
+type Props={headers:string[];rows:GridRow[];onEdit:(edits:CellEdit[])=>void;dirty:Set<string>;onError:(message:string)=>void;onBeginEdit:()=>void;onActiveChange:(active:boolean)=>void;disabled?:boolean};
+export const SheetGrid=forwardRef<SheetGridHandle,Props>(function SheetGrid({headers,rows,onEdit,dirty,onError,onBeginEdit,onActiveChange,disabled=false},ref){
  const [active,setActive]=useState<string|null>(null),[raw,setRaw]=useState("");
  const root=useRef<HTMLDivElement>(null);
  useEffect(()=>{onActiveChange(active!==null);},[active,onActiveChange]);
  const id=(c:GridCell)=>c.month+"|"+c.key;
- function start(c:GridCell){if(!c.editable||disabled)return;if(active&&active!==id(c)&&!flush())return;setActive(id(c));setRaw(c.value===null?"":String(c.value/100));onError("");}
+ function start(c:GridCell){if(!c.editable||disabled||active===id(c))return;if(active&&!flush())return;onBeginEdit();setActive(id(c));setRaw(c.value===null?"":formatRupeesDecimal(c.value));onError("");}
  function commit(c:GridCell){try{if(raw.trim()&&parseSheetAmount(raw)!==c.value)onEdit([{month:c.month,key:c.key,raw}]);setActive(null);onError("");return true;}catch(e){onError((e as Error).message);return false;}}
  function flush(){if(!active)return true;const cell=rows.flatMap(r=>r.cells).find(c=>id(c)===active);if(!cell||!cell.editable){onError("The active cell is no longer editable. Cancel it before continuing.");return false;}return commit(cell);}
  useImperativeHandle(ref,()=>({flush,cancel:()=>{setActive(null);setRaw("");}}));
  function focus(r:number,k:number){root.current?.querySelector<HTMLButtonElement>('[data-cell="'+r+':'+k+'"]')?.focus();}
- function next(r:number,k:number,back:boolean){const width=headers.length;let pos=r*width+k+(back?-1:1);while(pos>=0&&pos<rows.length*width){const rr=Math.floor(pos/width),cc=pos%width;if(rows[rr]?.cells[cc]?.editable){requestAnimationFrame(()=>focus(rr,cc));return;}pos+=back?-1:1;}}
+ function next(r:number,k:number,back:boolean){const width=headers.length;let pos=r*width+k+(back?-1:1);while(pos>=0&&pos<rows.length*width){const rr=Math.floor(pos/width),cc=pos%width;if(rows[rr]?.cells[cc]?.editable){requestAnimationFrame(()=>focus(rr,cc));return;}pos+=back?-1:1;}requestAnimationFrame(()=>focus(r,k));}
  function paste(e:ClipboardEvent,c:GridCell,r:number,k:number){
   if(disabled||!c.editable)return;
   if(active&&active!==id(c)){e.preventDefault();onError("Apply or cancel the active cell first.");return;}

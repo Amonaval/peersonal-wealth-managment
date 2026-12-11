@@ -1,5 +1,6 @@
 import type { GridRow } from "./components/SheetGrid";
 import type { CellEdit } from "./sheetModel";
+import { formatRupeesDecimal } from "@wealth/domain";
 
 /** Same-key, same-scope copy only. Never copy computed values or cash flows. */
 export function copyMonthCells(rows:GridRow[],from:string,to:string,overwrite=false):CellEdit[]{
@@ -10,6 +11,6 @@ export function copyMonthCells(rows:GridRow[],from:string,to:string,overwrite=fa
  return target.cells.flatMap(c=>{
   const s=byKey.get(c.key);
   if(!c.editable||c.key.startsWith("total:")||c.key.startsWith("flow:")||s?.value==null||s.value===c.value||(!overwrite&&c.value!==null))return [];
-  return [{month:to,key:c.key,raw:String(s.value/100)}];
+  return [{month:to,key:c.key,raw:formatRupeesDecimal(s.value)}];
  });
 }

@@ -73,6 +73,9 @@ export async function saveSheet(data:MonthlyData,date:string,edits:CellEdit[]){
   const links=await db.portfolioLinks.toArray();
   let count=0;
   for(const [month,items] of grouped){
+   const captured=(list:Snapshot[])=>list.filter(s=>!s.deletedAt&&s.date.slice(0,7)===month).sort((a,b)=>b.date.localeCompare(a.date))[0];
+   const snapshot=captured(data.wealth.snapshots);
+   const base=month===date.slice(0,7)?null:historicalView(snapshot,data.observations,month);
    const balanceDraft:Record<string,string>={},flowDraft:Partial<Record<MonthlyKind,string>>={};
    const historical:HistoricalCell[]=[];
    for(const e of items){
@@ -81,16 +84,17 @@ export async function saveSheet(data:MonthlyData,date:string,edits:CellEdit[]){
       if(!data.balances.some(r=>r.key===e.key&&!r.blocked))throw new Error("Choose an individual editable account.");
       balanceDraft[e.key]=e.raw;continue;
     }
-    const oldColumn=latestObservations(data.observations,month).get(e.key);const col=oldColumn?{subjectKey:oldColumn.subjectKey,name:oldColumn.name,kind:oldColumn.kind,classKey:oldColumn.classKey}:columns.get(e.key);if(!col)throw new Error("Unknown historical column.");
+    const col=base?.cells.get(e.key)??columns.get(e.key);if(!col)throw new Error("Unknown historical column.");
     if(col.kind==="asset"&&links.some(l=>!l.deletedAt&&"asset:"+l.assetId===e.key))throw new Error("Linked holdings cannot be manually revised here.");
-    historical.push({...col,value:parseSheetAmount(e.raw)});
+    const {subjectKey,name,kind,classKey}=col;
+    historical.push({subjectKey,name,kind,classKey,value:parseSheetAmount(e.raw)});
    }
    if(historical.length){
-    const captured=(list:Snapshot[])=>list.filter(s=>!s.deletedAt&&s.date.slice(0,7)===month).sort((a,b)=>b.date.localeCompare(a.date))[0];
-    if(JSON.stringify(captured(snapshots))!==JSON.stringify(captured(data.wealth.snapshots)))throw new Error("Historical capture changed. Discard drafts and reopen.");
+    const savedSnapshot=captured(snapshots);
+    if(JSON.stringify(savedSnapshot)!==JSON.stringify(snapshot))throw new Error("Historical capture changed. Discard drafts and reopen.");
     const old=latestObservations(data.observations,month),now=latestObservations(fresh,month);
     if(JSON.stringify([...old].sort(([a],[b])=>a.localeCompare(b)))!==JSON.stringify([...now].sort(([a],[b])=>a.localeCompare(b))))throw new Error("Historical records changed. Discard drafts and reopen.");
-    const view=historicalView(captured(snapshots),fresh,month,historical);
+    const view=historicalView(savedSnapshot,fresh,month,historical);
     for(const cell of historical){
       if(cell.kind==="asset"&&view.categoryOverrides.has(cell.classKey!))throw new Error("This month has a category total. Edit that total instead of adding overlapping accounts.");
       if(cell.kind==="liability"&&cell.subjectKey!=="liability:captured-total"&&view.totalDebt)throw new Error("This month has a total loan balance. Edit that total instead.");

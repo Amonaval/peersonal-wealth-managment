@@ -1,6 +1,6 @@
 import { expect,it } from "vitest";
-import { db } from "./db";
-import { readMonthlyBook } from "./monthlyBook";
+import { db,repos } from "./db";
+import { monthFlows,readMonthlyBook } from "./monthlyBook";
 import { today } from "./wealth";
 import { seedDefaults } from "@wealth/data";
 import { paise,type MonthlyObservation } from "@wealth/domain";
@@ -40,5 +40,22 @@ it("persists historical category month, exact values and revisions in actual Ind
   expect(rows.filter(r=>r.supersedesId)).toHaveLength(1);
   await expect(saveSheet(prior,date,[{month,key:"category:cash",raw:"2"}])).rejects.toThrow(/changed/);
   expect(await db.monthlyObservations.count()).toBe(3);
+ }finally{await db.delete();}
+});
+
+it("rolls back an earlier historical write when another tab added conflicting current cash flow",async()=>{
+ await db.open();
+ try{
+  await seedDefaults(db);
+  const date=today(),month=date.slice(0,7),d=new Date(month+"-01T00:00:00Z");
+  d.setUTCMonth(d.getUTCMonth()-1);
+  const baseline=await readMonthlyBook();
+  const posted=await repos.cashFlowRecords.create({name:"Synthetic salary",kind:"income",amount:paise(6100000),category:"Salary",date,mode:"actual",essential:false,source:"test"});
+  await expect(saveSheet(baseline,date,[{month:d.toISOString().slice(0,7),key:"category:cash",raw:"5.23"},{month,key:"flow:income",raw:"60000"}])).rejects.toThrow(/cash-flow records changed/i);
+  expect(await db.monthlyObservations.count()).toBe(0);
+  expect(await db.cashFlowRecords.toArray()).toEqual([posted]);
+  const dated={...posted,date:"2026-11-21"};
+  expect(monthFlows([dated],"2026-11","2026-11-20").income).toMatchObject({value:null,editable:false});
+  expect(monthFlows([dated],"2026-11","2026-11-21").income).toMatchObject({value:6100000,editable:false});
  }finally{await db.delete();}
 });

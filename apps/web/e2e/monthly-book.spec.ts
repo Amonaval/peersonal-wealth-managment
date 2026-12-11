@@ -9,7 +9,7 @@ test("monthly book updates balances and household totals without duplicate wealt
  await page.getByRole("button",{name:"Save my starting balances"}).click();
  await page.getByRole("button",{name:"Confirm and save"}).click();
  await expect(page.getByTestId("net-worth")).toHaveText("₹1,20,000");
- await page.getByRole("button",{name:"Open monthly wealth book"}).click();
+ await page.getByRole("button",{name:"Open monthly wealth book",exact:true}).click();
  await page.getByRole("button",{name:"Update this month"}).click();
  const dialog=page.getByRole("dialog");
  await dialog.getByLabel("New balance for Bank savings").fill("70000");
@@ -21,8 +21,9 @@ test("monthly book updates balances and household totals without duplicate wealt
  await dialog.getByRole("button",{name:"Review changes"}).click();
  await dialog.getByRole("button",{name:"Confirm and save"}).click();
  await expect(dialog).toBeHidden();
- await expect(page.getByRole("cell",{name:"₹1,40,000",exact:true})).toBeVisible();
- await expect(page.getByRole("cell",{name:"₹30,000",exact:true})).toHaveCount(2);
+ await expect(page.getByRole("button",{name:/^\d{4}-\d{2} Net worth, read only$/})).toHaveText("₹1,40,000");
+ await expect(page.getByRole("button",{name:/^\d{4}-\d{2} Total loans, read only$/})).toHaveText("₹30,000");
+ await expect(page.getByRole("button",{name:/^\d{4}-\d{2} Recorded surplus, read only$/})).toHaveText("₹30,000");
  await page.getByRole("button",{name:"Capture today's balances"}).click();
  await expect(page.getByRole("button",{name:"Today's snapshot saved"})).toBeDisabled();
  await page.getByText("Accounts",{exact:true}).click();

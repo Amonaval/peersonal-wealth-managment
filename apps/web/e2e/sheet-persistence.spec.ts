@@ -9,7 +9,7 @@ test("active inline edit plus historical correction survive save and reload",asy
  await page.getByLabel("Outstanding loans (₹)").fill("30000");
  await page.getByRole("button",{name:"Save my starting balances"}).click();
  await page.getByRole("button",{name:"Confirm and save"}).click();
- await page.getByRole("button",{name:"Open monthly wealth book"}).click();
+ await page.getByRole("button",{name:"Open monthly wealth book",exact:true}).click();
  const now=new Date(),current=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0")].join("-");
  now.setDate(1);now.setMonth(now.getMonth()-1);
  const past=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0")].join("-");
@@ -36,7 +36,7 @@ test("active inline edit plus historical correction survive save and reload",asy
  await page.getByRole("button",{name:"Expand chart"}).click();
  await expect(page.getByRole("dialog",{name:"Monthly wealth trends"})).toBeVisible();
  await page.reload();
- await page.getByRole("button",{name:"Open monthly wealth book"}).click();
+ await page.getByRole("button",{name:"Open monthly wealth book",exact:true}).click();
  await page.getByText("Accounts",{exact:true}).click();
  await expect(page.getByRole("button",{name:past+" Bank savings, editable",exact:true})).toHaveText("₹40,000.25");
  await expect(page.getByRole("button",{name:current+" Bank savings, editable",exact:true})).toHaveText("₹70,000.50");

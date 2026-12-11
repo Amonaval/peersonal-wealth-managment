@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { ActionIcon, AppShell, Button, Drawer, Group, NavLink, Paper, ScrollArea, SimpleGrid, Stack, Text, Title, Tooltip, useMantineColorScheme } from "@mantine/core";
 import { ArrowLeft, ChevronRight, ChevronDown, Home, Wallet, Compass, Menu, ChartNoAxesCombined, ChartPie, History as HistoryIcon, Users, Database, BookOpen, Sun, Moon, ShieldCheck, Eye, EyeOff, Building2, Settings as SettingsIcon, CalendarRange, Flag } from "lucide-react";
@@ -69,16 +69,18 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
   const [privateMode,setPrivateMode]=useState(false);
   const [menuOpened,setMenuOpened]=useState(false);
   const [expandedGroup,setExpandedGroup]=useState<Exclude<Primary,"overview">|null>("money");
+  const confirmLeaveBook = useRef<(() => boolean) | null>(null);
   const {colorScheme,toggleColorScheme}=useMantineColorScheme();
   const destination=destinations.find(n=>n.key===tab);
   const active=destination?.parent??tab;
   const blocked=(target:Tab)=>privateMode&&destinations.some(n=>n.key===target)&&!["history","guide","settings"].includes(target);
   function go(t:Tab,initialScenario:AssetScenario="property"){
-    if(blocked(t))return;
+    if(blocked(t)||tab==="monthly_book"&&t!==tab&&confirmLeaveBook.current?.()===false)return false;
     if(t==="asset_intelligence")setScenario(initialScenario);
     const group=destinations.find(d=>d.key===t)?.parent??t;
     if(group==="money"||group==="explore"||group==="more")setExpandedGroup(group);
     setMenuOpened(false);setTab(t);window.scrollTo(0,0);
+    return true;
   }
   function navItem(n:typeof primary[number]){
     return <NavLink key={n.key} component="button" type="button" label={n.label}
@@ -91,7 +93,7 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
       aria-label={"Open "+label+(label!==n.label?" ("+n.label+")":"")}
       data-testid={"direct-"+n.key} leftSection={<n.Icon size={16} strokeWidth={1.7}/>}
       active={tab===n.key} aria-current={tab===n.key?"page":undefined}
-      disabled={blocked(n.key)} onClick={()=>go(n.key)} className="workspace-link child-link"/>;
+      disabled={blocked(n.key)} aria-disabled={blocked(n.key)||undefined} onClick={()=>go(n.key)} className="workspace-link child-link"/>;
   }
   function groupedMenu(prefix:string){
     return <Stack gap={6}>{primary.map(n=>{
@@ -138,7 +140,7 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
     </Stack>;
   }
   return <ScenarioPreferences>
-    <AppShell header={{height:64}} navbar={{width:216,breakpoint:"sm",collapsed:{mobile:true}}} padding={{base:"md",lg:"xl"}}>
+    <AppShell header={{height:64}} navbar={{width:216,breakpoint:"sm",collapsed:{mobile:true}}} padding={{base:"md",lg:"xl"}} transitionDuration={0}>
       <AppShell.Header className="workspace-header"><Group h="100%" px={{base:"md",sm:"lg"}} justify="space-between" wrap="nowrap">
         <Group gap="sm" wrap="nowrap"><ActionIcon hiddenFrom="sm" variant="subtle" size="lg" aria-label="Open all pages" aria-expanded={menuOpened} onClick={()=>setMenuOpened(true)}><Menu size={22}/></ActionIcon><div className="brand-mark"><ChartNoAxesCombined size={22}/></div>
           <Title order={1} size="h3" className="brand-word" aria-label="Wealth OS">wealth<span>.</span></Title>
@@ -146,7 +148,7 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
         </Group>
         <Group gap="xs" wrap="nowrap"><Text visibleFrom="md" size="xs" c="teal" className="local-status"><ShieldCheck size={14}/> Private & local</Text>
           <Button variant="subtle" size="compact-sm" leftSection={privateMode?<Eye size={16}/>:<EyeOff size={16}/>} aria-pressed={privateMode}
-            onClick={()=>{setPrivateMode(v=>!v);if(!privateMode)go("overview");}}>{privateMode?"Show balances":"Hide balances"}</Button>
+            onClick={()=>{if(privateMode||go("overview"))setPrivateMode(v=>!v);}}>{privateMode?"Show balances":"Hide balances"}</Button>
           <Tooltip label="Switch appearance"><ActionIcon variant="subtle" size="lg" aria-label="Switch appearance" onClick={()=>toggleColorScheme()}>{colorScheme==="dark"?<Sun size={19}/>:<Moon size={19}/>}</ActionIcon></Tooltip>
         </Group>
       </Group></AppShell.Header>
@@ -162,7 +164,7 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart:()=>void}){
             {tab==="overview"&&<Overview onNavigate={go} onStart={canStart&&!privateMode?onStart:undefined}/>}
             {tab==="money"&&hub("money")}{tab==="explore"&&hub("explore")}{tab==="more"&&hub("more")}
             {tab==="registry"&&<Registry onImport={()=>go("backup")}/> }{tab==="investments"&&<Investments/>}{tab==="portfolio"&&<Portfolio/>}
-            {tab==="monthly_book"&&<MonthlyBook onRecords={()=>go("registry")} onFlows={()=>go("financial_planning")}/>}{tab==="history"&&<History/>}{tab==="asset_intelligence"&&<AssetIntelligence key={scenario} initialScenario={scenario}/>}
+            {tab==="monthly_book"&&<MonthlyBook confirmLeave={confirmLeaveBook} onRecords={()=>go("registry")} onFlows={()=>go("financial_planning")}/>}{tab==="history"&&<History/>}{tab==="asset_intelligence"&&<AssetIntelligence key={scenario} initialScenario={scenario}/>}
             {tab==="financial_planning"&&<FinancialPlanning/>}{tab==="retirement"&&<Retirement/>}
             {tab==="settings"&&<Settings/>}{tab==="ownership"&&<Ownerships/>}{tab==="backup"&&<Backup/>}
             {tab==="guide"&&<section className="card"><h2>Getting started</h2>

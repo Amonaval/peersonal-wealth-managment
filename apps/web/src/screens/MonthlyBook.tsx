@@ -1,4 +1,4 @@
-import { useState,useRef,useEffect } from "react";
+import { useState,useRef,useEffect,type MutableRefObject } from "react";
 import { Alert,Button,Checkbox,Group,Modal,Paper,SegmentedControl,Select,Stack,Text,TextInput,Title } from "@mantine/core";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Money } from "@wealth/ui";
@@ -15,11 +15,12 @@ const value=(n:Paise|null|undefined)=>n==null?<Text size="xs" c="dimmed">—</Te
 const cellId=(month:string,key:string)=>month+"|"+key;
 const sum=(values:number[])=>paise(Number(values.reduce((a,b)=>a+BigInt(b),0n)));
 function priorMonth(month:string){const d=new Date(month+"-01T00:00:00Z");d.setUTCMonth(d.getUTCMonth()-1);return d.toISOString().slice(0,7);}
-export function MonthlyBook({onRecords,onFlows}:{onRecords:()=>void;onFlows:()=>void}){
+export function MonthlyBook({confirmLeave,onRecords,onFlows}:{confirmLeave:MutableRefObject<(() => boolean)|null>;onRecords:()=>void;onFlows:()=>void}){
  const [generation,setGeneration]=useState(0);
  const [committed,setCommitted]=useState<MonthlyData|null>(null);
  const live=useLiveQuery(async()=>({generation,data:await readMonthlyBook()}),[generation]);
  const [activeCell,setActiveCell]=useState(false);
+ const [formDirty,setFormDirty]=useState(false),[formBusy,setFormBusy]=useState(false);
  const grid=useRef<SheetGridHandle>(null);
  const sheetHost=useRef<HTMLDivElement>(null);
  const sessionDate=useRef(today());
@@ -29,12 +30,20 @@ export function MonthlyBook({onRecords,onFlows}:{onRecords:()=>void;onFlows:()=>
  const [entryMonth,setEntryMonth]=useState(""),[addedMonths,setAddedMonths]=useState<string[]>([]);
  const [customize,setCustomize]=useState(false),[showExtra,setShowExtra]=useState(false),[editing,setEditing]=useState<string|null>(null),[message,setMessage]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false),[review,setReview]=useState(false);
  const saving=useRef(false);
- useEffect(()=>{if(!drafts.length&&!activeCell)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue="";};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn);},[drafts.length,activeCell]);
+ const hasUnsaved=!!drafts.length||activeCell||formDirty;
+ useEffect(()=>{if(!hasUnsaved)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue="";};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn);},[hasUnsaved]);
+ useEffect(()=>{
+  confirmLeave.current=()=>!busy&&!formBusy&&(!hasUnsaved||window.confirm("Discard unsaved sheet changes?"));
+  return()=>{confirmLeave.current=null;};
+ },[confirmLeave,hasUnsaved,busy,formBusy]);
  const data=baseline??(live?.generation===generation?live.data:committed);
  useEffect(()=>{if(!drafts.length&&!activeCell){setBaseline(null);if(review)setReview(false);}},[drafts.length,activeCell,review]);
  if(!data)return <Text role="status">Opening monthly wealth book…</Text>;
  const currentMonth=today().slice(0,7),selected=profile==="all"?undefined:profile;
  const history=monthlyHistory(data),meta=historicalColumns(data);
+ const captures=new Map(history.map(s=>[s.date.slice(0,7),s]));
+ const pastViews=new Map<string,ReturnType<typeof historicalView>>();
+ const projectedPast=new Map<string,ReturnType<typeof historicalView>>();
  let n:ReturnType<typeof liveBook>;
  try{n=liveBook(data,selected);}catch{return <Alert color="red">Review recorded balances before opening the sheet.</Alert>;}
  const liveScope=captureScope(data.wealth,n);
@@ -56,18 +65,18 @@ export function MonthlyBook({onRecords,onFlows}:{onRecords:()=>void;onFlows:()=>
  const fields=[...shown,"total:assets","liability:captured-total","total:net","total:change",...flowKeys,...(!selected?["total:surplus"]:[])];
  function label(k:string){return k==="total:assets"?"Total assets":k==="liability:captured-total"?"Total loans":k==="total:net"?"Net worth":k==="total:change"?"Change*":k==="total:surplus"?"Recorded surplus":k.startsWith("flow:")?flowLabels[k.slice(5) as MonthlyKind]:meta.get(k)?.name??k.slice(k.indexOf(":")+1);}
  function original(month:string,key:string):Paise|null{
-  const s=history.find(x=>x.date.slice(0,7)===month);
+  const s=captures.get(month);
   if(key.startsWith("flow:"))return monthFlows(data!.flows,month)[key.slice(5) as MonthlyKind].value;
   if(month===currentMonth){
    if(key.startsWith("category:"))return liveScope.byClass[key.slice(9)]??null;
    return liveScope.accounts.find(a=>a.kind+":"+a.id===key)?.value??null;
   }
   if(selected){const scope=historicalScope(s);return key.startsWith("category:")?scope?.byClass[key.slice(9)]??null:scope?.accounts.find(a=>a.kind+":"+a.id===key)?.value??null;}
-  const h=historicalView(s,data!.observations,month);
+  const h=pastViews.get(month)!;
   return key.startsWith("category:")?h.byClass[key.slice(9)]??null:key==="liability:captured-total"?h.hasDebt?h.totalLiabilities:null:h.cells.get(key)?.value??null;
  }
  function totals(month:string){
-  const s=history.find(x=>x.date.slice(0,7)===month);
+  const s=captures.get(month);
   if(month===currentMonth){
    const lines=liveScope.accounts.map(a=>({...a,value:draftValue(month,a.kind+":"+a.id,a.value)!}));
    if(!selected)for(const r of data!.balances){if(!lines.some(a=>a.kind+":"+a.id===r.key)&&editMap.has(cellId(month,r.key))){const c=meta.get(r.key);if(c)lines.push({id:r.record.id,name:r.record.name,kind:r.kind,classKey:c.classKey,value:draftValue(month,r.key,null)!});}}
@@ -77,18 +86,27 @@ export function MonthlyBook({onRecords,onFlows}:{onRecords:()=>void;onFlows:()=>
    return {assets:a,debt:b,net:a===null&&b===null?null:sum([a??0,-(b??0)]),byClass};
   }
   if(selected){const scope=historicalScope(s);return {assets:scope?.accounts.some(a=>a.kind==="asset")?scope.totalAssets:null,debt:scope?.accounts.some(a=>a.kind==="liability")?scope.totalLiabilities:null,net:scope?.accounts.length?scope.netWorth:null,byClass:scope?.byClass??{}};}
-  const changes=drafts.filter(d=>d.month===month&&!d.key.startsWith("flow:")).flatMap(d=>{const c=meta.get(d.key);return c?[{...c,value:parseSheetAmount(d.raw)}]:[];});
-  const h=historicalView(s,data!.observations,month,changes);
+  const h=projectedPast.get(month)!;
   return {assets:h.hasAssets?h.totalAssets:null,debt:h.hasDebt?h.totalLiabilities:null,net:h.hasAssets||h.hasDebt?h.netWorth:null,byClass:h.byClass};
  }
  let matrix:GridRow[]=[];
  try{
+ if(!selected)for(const month of months){
+  if(month===currentMonth)continue;
+  const s=captures.get(month),base=historicalView(s,data.observations,month);
+  pastViews.set(month,base);
+  const changes=drafts.filter(d=>d.month===month&&!d.key.startsWith("flow:")).flatMap(d=>{
+   const column=base.cells.get(d.key)??meta.get(d.key);
+   return column?[{...column,value:parseSheetAmount(d.raw)}]:[];
+  });
+  projectedPast.set(month,changes.length?historicalView(s,data.observations,month,changes):base);
+ }
  const summaries=new Map(months.map(m=>[m,totals(m)]));
  matrix=months.map(month=>{
-  const t=summaries.get(month)!,s=history.find(x=>x.date.slice(0,7)===month),past=month!==currentMonth;
-  const h=past&&!selected?historicalView(s,data!.observations,month,drafts.filter(d=>d.month===month).flatMap(d=>{const c=meta.get(d.key);return c?[{...c,value:parseSheetAmount(d.raw)}]:[];})):null;
+  const t=summaries.get(month)!,s=captures.get(month),past=month!==currentMonth;
+  const h=projectedPast.get(month);
   const corrected=past&&(data!.observations.some(o=>o.month===month)||drafts.some(d=>d.month===month&&!d.key.startsWith("flow:")));
-  return {id:month,label:month,note:past?corrected?"Reported / revised":s?s.date:"Not recorded":"Live · "+today(),cells:fields.map(key=>{
+  return {id:month,label:month,note:past?!selected&&corrected?"Reported / revised":s?s.date:"Not recorded":"Live · "+today(),cells:fields.map(key=>{
    let v:Paise|null=null,editable=false;
    if(key==="total:assets")v=t.assets;
    else if(key==="liability:captured-total"){v=t.debt;editable=!selected&&past;}
@@ -97,7 +115,7 @@ export function MonthlyBook({onRecords,onFlows}:{onRecords:()=>void;onFlows:()=>
    else if(key==="total:surplus"){const a=flowKinds.map(k=>draftValue(month,"flow:"+k,original(month,"flow:"+k)));v=a.every(x=>x!==null)?sum([a[0]!,-a[1]!,-a[2]!,-a[3]!]):null;}
    else if(key.startsWith("flow:")){v=draftValue(month,key,original(month,key));editable=!selected&&canEditFlow(data!,month,key);}
    else if(key.startsWith("category:")){v=t.byClass[key.slice(9)]??null;editable=!selected&&past&&meta.has(key);}
-   else {v=draftValue(month,key,original(month,key));const c=meta.get(key);
+   else {v=draftValue(month,key,original(month,key));const c=h?.cells.get(key)??meta.get(key);
     if(past&&h&&((c?.kind==="asset"&&h.categoryOverrides.has(c.classKey!))||(c?.kind==="liability"&&h.totalDebt)))v=null;
     editable=!selected&&(past?!!c&&!(c.kind==="asset"&&h?.categoryOverrides.has(c.classKey!))&&!(c.kind==="liability"&&h?.totalDebt)&&!data!.wealth.portfolio.links.some(l=>!l.deletedAt&&"asset:"+l.assetId===key):data!.balances.some(r=>r.key===key&&!r.blocked));}
    return {month,key,value:v,editable,label:month+" "+label(key)} as GridCell;
@@ -105,10 +123,23 @@ export function MonthlyBook({onRecords,onFlows}:{onRecords:()=>void;onFlows:()=>
  });
  }catch(e){return <Alert color="red">{(e as Error).message}<Button variant="subtle" onClick={()=>{setDrafts([]);setBaseline(null);}}>Discard draft</Button></Alert>;}
  const originalRows=matrix;
- const copyPreview=copyFrom&&copyTo&&copyFrom!==copyTo?copyMonthCells(originalRows,copyFrom,copyTo,copyOverwrite).filter(c=>!editMap.has(cellId(c.month,c.key))):[];
+ const copyPreview=copyFrom&&copyTo&&copyFrom!==copyTo?copyMonthCells(originalRows,copyFrom,copyTo,copyOverwrite).filter(c=>{
+  if(editMap.has(cellId(c.month,c.key)))return false;
+  // Account view copies individual loans. The displayed loan subtotal can overlap those accounts.
+  if(detail==="accounts"&&c.key==="liability:captured-total")return false;
+  return !drafts.some(d=>{
+   if(d.month!==c.month)return false;
+   const column=pastViews.get(d.month)?.cells.get(d.key)??meta.get(d.key);
+   return c.key==="liability:captured-total"?column?.kind==="liability":column?.kind==="asset"&&c.key==="category:"+column.classKey;
+  });
+ }):[];
  function jumpMonth(month:string){if(grid.current?.flush()===false)return;requestAnimationFrame(()=>{const target=sheetHost.current?.querySelector<HTMLElement>('[data-sheet-month="'+month+'"]');target?.scrollIntoView({block:"nearest",inline:"center"});target?.focus({preventScroll:true});});}
  const headers=orientation==="months"?fields.map(label):months;
  if(orientation==="assets")matrix=fields.map((key,i)=>({id:key,label:label(key),cells:originalRows.map(r=>r.cells[i]!)}));
+ function beginEdit(){
+  if(!baseline){setBaseline(data!);sessionDate.current=today();}
+  setActiveCell(true);
+ }
  function queue(changes:CellEdit[]){
   if(!baseline){setBaseline(data!);sessionDate.current=today();}
   setDrafts(old=>{const m=new Map(old.map(d=>[cellId(d.month,d.key),d]));for(const c of changes){const k=cellId(c.month,c.key);if(parseSheetAmount(c.raw)===original(c.month,c.key))m.delete(k);else m.set(k,c);}return [...m.values()];});setError("");setMessage("");
@@ -120,19 +151,19 @@ export function MonthlyBook({onRecords,onFlows}:{onRecords:()=>void;onFlows:()=>
  const dirty=new Set(drafts.map(d=>cellId(d.month,d.key)));
  return <Stack gap="md">
  <div><Title order={2}>Monthly Wealth Book</Title><Text size="sm" c="dimmed">Maintain your money in one sheet. Double-click a cell or use its pencil; tap on mobile. Enter applies a draft, Tab moves to the next editable cell.</Text></div>
- <Group align="end" justify="space-between"><Group align="end"><Select label="Whose wealth?" value={profile} allowDeselect={false} onChange={v=>leave(()=>{setProfile(v??"all");setColumns(null);})} data={[{value:"all",label:"Family / household"},...data.wealth.profiles.map(p=>({value:p.id,label:p.name}))]}/><SegmentedControl aria-label="Sheet detail" value={detail} onChange={v=>{if(grid.current?.flush()!==false){setDetail(v);setColumns(null);}}} data={[{label:"Categories",value:"category"},{label:"Accounts",value:"accounts"}]}/></Group><Group gap="xs">{!selected&&<Button variant="light" disabled={busy||review||months.length<2} onClick={()=>{if(grid.current?.flush()===false)return;setCopyFrom(months[1]??null);setCopyTo(months[0]??null);setCopyOverwrite(false);setCopyOpen(true);}}>Copy month</Button>}<Button variant="default" onClick={()=>leave(onRecords)}>Add asset or loan</Button><Button disabled={!!drafts.length||activeCell||!!selected} onClick={()=>setEditing(currentMonth)}>Update this month</Button></Group></Group>
+ <Group align="end" justify="space-between"><Group align="end"><Select label="Whose wealth?" value={profile} allowDeselect={false} onChange={v=>leave(()=>{setProfile(v??"all");setColumns(null);})} data={[{value:"all",label:"Family / household"},...data.wealth.profiles.map(p=>({value:p.id,label:p.name}))]}/><SegmentedControl aria-label="Sheet detail" value={detail} onChange={v=>{if(grid.current?.flush()!==false){setDetail(v);setColumns(null);}}} data={[{label:"Categories",value:"category"},{label:"Accounts",value:"accounts"}]}/></Group><Group gap="xs">{!selected&&<Button variant="light" disabled={busy||review||months.length<2} onClick={()=>{if(grid.current?.flush()===false)return;setCopyFrom(months[1]??null);setCopyTo(months[0]??null);setCopyOverwrite(false);setCopyOpen(true);}}>Copy month</Button>}<Button variant="default" onClick={onRecords}>Add asset or loan</Button><Button disabled={!!drafts.length||activeCell||!!selected} onClick={()=>setEditing(currentMonth)}>Update this month</Button></Group></Group>
  {selected&&<Text size="sm" c="dimmed">Individual views are read-only. Historical profiles retain original captured shares; household corrections are not assigned to individuals.</Text>}
  {!selected&&<Text size="xs" c="dimmed">Use Accounts to edit today's individual balances. Past category totals override account sums for that category, never add to them. Blank is unknown or unchanged; zero is explicit.</Text>}
  {message&&<Alert color="teal" role="status" withCloseButton onClose={()=>setMessage("")}>{message}</Alert>}
  <Paper withBorder p="md" radius="lg"><Stack gap="sm"><Group justify="space-between"><SegmentedControl size="xs" aria-label="Sheet orientation" value={orientation} onChange={v=>{if(grid.current?.flush()!==false)setOrientation(v);}} data={[{label:"Months as rows",value:"months"},{label:"Assets as rows",value:"assets"}]}/><Group gap="xs">{!selected&&<Button variant="subtle" size="compact-sm" onClick={()=>{if(grid.current?.flush()!==false)setShowExtra(v=>!v);}}>{showExtra?"Fewer columns":"More cash-flow columns"}</Button>}<Button variant="subtle" size="compact-sm" onClick={()=>{if(grid.current?.flush()!==false)setCustomize(v=>!v);}}>Columns</Button></Group></Group>
  {customize&&<Group>{available.map(k=><Checkbox key={k} label={label(k)} checked={shown.includes(k)} onChange={e=>{if(grid.current?.flush()!==false)setColumns(e.currentTarget.checked?[...shown,k]:shown.filter(x=>x!==k));}}/>)}<Button variant="subtle" onClick={()=>{if(grid.current?.flush()!==false)setColumns(null);}}>Default columns</Button></Group>}
  {error&&<Alert color="red" role="alert" title="Changes not saved" withCloseButton onClose={()=>setError("")}>{error}</Alert>}
- <div ref={sheetHost}><SheetGrid ref={grid} onActiveChange={setActiveCell} headers={headers} rows={matrix} onEdit={queue} dirty={dirty} onError={setError} disabled={busy||review}/></div>
+ <div ref={sheetHost}><SheetGrid ref={grid} onBeginEdit={beginEdit} onActiveChange={setActiveCell} headers={headers} rows={matrix} onEdit={queue} dirty={dirty} onError={setError} disabled={busy||review}/></div>
  <Text size="xs" c="dimmed">* Recorded balance change, not investment return. Past edits are reported observations, not changes to original captures. Paste an Excel range starting at an editable cell; blank pasted cells leave values unchanged.</Text>
  {(drafts.length>0||activeCell)&&<Group justify="space-between" className="sheet-save"><Text size="sm" fw={600}>{drafts.length} unsaved cells{activeCell?" · editing":""}</Text><Group gap="xs"><Button variant="subtle" onClick={discard} disabled={busy}>Discard</Button><Button onClick={()=>{if(grid.current?.flush()!==false)setReview(true);}} disabled={busy}>Review & save</Button></Group></Group>}
  </Stack></Paper>
  <SheetTrends rows={originalRows} fields={fields.map(key=>({key,label:label(key)}))} onMonth={jumpMonth}/>
- {!selected&&<Group align="end"><TextInput type="month" label="Add a past month" max={priorMonth(currentMonth)} value={entryMonth} onChange={e=>setEntryMonth(e.currentTarget.value)}/><Button variant="default" disabled={!validPastMonth(entryMonth)} onClick={()=>{setAddedMonths(x=>[...new Set([...x,entryMonth])]);setCopyFrom(months.find(m=>m<entryMonth)??null);setCopyTo(entryMonth);setCopyOverwrite(false);setCopyOpen(months.some(m=>m<entryMonth));setEntryMonth("");}}>Add month</Button><Button variant="light" loading={busy} disabled={!!drafts.length||activeCell||!liveScope.accounts.length||history.some(s=>s.date===today())} onClick={()=>void capture()}>{history.some(s=>s.date===today())?"Today's snapshot saved":"Capture today's balances"}</Button><Button variant="subtle" onClick={()=>leave(onFlows)}>Detailed income & expenses</Button></Group>}
+ {!selected&&<Group align="end"><TextInput type="month" label="Add a past month" max={priorMonth(currentMonth)} value={entryMonth} onChange={e=>setEntryMonth(e.currentTarget.value)}/><Button variant="default" disabled={!validPastMonth(entryMonth)} onClick={()=>{setAddedMonths(x=>[...new Set([...x,entryMonth])]);setCopyFrom(months.find(m=>m<entryMonth)??null);setCopyTo(entryMonth);setCopyOverwrite(false);setCopyOpen(months.some(m=>m<entryMonth));setEntryMonth("");}}>Add month</Button><Button variant="light" loading={busy} disabled={!!drafts.length||activeCell||!liveScope.accounts.length||history.some(s=>s.date===today())} onClick={()=>void capture()}>{history.some(s=>s.date===today())?"Today's snapshot saved":"Capture today's balances"}</Button><Button variant="subtle" onClick={onFlows}>Detailed income & expenses</Button></Group>}
  {copyOpen&&<Modal opened onClose={()=>setCopyOpen(false)} title="Reuse monthly balances"><Stack>
  <Text size="sm" c="dimmed">Copy known balances from any visible month. Only editable asset and loan cells in this view are eligible. Existing drafts are protected; income, expenses and calculated totals are excluded. Copying creates drafts, not transactions.</Text>
  <Select label="Copy from" data={months.map(m=>({value:m,label:m}))} value={copyFrom} onChange={setCopyFrom}/>
@@ -144,15 +175,17 @@ export function MonthlyBook({onRecords,onFlows}:{onRecords:()=>void;onFlows:()=>
  <Button disabled={!copyPreview.length} onClick={()=>{queue(copyPreview);setCopyOpen(false);}}>Copy to sheet</Button>
  </Stack></Modal>}
  {review&&drafts.length>0&&<Modal opened onClose={()=>{if(!busy)setReview(false);}} title="Review sheet changes" size="lg" closeOnClickOutside={false}><Stack><Text size="sm" c="dimmed">Past months are separate historical observations. Current account updates append valuations or update loan balances. All changes save together.</Text>{drafts.map(d=><Group key={cellId(d.month,d.key)} justify="space-between"><Text size="sm">{d.month} · {label(d.key)}</Text><Group gap={6} wrap="nowrap">{value(original(d.month,d.key))}<Text component="span" size="sm">→</Text>{value(parseSheetAmount(d.raw))}</Group></Group>)}<Button loading={busy} onClick={()=>void save()}>Confirm and save</Button><Button variant="subtle" disabled={busy} onClick={()=>setReview(false)}>Continue editing</Button></Stack></Modal>}
- {editing&&<MonthEditor key={editing} data={data} month={editing} onClose={()=>setEditing(null)} onSaved={count=>{setEditing(null);setMessage(count+" records updated.");}} onFlows={onFlows}/>}
+ {editing&&<MonthEditor key={editing} data={data} month={editing} onClose={()=>setEditing(null)} onSaved={count=>{setEditing(null);setMessage(count+" records updated.");}} onFlows={onFlows} onDirtyChange={setFormDirty} onBusyChange={setFormBusy}/>}
  </Stack>;
 }
-function MonthEditor({data,month,onClose,onSaved,onFlows}:{data:MonthlyData;month:string;onClose:()=>void;onSaved:(n:number)=>void;onFlows:()=>void}){
+function MonthEditor({data,month,onClose,onSaved,onFlows,onDirtyChange,onBusyChange}:{data:MonthlyData;month:string;onClose:()=>void;onSaved:(n:number)=>void;onFlows:()=>void;onDirtyChange:(dirty:boolean)=>void;onBusyChange:(busy:boolean)=>void}){
  const [baseline]=useState(data),[date]=useState(today),[draft,setDraft]=useState<Record<string,string>>({}),[flow,setFlow]=useState<Partial<Record<MonthlyKind,string>>>({}),[review,setReview]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const saving=useRef(false);
  const current=month===date.slice(0,7),rows=current?baseline.balances:[],flows=monthFlows(baseline.flows,month);
  const [extra,setExtra]=useState(false);
  const dirty=Object.values(draft).some(Boolean)||Object.values(flow).some(Boolean);
+ useEffect(()=>{onDirtyChange(dirty);return()=>onDirtyChange(false);},[dirty,onDirtyChange]);
+ useEffect(()=>{onBusyChange(busy);return()=>onBusyChange(false);},[busy,onBusyChange]);
  const close=()=>{if(!busy&&(!dirty||window.confirm("Discard unsaved changes?")))onClose();};
  function preview(){try{const a=prepareBalanceChanges(rows,draft),b=prepareMonthlyFlows(baseline.flows,month,flow);if(!a.length&&!b.length)throw new Error("No changed amounts.");setError("");setReview(true);}catch(e){setError((e as Error).message);}}
  async function save(){if(saving.current)return;saving.current=true;setBusy(true);try{onSaved(await saveMonthlyBook(date,rows,draft,baseline.flows,flow,month));}catch(e){setError((e as Error).message);}finally{saving.current=false;setBusy(false);}}
@@ -163,7 +196,7 @@ function MonthEditor({data,month,onClose,onSaved,onFlows}:{data:MonthlyData;mont
   <Title order={3} size="h5">Income and expenses</Title><Text size="xs" c="dimmed">Use take-home income or gross income with separately entered tax, never both. Exclude investments and account transfers from living expenses. Detailed entries are read-only here. Enter known zero for tax and loan payments if neither applies, to calculate surplus.</Text>
   <Button variant="subtle" aria-expanded={extra} onClick={()=>setExtra(x=>!x)}>{extra?"Hide tax and loan payments":"Add tax and loan payments (optional)"}</Button>
   {flowKinds.filter(k=>extra||k==="income"||k==="expense"||!!flow[k]).map(k=><div className="quick-balance-row" key={k}><Text fw={550} size="sm">{flowLabels[k]}</Text><div>{value(flows[k].value)}</div>{review?<Text>{flow[k]||"Unchanged"}</Text>:<TextInput aria-label={flowLabels[k]+" total (₹)"} inputMode="decimal" placeholder={flows[k].editable?"No change":"Detailed records"} disabled={!flows[k].editable} value={flow[k]??""} onChange={e=>{const v=e.currentTarget.value;setFlow(x=>({...x,[k]:v}));}}/>}</div>)}
-  <Button variant="subtle" disabled={busy} onClick={()=>{if(!dirty||window.confirm("Discard unsaved changes?"))onFlows();}}>Open detailed income & expenses</Button>
+  <Button variant="subtle" disabled={busy} onClick={onFlows}>Open detailed income & expenses</Button>
   {review?<><Button loading={busy} onClick={()=>void save()}>Confirm and save</Button><Button variant="subtle" disabled={busy} onClick={()=>setReview(false)}>Edit amounts</Button></>:<Button disabled={!dirty} onClick={preview}>Review changes</Button>}
   <Button variant="subtle" disabled={busy} onClick={close}>Cancel</Button>
  </Stack></Modal>;

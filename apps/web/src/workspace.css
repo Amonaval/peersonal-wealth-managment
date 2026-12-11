@@ -14,7 +14,7 @@
 .home-allocation .allocation-toggle { min-height: 44px; align-items: center; }
 .home-allocation .allocation-row { padding: 5px 0; }
 .home-row { min-width: 0; overflow-wrap: anywhere; }
-@media(max-width: 860px) { .home-allocation { grid-template-columns: 1fr; gap: 8px; } }
+@media(max-width: 860px) { .home-allocation { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
 @media(max-width: 767px) {
   .consumer-content { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   .mobile-primary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); position: fixed; bottom: 0; left: 0; right: 0; z-index: 101; background: var(--surface); border-top: 1px solid var(--border); padding: 5px 4px calc(5px + env(safe-area-inset-bottom)); }

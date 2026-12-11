@@ -9,14 +9,15 @@ export const flowKinds=["income","expense","tax","debt_payment"] as const;
 export type MonthlyKind=typeof flowKinds[number];
 export const flowLabels:Record<MonthlyKind,string>={income:"Income",expense:"Living expenses",tax:"Additional tax",debt_payment:"Loan payments"};
 const source="monthly wealth book";
-export function monthFlows(records:CashFlowRecord[],month:string){
- const active=records.filter(r=>!r.deletedAt&&r.mode==="actual"&&r.date.slice(0,7)===month&&r.date<=today());
+export function monthFlows(records:CashFlowRecord[],month:string,asOf=today()){
+ const active=records.filter(r=>!r.deletedAt&&r.mode==="actual"&&r.date.slice(0,7)===month);
  return Object.fromEntries(flowKinds.map(k=>{
   const rows=active.filter(r=>r.kind===k);
+  const posted=rows.filter(r=>r.date<=asOf);
   const overlap=rows.length>1&&rows.some(r=>r.source===source);
   let value:Paise|null=null;
-  try{if(rows.length&&!overlap){rows.forEach(validateCashFlow);value=paise(Number(rows.reduce((s,r)=>s+BigInt(r.amount),0n)));}}catch{/* malformed/overflowing data remains unavailable */}
-  return [k,{rows,value,editable:rows.length===0||rows.length===1&&rows[0]!.source===source}];
+  try{if(posted.length&&!overlap){posted.forEach(validateCashFlow);value=paise(Number(posted.reduce((s,r)=>s+BigInt(r.amount),0n)));}}catch{/* malformed/overflowing data remains unavailable */}
+  return [k,{rows,value,editable:rows.length===0||rows.length===1&&posted[0]?.source===source}];
  })) as Record<MonthlyKind,{rows:CashFlowRecord[];value:Paise|null;editable:boolean}>;
 }
 export async function readMonthlyBook(){
@@ -47,7 +48,7 @@ export async function saveMonthlyBook(date:string,rows:BalanceRow[],balanceDraft
  const flows=prepareMonthlyFlows(originalFlows,month,flowDraft);
  if(month!==date.slice(0,7)&&changes.length)throw new Error("Historical balance captures cannot be edited.");
  return db.transaction("rw",db.tables,async()=>{
-  const current=monthFlows(await db.cashFlowRecords.toArray(),month);
+  const current=monthFlows(await db.cashFlowRecords.toArray(),month,date);
   for(const f of flows){
    if(!current[f.kind].editable||JSON.stringify(current[f.kind].rows)!==JSON.stringify(f.baseline))throw new Error("Cash-flow records changed. Reopen the sheet; nothing was saved.");
   }
