@@ -1,11 +1,10 @@
 # Roadmap — active index
 
-**Mode: REVIEW.** Owner reviewed SJ01/SJ04 and authorized SJ03 (2026-12-18).
+**Mode: DISCOVERY.** Owner reviewed SJ03 and requested easier edit/removal of added records (2026-12-19).
 [DISC01 — current journeys](missions/DISC01_CURRENT_JOURNEYS.md): observation record complete with source, prior CI and actual screenshot evidence; no fresh runtime or user study.
 [DISC02 — founder input and candidate ideas](missions/DISC02_USER_VALIDATION.md) recorded; independent validation remains open (n=0).
 [DISC03](missions/DISC03_MINIMAL_DESIGN.md) and [DISC04](missions/DISC04_MISSION_SELECTION.md) design recommendation recorded (founder-informed, not validated).
-Next: owner reviews **[SJ03 — adaptive Home](missions/SJ03_ADAPTIVE_HOME.md)**. Independent participant evidence remains open.
-Reassess whether SJ07 adds anything beyond SJ03; skip if sufficient. Consider SJ06/SJ08 only on demonstrated need and owner approval; no next runtime mission is authorized.
+Next: **[SJ06 — explain and maintain monthly money](missions/SJ06_CONTEXTUAL_ASSISTANCE.md)** proposed G0–G2 for explicit owner approval. Owner reported missing planned loan repayment guidance; the discrepancy remains open. Independent participant evidence remains open. Record-management audit identifies subsequent profile and investment metadata lifecycle gaps; do not introduce a generic CRUD framework. Reassess SJ07 overlap and SJ08 only on evidence; no next runtime mission authorized.
 Read [product harness](harness/PRODUCT_HARNESS.md), [delivery harness](harness/DELIVERY_HARNESS.md)
 and only the selected mission brief. Read [status](PROJECT_STATUS.md) for baseline
 and checks. All other links are conditional, not a reading list or authorization.
@@ -28,10 +27,10 @@ skip any candidate whose outcome is already delivered.
 | --- | --- |
 | [SJ01](missions/SJ01_PROFESSIONAL_ENTRY.md) | Trusted state-aware reversible Welcome; implemented, owner reviewed |
 | [SJ02](missions/SJ02_INTENT_ENTRY.md) | Relevant intent-based entry, no persona engine |
-| [SJ03](missions/SJ03_ADAPTIVE_HOME.md) | Prioritized Home and direct next task; implemented, owner review pending |
+| [SJ03](missions/SJ03_ADAPTIVE_HOME.md) | Prioritized Home and direct next task; implemented, owner reviewed with repayment prompt observation open |
 | [SJ04](missions/SJ04_MONTHLY_SETUP_CONTINUITY.md) | Preserve confirmed monthly information from setup; implemented, owner reviewed |
 | [SJ05](missions/SJ05_LEARN_MINIMUM.md) | Minimal Learn concept, not a separate education platform |
-| [SJ06](missions/SJ06_CONTEXTUAL_ASSISTANCE.md) | Contextual financial/product explanations |
+| [SJ06](missions/SJ06_CONTEXTUAL_ASSISTANCE.md) | Contextual assistance for monthly cash flow and discoverable record maintenance; proposed, approval pending |
 | [SJ07](missions/SJ07_NEXT_ACTION.md) | Resume one relevant next action (skip if SJ03 sufficient) |
 | [SJ08](missions/SJ08_GUIDED_MONTHLY_REVIEW.md) | Effortless meaningful monthly review |
 | [GROW02A](missions/GROW02A_QUESTION_LED_DECISIONS.md) | Question-led existing decision tools |

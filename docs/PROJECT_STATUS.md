@@ -1,5 +1,9 @@
 # Project status
 
+## SJ06 — founder feedback and design checkpoint — December 19, 2026
+
+Owner reviewed SJ03, reported not seeing the planned loan repayment prompt, and requested discoverable edit/removal of anything added. Source inspection at remote HEAD `0877ae55f4436df6ecf6012d5457bbdae41b6393` identifies the cash-flow maintenance actions at the far end of a wide table, and creation-only profile/account/instrument lists. Existing archive/restore, budget end-date, ledger correction and ownership safeguards remain. Owner repayment state not reproduced; previous synthetic case passed; do not treat it as universally required. [SJ06 proposed contract and audit](missions/SJ06_CONTEXTUAL_ASSISTANCE.md) first focuses on the monthly register and contextual language. Independent participant n=0. No runtime change; full docs link check passed. Await explicit approval of the bounded G1–G2 scope; dependency-safe management gaps remain separate discovery candidates.
+
 ## SJ03 — implementation checkpoint — December 18, 2026
 
 Owner reviewed SJ04 and approved [SJ03](missions/SJ03_ADAPTIVE_HOME.md). Base `1d7aa7c4fe0786bfa46ffb06cf423ce3b0189eb4`; local tracked tree matched `b46f4c12c518eab3ad445e55f24a3898f9850a9a`. Home now prioritizes one action from current recorded coverage, opens Monthly budget directly, reuses the reviewed balance editor, moves the monthly book shortcut closer and places monthly information ahead of allocation. Incomplete income/outgo no longer presents an inferred cash movement. Profile scope and actual/plan separation retained; no financial formula, storage, dependency or migration changes.
