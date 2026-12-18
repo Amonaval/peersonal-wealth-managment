@@ -1,10 +1,46 @@
 # Roadmap
 
-## Active delivery sequence — consumer first (December 12, 2026)
+`DISCOVERY — implementation paused` (December 18, 2026)
 
-**QA05 → GROW01A → GROW01B → WOW01 → GROW02A → BETA01.** This is the approved
-execution order and supersedes earlier conflicting sequencing in this repository.
-No implementation mission starts without the owner's instruction.
+The founder requested deliberate brainstorming, design and harness review before
+more building. [Product harness](harness/PRODUCT_HARNESS.md) and [delivery gates](harness/DELIVERY_HARNESS.md)
+are mandatory. No implementation mission, production release or migration is
+advanced automatically. Existing working features and financial integrity stay intact.
+
+## Proposed plan for owner review — not an approved implementation queue
+
+| Stage | Design outcome / exit |
+| --- | --- |
+| D0 Foundation | Review and agree harness, north star, non-goals; verify current baseline and known risks |
+| D1 Understand | Walk current journeys as first earner, tax-conscious professional, wealth beginner, household and expert; observe uncoached users where practical |
+| D2 Design | Compare minimal professional welcome + intent entry; one personal answer with direct next task; lightweight Learn structure. Sketch on mobile first; evaluate reuse over redesign |
+| D3 Validate | Test clickable/low-cost conceptual flows with 5–10 consenting users where available; document observed blockers vs assumptions, elapsed time and feedback; decide what not to build |
+| D4 Decide | Owner selects one bounded mission and approves its G0–G2 contract; only then build and validate a small slice |
+
+Candidate outcomes (not missions approved to start): professional first impression;
+intent-based onboarding and retained confirmed figures; context-prioritized Home
+and direct next action; minimal Learn and contextual education; guided monthly
+review. Reuse welcome, overview, Playground, financial planning, monthly book and
+Explore. Select one only after design review. Existing GROW02A/BETA01 ideas are
+candidates, not a mandate. Early uncoached validation should occur before a full
+personalization or education system is built. No new dashboards, universal journey
+engine, tax engine, accounting model, auth, cloud or AI by default.
+
+Later discovery pool only: earnings/career scenarios, other income, goals and
+obligations, accessible reserves and protection, risk/reward and diversification,
+investment tax efficiency/harvesting, retirement. Validate problem and safe rules
+before prioritizing. No career prediction, product recommendations or statutory
+claims without appropriate scope and verified sources.
+
+Release track remains separate: QA05 hosted security headers, PWA two-build
+update/cancel, rollback, physical device and owner approval are unconfirmed;
+no broad distribution until required gates pass.
+
+## Historical delivery sequence — consumer first (December 12, 2026)
+
+Prior sequence: QA05 → GROW01A → GROW01B → WOW01 → GROW02A → BETA01.
+The record below describes historical decisions; the active discovery hold above
+supersedes old next-step language and verification states. See current status.
 
 - **QA05 — integration merged; hosted release checks still unconfirmed:**
   PR #4 merged at f005fee; integrity CI on d17b8b7 passed. Main push CI passed

@@ -1,5 +1,14 @@
 # Swadhan engineering instructions
 
+## Mandatory start gate (December 18, 2026)
+
+Read the active [roadmap](docs/ROADMAP.md), [product harness](docs/harness/PRODUCT_HARNESS.md)
+and [delivery harness](docs/harness/DELIVERY_HARNESS.md) before any mission.
+The active mode is owned by the roadmap; default to DISCOVERY. No runtime
+implementation until the owner approves one named mission and G0–G2 evidence. Earlier mission sequences are historical,
+not permission to continue. [Lessons](docs/harness/LESSONS.md) records prevention.
+The harness adds gates; existing financial, design, testing and release safeguards remain.
+
 ## Product and architecture
 
 India-first, local-first and privacy-first. Start with [CODEBASE](CODEBASE.md).
@@ -10,8 +19,7 @@ financial records, secrets and production credentials out of Git.
 
 ## Consumer-first product rules (mandatory)
 
-Read [consumer-first direction](docs/CONSUMER_FIRST.md) before any UX or feature
-work. Design for ordinary Indian savers first, not advanced investors.
+Read the applicable [consumer-first direction](docs/CONSUMER_FIRST.md) before UX or feature work. Design for ordinary Indian savers first, not advanced investors.
 Max four primary navigation destinations; immediate value before setup;
 plain-language contextual education; advanced tools on demand. Prefer removing
 complexity and reusing engines to adding features. No new financial modules

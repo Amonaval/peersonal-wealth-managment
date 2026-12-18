@@ -1,10 +1,11 @@
 # Consumer-first product direction (approved December 2026)
 
-## Current execution priority (December 12, 2026)
+## Current execution priority (December 18, 2026)
 
-Follow [the active roadmap](ROADMAP.md): QA05 → GROW01A → GROW01B → WOW01 →
-GROW02A → BETA01. Earlier UX02–UX05 sections below are delivered capability
-history and design constraints, not a new implementation queue. Improve the
+Follow [the active roadmap](ROADMAP.md) and [product harness](harness/PRODUCT_HARNESS.md).
+Current mode is DISCOVERY pending owner review; all prior implementation sequences
+and UX02–UX05 sections below are capability history and design constraints, not a
+new implementation queue. Improve the
 existing welcome, quick setup, isolated Playground, Home and question-led
 Explore rather than rebuild them. D02B/D02C, new accounting architecture and
 v6 migration remain deferred. No mandatory login, cloud sync, backend or
