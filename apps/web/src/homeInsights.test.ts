@@ -25,6 +25,8 @@ describe("Home insight presentation gates",()=>{
       expect(result.coverageReason.length).toBeGreaterThan(0);
     }
     expect(homeInsights({...base,plan:expenseOnly,debt:paise(0)}).coverage).toBe(7.5);
+    expect(homeInsights({...base,plan:expenseOnly}).next.description).toContain("Debt payment");
+    expect(homeInsights({...base,plan:expenseOnly,debt:paise(0)}).next.description).not.toContain("Debt payment");
   });
   it("requires all four operating inputs, preserves signed amounts and scope",()=>{
     const actual=cashFlowMonth([rec("income",3000000,"actual"),rec("expense",4000000,"actual"),rec("tax",500000,"actual"),rec("debt_payment",1000000,"actual")],"2026-12","actual");

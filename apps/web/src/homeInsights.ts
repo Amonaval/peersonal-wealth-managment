@@ -19,7 +19,7 @@ export function homeInsights(i:Input) {
   else if(!i.flowsLoaded)coverageReason="Opening your monthly records…";
   else if(i.planError)coverageReason="Your monthly budget could not be calculated. Review its entries.";
   else if(!i.plan||!has(i.plan,"expense")||i.plan.outgo<=0)coverageReason="Add a monthly spending budget to estimate coverage. Actual transactions so far this month are not a monthly budget.";
-  else if(i.debt>0&&!has(i.plan,"debt_payment"))coverageReason="Your records include debt. Add planned loan payments to estimate spending coverage.";
+  else if(i.debt>0&&!has(i.plan,"debt_payment"))coverageReason="Your records include debt. Add planned loan payments using Monthly budget → Add budget item → Debt payment (if applicable).";
   else coverage=i.cash/i.plan.outgo;
   const m=i.monthly;
   const operating=!i.profile&&!i.monthlyError&&m&&["income","expense","tax","debt_payment"].every(k=>has(m,k))
@@ -32,7 +32,7 @@ export function homeInsights(i:Input) {
   else if(i.profile)next={target:"explore",label:"Explore a decision",description:"Household budgets are not assigned to this owner. Explore a question using your own assumptions."};
   else if(i.cash===null)next={target:"registry",label:"Review records",description:"Record or review cash and bank savings marked liquid to understand spending coverage."};
   else if(!i.flowsLoaded)next={target:"financial_planning",label:"View income & spending",description:"Opening your monthly records…"};
-  else if(coverage===null)next={target:"monthly_budget",label:"Review monthly budget",description:i.planError?"Check the entries in your monthly budget.":i.debt>0&&has(i.plan,"expense")&&!has(i.plan,"debt_payment")?"Add planned loan payments to complete your spending estimate.":"Add recurring spending to estimate how long your cash could last."};
+  else if(coverage===null)next={target:"monthly_budget",label:"Review monthly budget",description:i.planError?"Check the entries in your monthly budget.":i.debt>0&&has(i.plan,"expense")&&!has(i.plan,"debt_payment")?"Add planned loan payments as Debt payment in Monthly budget, if applicable.":"Add recurring spending to estimate how long your cash could last."};
   else if(i.monthlyError)next={target:"financial_planning",label:"Review income & spending",description:"Review the recorded transactions that could not be calculated."};
   else next={target:"explore",label:"Explore a decision",description:"Explore a deposit, home or retirement question with editable assumptions."};
   return {coverage,coverageReason,operating,next};

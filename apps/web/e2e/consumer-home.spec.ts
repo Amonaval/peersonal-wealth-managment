@@ -127,9 +127,48 @@ test("cash coverage uses a separate monthly plan, reacts to updates, and remains
   await insights.getByRole("button",{name:"Review monthly budget"}).click();
   await expect(page.getByRole("textbox",{name:"View",exact:true})).toHaveValue("Monthly budget");
   await add("Monthly living costs","Expense","40000");
-  await expect(page.getByRole("row").filter({hasText:"Monthly living costs"})).toContainText("₹40,000");
+  const living=page.getByRole("row").filter({has:page.getByRole("cell",{name:"Monthly living costs",exact:true})});
+  await expect(living).toContainText("₹40,000");
+  for (const width of [360,390,1440]){
+    await page.setViewportSize({width,height:width===1440?960:844});
+    await living.scrollIntoViewIfNeeded();
+    for(const label of ["Edit","Archive"]){
+      const bounds=await living.getByRole("button",{name:label,exact:true}).boundingBox();
+      expect(bounds).not.toBeNull();
+      expect(bounds!.x).toBeGreaterThanOrEqual(0);
+      expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(width);
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    if(process.env.QA02_SCREENSHOTS){await mkdir(process.env.QA02_SCREENSHOTS,{recursive:true});await page.screenshot({path:join(process.env.QA02_SCREENSHOTS,`sj06-register-${width}.png`),animations:"disabled",fullPage:false});}
+  }
+  await page.setViewportSize({width:390,height:844});
+  await living.getByRole("button",{name:"Edit",exact:true}).click();
+  let editing=page.getByRole("dialog",{name:"Edit cash flow"});
+  await editing.getByLabel("Amount (₹)").fill("35000");
+  await editing.getByRole("button",{name:"Save cash flow"}).click();
+  await expect(living).toContainText("₹35,000");
+  await page.reload();
+  await navigate(page,"Financial planning");
+  await choose(page,"View","Monthly budget");
+  await expect(living).toContainText("₹35,000");
+  await living.getByRole("button",{name:"Archive",exact:true}).click();
+  const archive=page.getByRole("dialog",{name:"Archive entry?"});
+  await archive.getByRole("button",{name:"Cancel"}).click();
+  await expect(living).toContainText("₹35,000");
+  await living.getByRole("button",{name:"Archive",exact:true}).click();
+  await archive.getByRole("button",{name:"Archive entry",exact:true}).click();
+  await expect(living).toHaveCount(0);
+  await page.getByRole("checkbox",{name:"Show archived",exact:true}).check();
+  await page.getByRole("row").filter({has:page.getByRole("cell",{name:"Monthly living costs (archived)",exact:true})}).getByRole("button",{name:"Restore",exact:true}).click();
+  await expect(living).toContainText("₹35,000");
+  await page.getByRole("checkbox",{name:"Show archived",exact:true}).uncheck();
+  await living.getByRole("button",{name:"Edit",exact:true}).click();
+  editing=page.getByRole("dialog",{name:"Edit cash flow"});
+  await editing.getByLabel("Amount (₹)").fill("40000");
+  await editing.getByRole("button",{name:"Save cash flow"}).click();
+  await expect(living).toContainText("₹40,000");
   await navigate(page,"Overview");
-  await expect(insights.getByTestId("insight-coverage-unavailable")).toContainText("planned loan payments");
+  await expect(insights.getByTestId("insight-coverage-unavailable")).toContainText("Debt payment");
   await insights.getByRole("button",{name:"Review monthly budget"}).click();
   await expect(page.getByRole("textbox",{name:"View",exact:true})).toHaveValue("Monthly budget");
   await add("Monthly EMI","Debt payment","10000");
@@ -150,6 +189,7 @@ test("cash coverage uses a separate monthly plan, reacts to updates, and remains
   await navigate(page,"Financial planning");
   await choose(page,"View","Monthly budget");
   await page.getByRole("row").filter({hasText:"Monthly EMI"}).getByRole("button",{name:"Archive",exact:true}).click();
+  await page.getByRole("dialog",{name:"Archive entry?"}).getByRole("button",{name:"Archive entry",exact:true}).click();
   await expect(page.getByRole("row").filter({hasText:"Monthly EMI"})).toHaveCount(0);
   await navigate(page,"Overview");
   await expect(insights.getByTestId("insight-coverage-unavailable")).toContainText("planned loan payments");
@@ -214,4 +254,40 @@ test("SJ03 individual ownership excludes household budget insights and keeps rec
   await expect(page.getByRole("heading",{name:"Money this month"})).toHaveCount(0);
   await choose(page,"Economic ownership","All household records");
   await expect(page.getByTestId("net-worth")).toHaveText("₹1,21,07,131");
+});
+
+
+test("SJ06 ending a recurring item preserves earlier budget months and does not create an actual transaction",async({page})=>{
+  await page.clock.install({time:new Date("2026-12-18T12:00:00Z")});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Skip for now"}).click();
+  await navigate(page,"Financial planning");
+  await choose(page,"View","Monthly budget");
+  await page.getByRole("button",{name:"Add budget item"}).click();
+  const drawer=page.getByRole("dialog",{name:"Add cash flow"});
+  await drawer.getByRole("textbox",{name:"Name",exact:true}).fill("Temporary expense");
+  await choose(page,"Type","Expense");
+  await drawer.getByRole("textbox",{name:"Category",exact:true}).fill("Household");
+  await drawer.getByLabel("Amount (₹)").fill("2000");
+  await drawer.getByLabel("Date / first month").fill("2026-11-01");
+  await drawer.getByRole("button",{name:"Save cash flow"}).click();
+  const row=page.getByRole("row").filter({has:page.getByRole("cell",{name:"Temporary expense",exact:true})});
+  await row.getByRole("button",{name:"Edit",exact:true}).click();
+  const editing=page.getByRole("dialog",{name:"Edit cash flow"});
+  await editing.getByLabel("End date (optional, inclusive month)").fill("2026-11-30");
+  await editing.getByRole("button",{name:"Save cash flow"}).click();
+  await expect(row).toContainText("2026-11-30");
+  const outgo=page.getByText("Expenses + tax + debt payments",{exact:true}).locator("..");
+  await expect(outgo).toContainText("₹0");
+  await page.getByLabel("Reporting month").fill("2026-11");
+  await expect(outgo).toContainText("₹2,000");
+  await choose(page,"View","Actual transactions");
+  await expect(row).toHaveCount(0);
+  await expect(outgo).toContainText("₹0");
+  await page.reload();
+  await navigate(page,"Financial planning");
+  await choose(page,"View","Monthly budget");
+  await page.getByLabel("Reporting month").fill("2026-11");
+  await expect(row).toContainText("2026-11-30");
+  await expect(outgo).toContainText("₹2,000");
 });

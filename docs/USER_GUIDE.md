@@ -130,6 +130,40 @@ Verify in a separate clean browser profile:
 
 [Mission and verification](missions/SJ03_ADAPTIVE_HOME.md) · [Original insight calculations](missions/WOW01_HOME_INSIGHTS.md).
 
+## SJ06 — Correct or remove monthly records
+
+Open **My Money → Income & spending**. Select **Monthly budget** for recurring
+planned amounts, or **Actual transactions** for recorded payments/receipts.
+The register is above the charts. On mobile, each record shows amount, details
+and visible Edit/Archive actions without needing to swipe the table sideways.
+
+- **Edit** changes the existing record; Save cash flow confirms, closing the
+  drawer without saving leaves it unchanged.
+- **Archive** opens a confirmation. Cancel keeps the entry. **Archive entry**
+  removes it from active totals across its recorded period, not just the
+  reporting month. **Show archived → Restore** lets you recover it, subject to
+  the existing overlap checks.
+- To stop a recurring expense rather than correct a mistakenly entered item,
+  edit its **End date**: the last month it applies to is inclusive. For example,
+  a November 30 end date keeps November in the budget but excludes December.
+- Record applicable EMI as **Debt payment**, separate from Expense, so it is
+  not double-counted. Home's coverage prompt is conditional on adequate
+  recorded balances and a monthly budget; if debt is recorded but payments
+  are missing, it directs you to Monthly budget and the Debt payment type.
+  Do not invent payments for a loan that has none.
+
+Verify using the SJ03 synthetic ₹3L bank / ₹5L FD / ₹1L loan. Add Expense
+₹40,000, edit to ₹35,000, reload and select Monthly budget; the changed amount
+persists. Cancel Archive then confirm Archive entry, show archived and restore.
+Edit back to ₹40,000 and add ₹10,000 Debt payment; Home shows 6.0 months of
+recorded planned outgo coverage. Archive the payment; the missing-payment
+prompt returns when other coverage gates pass. For a separate synthetic plan
+starting November, edit an end date of November 30; November retains the
+amount and December excludes it. No Actual transaction is created.
+
+[Mission and management audit](missions/SJ06_CONTEXTUAL_ASSISTANCE.md).
+Other record-management gaps remain separately scoped.
+
 ## Synthetic validation walkthrough
 In a clean browser profile, add a cash asset of ₹100,000 and a property of ₹500,000 (illiquid), plus ₹200,000 outstanding loan. Expected household net worth ₹400,000; assets ₹600,000, liabilities ₹200,000, liquid ₹100,000. Capture a snapshot; change property valuation to ₹550,000 and confirm the snapshot stays ₹400,000. Archive/restore the property and export/restore JSON. Use a separate test browser profile rather than mixing example balances with your own.
 

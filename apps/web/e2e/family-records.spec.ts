@@ -125,6 +125,7 @@ test("family planning exercises all actual flow kinds, budget edits, and policy 
       await expect(drawer).toBeHidden();
       await expect(row).toContainText("₹125.75");
       await row.getByRole("button", { name: "Archive", exact: true }).click();
+      await page.getByRole("dialog",{ name:"Archive entry?" }).getByRole("button",{name:"Archive entry",exact:true}).click();
       await expect(row).toHaveCount(0);
       await page.getByRole("checkbox", { name: "Show archived", exact: true }).check();
       const archived = page.getByRole("row").filter({ has: page.getByRole("cell", { name: name + " (archived)", exact: true }) });
@@ -163,6 +164,7 @@ test("family planning exercises all actual flow kinds, budget edits, and policy 
   await button(page, "Save cash flow").click();
   await expect(plan).toContainText("₹460.09");
   await plan.getByRole("button", { name: "Archive", exact: true }).click();
+  await page.getByRole("dialog",{ name:"Archive entry?" }).getByRole("button",{name:"Archive entry",exact:true}).click();
   await expect(plan).toHaveCount(0);
   await page.getByRole("checkbox", { name: "Show archived", exact: true }).check();
   await plan.getByRole("button", { name: "Restore", exact: true }).click();
