@@ -123,3 +123,95 @@ test("activation preserves unsaved input in setup, reviews exact balances and ex
   await expect(page.getByRole("heading",{name:"Money this month"})).toHaveCount(0);
   await expect(page.getByRole("heading",{name:"Your monthly plan"})).toHaveCount(0);
 });
+
+test("SJ01 returning welcome is read-only, uses real records and respects masking",async({page},info)=>{
+  await page.setViewportSize({width:1440,height:960});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Understand my money"}).click();
+  await page.getByLabel("Bank savings (₹)").fill("50000");
+  await page.getByLabel("Fixed deposits (₹)").fill("100000");
+  await page.getByLabel("Outstanding loans (₹)").fill("30000");
+  await page.getByRole("button",{name:"Save my starting balances"}).click();
+  await page.getByRole("button",{name:"Confirm and save"}).click();
+  await expect(page.getByTestId("net-worth")).toHaveText("₹1,20,000");
+  await page.reload();
+  await expect(page.getByTestId("net-worth")).toHaveText("₹1,20,000");
+  const brand=page.getByRole("button",{name:"Open Swadhan welcome",exact:true});
+  await brand.focus();
+  await page.keyboard.press("Enter");
+  const recorded=page.getByRole("region",{name:"Your recorded financial overview"});
+  await expect(recorded.getByTestId("welcome-recorded-net-worth")).toHaveText("₹1,20,000");
+  await expect(recorded.getByText("₹1,50,000",{exact:true})).toBeVisible();
+  await expect(recorded.getByText("₹30,000",{exact:true})).toBeVisible();
+  await expect(page.getByTestId("welcome-example-net-worth")).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Understand my money"})).toHaveCount(0);
+  for(const width of [1440,390,360]){
+    await page.setViewportSize({width,height:width===1440?960:844});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    const dir=process.env.QA02_SCREENSHOTS;
+    if(dir){await mkdir(dir,{recursive:true});await page.screenshot({path:join(dir,`sj01-returning-${width}.png`),fullPage:true,animations:"disabled"});}
+    await info.attach(`sj01-returning-${width}`,{body:await page.screenshot({fullPage:true,animations:"disabled"}),contentType:"image/png"});
+  }
+  await page.getByRole("button",{name:"Hide balances",exact:true}).click();
+  await expect(recorded.getByLabel("Balance hidden")).toBeVisible();
+  await expect(recorded.getByTestId("welcome-recorded-net-worth")).toHaveCount(0);
+  await expect(page.getByText("₹1,20,000",{exact:true})).toHaveCount(0);
+  await expect(page.getByText("₹1,50,000",{exact:true})).toHaveCount(0);
+  await page.getByRole("button",{name:"Continue my workspace"}).click();
+  await expect(page.getByTestId("net-worth")).toHaveText("••••");
+  await brand.click();
+  await expect(recorded.getByLabel("Balance hidden")).toBeVisible();
+  await page.getByRole("button",{name:"Reveal recorded balances"}).click();
+  await expect(recorded.getByTestId("welcome-recorded-net-worth")).toHaveText("₹1,20,000");
+  await page.getByRole("button",{name:"Explore a money question"}).click();
+  await expect(page.getByRole("heading",{name:"Explore your possibilities"})).toBeVisible();
+  await brand.click();
+  await page.getByRole("link",{name:"Try a sample household"}).click();
+  await expect(page.getByText("Fictional Rao family · separate from your records")).toBeVisible();
+  await page.getByRole("link",{name:"Back to Welcome"}).click();
+  await expect(recorded.getByLabel("Balance hidden")).toBeVisible();
+  await page.getByRole("button",{name:"Reveal recorded balances"}).click();
+  await expect(recorded.getByTestId("welcome-recorded-net-worth")).toHaveText("₹1,20,000");
+  await page.reload();
+  await expect(page.getByTestId("net-worth")).toHaveText("₹1,20,000");
+  await page.setViewportSize({width:1440,height:960});
+  await navigate(page,"Assets & liabilities");
+  await expect(page.getByRole("cell",{name:"Bank savings",exact:true})).toHaveCount(1);
+});
+
+test("SJ01 an empty dismissed workspace can return via More and start setup directly",async({page})=>{
+  await page.goto("/");
+  await page.getByRole("button",{name:"Explore a money question"}).click();
+  await expect(page.getByRole("heading",{name:"Explore your possibilities"})).toBeVisible();
+  await page.getByRole("navigation",{name:"Primary navigation"}).getByRole("button",{name:"More",exact:true}).click();
+  await page.getByRole("button",{name:"Welcome",exact:true}).click();
+  await expect(page.getByTestId("welcome-example-net-worth")).toHaveText("₹1,20,000");
+  await page.getByRole("button",{name:"Understand my money"}).click();
+  await expect(page.getByRole("heading",{name:"Your money today"})).toBeVisible();
+  await page.getByLabel("Bank savings (₹)").fill("0");
+  await page.getByRole("button",{name:"Save my starting balances"}).click();
+  await page.getByRole("button",{name:"Confirm and save"}).click();
+  await expect(page.getByTestId("net-worth")).toHaveText("₹0");
+  await page.getByRole("button",{name:"Open Swadhan welcome",exact:true}).click();
+  await expect(page.getByTestId("welcome-recorded-net-worth")).toHaveText("₹0");
+  await expect(page.getByTestId("welcome-example-net-worth")).toHaveCount(0);
+  await navigate(page,"Assets & liabilities");
+  await page.getByRole("button",{name:"Archive Bank savings",exact:true}).click();
+  await expect(page.getByRole("cell",{name:"Bank savings",exact:true})).toHaveCount(0);
+  await page.getByRole("button",{name:"Open Swadhan welcome",exact:true}).click();
+  await expect(page.getByTestId("welcome-recorded-net-worth")).toHaveText("Not recorded");
+  await expect(page.getByTestId("welcome-example-net-worth")).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Understand my money"})).toHaveCount(0);
+});
+
+test("SJ01 loan-only balance remains negative and not-recorded assets are distinguished",async({page})=>{
+  await page.goto("/");
+  await page.getByRole("button",{name:"Understand my money"}).click();
+  await page.getByLabel("Outstanding loans (₹)").fill("30000");
+  await page.getByRole("button",{name:"Save my starting balances"}).click();
+  await page.getByRole("button",{name:"Confirm and save"}).click();
+  await expect(page.getByTestId("net-worth")).toHaveText("-₹30,000");
+  await page.getByRole("button",{name:"Open Swadhan welcome",exact:true}).click();
+  await expect(page.getByTestId("welcome-recorded-net-worth")).toHaveText("-₹30,000");
+  await expect(page.getByRole("region",{name:"Your recorded financial overview"}).getByText("Not recorded",{exact:true})).toBeVisible();
+});

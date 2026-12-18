@@ -7,7 +7,7 @@ import { Money, MoneyPrivacy } from "@wealth/ui";
 import { paise } from "@wealth/domain";
 import { cashFlowMonth } from "@wealth/engine";
 import { db } from "../db";
-import { overview, today, wealthData } from "../wealth";
+import { overview, recordedOverviewStatus, today, wealthData } from "../wealth";
 import { HistoryChart } from "../components/Charts";
 import { AllocationExplorer } from "../components/AllocationExplorer";
 import { QuickBalancesButton } from "../components/QuickBalances";
@@ -34,13 +34,9 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
   try { n=overview(data,date,selected||undefined,calculation); }
   catch { return <Stack><Title order={2}>Wealth overview</Title><Alert color="red" title="Totals unavailable">Review recorded balances in My Money.</Alert><Button onClick={()=>onNavigate("registry")}>Review balances</Button></Stack>; }
   const c=n.completeness;
-  const assetsKnown=n.lines.length>0;
-  const debtsKnown=n.contributions.some(x=>x.subjectType==="liability"&&x.status==="included");
+  const {assetsKnown,debtsKnown,estimated,partial,stale}=recordedOverviewStatus(data,n);
   const anyKnown=assetsKnown||debtsKnown;
   const hasRecords=data.assets.some(a=>!a.deletedAt)||data.liabilities.some(l=>!l.deletedAt);
-  const estimated=n.contributions.some(x=>x.status==="included"&&x.kind==="estimated")||data.liabilities.some(l=>!l.deletedAt&&l.source==="quick setup estimate");
-  const partial=c.unvalued.length+c.unowned.length+n.portfolioIssues.length>0||n.contributions.some(x=>x.status==="future"&&x.subjectType==="liability");
-  const stale=c.stale.length+c.staleLiabilities.length>0;
   const cashLines=n.lines.filter(l=>l.rootClassKey==="cash"||l.classKey==="cash");
   const cash=cashLines.reduce((sum,l)=>sum+BigInt(l.value),0n);
   const cashValue=Number.isSafeInteger(Number(cash))?paise(Number(cash)):null;

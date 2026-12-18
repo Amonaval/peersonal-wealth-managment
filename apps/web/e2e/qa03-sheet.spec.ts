@@ -136,8 +136,11 @@ test("leaving the sheet confirms discard, and concurrent writes cannot replace a
   await enter(page, current, "Bank savings", "60000.01");
   let prompt = "";
   page.once("dialog", async dialog => { prompt = dialog.message(); await dialog.dismiss(); });
-  await navigate(page, "Home");
+  await page.getByRole("button",{name:"Open Swadhan welcome",exact:true}).click();
   expect(prompt).toMatch(/Discard unsaved sheet changes/);
+  await expect(cell(page, current, "Bank savings")).toHaveText("₹60,000.01");
+  page.once("dialog", async dialog => { await dialog.dismiss(); });
+  await navigate(page, "Home");
   await expect(cell(page, current, "Bank savings")).toHaveText("₹60,000.01");
   await page.getByRole("button", { name: "Discard", exact: true }).click();
   await expect(cell(page, current, "Bank savings")).toHaveText("₹50,000");

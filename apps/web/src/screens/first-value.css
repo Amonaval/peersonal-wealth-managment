@@ -62,3 +62,10 @@
   .welcome-actions .mantine-Button-root { padding-inline: 10px; }
   .welcome-intro { gap: 12px; }
 }
+
+/* SJ01: trust is part of the main reading order, not just a footer. */
+.welcome-privacy { padding: 12px; border-radius: var(--mantine-radius-md); background: var(--mantine-color-teal-light); color: var(--mantine-color-text); }
+.welcome-privacy svg { flex: none; color: var(--mantine-color-teal-light-color); }
+.welcome-brand-button { flex: none; min-width: 0; }
+.welcome-brand-button .brand-word { font-size: var(--mantine-h3-font-size); font-weight: 700; }
+.welcome-brand-button:focus-visible { outline: 2px solid var(--mantine-primary-color-filled); outline-offset: 3px; }

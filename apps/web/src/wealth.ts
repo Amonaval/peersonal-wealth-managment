@@ -48,6 +48,18 @@ export function overview(data: Awaited<ReturnType<typeof wealthData>>, asOf: str
   return { ...nw, portfolioIssues: linked.issues, linkEvidence: linked.links, unlinkedPositions: linked.unlinked, portfolioReviewUnavailable: linked.reviewUnavailable, byLiquidity, allocation: allocation(nw.lines, { rollUp: true }) };
 }
 
+/** Shared presentation facts for Home and Welcome; the canonical projection owns all amounts. */
+export function recordedOverviewStatus(data:Awaited<ReturnType<typeof wealthData>>,n:ReturnType<typeof overview>) {
+  const c=n.completeness;
+  return {
+    assetsKnown:n.lines.length>0,
+    debtsKnown:n.contributions.some(x=>x.subjectType==="liability"&&x.status==="included"),
+    estimated:n.contributions.some(x=>x.status==="included"&&x.kind==="estimated")||data.liabilities.some(l=>!l.deletedAt&&l.source==="quick setup estimate"),
+    partial:c.unvalued.length+c.unowned.length+n.portfolioIssues.length>0||n.contributions.some(x=>x.status==="future"&&x.subjectType==="liability"),
+    stale:c.stale.length+c.staleLiabilities.length>0,
+  };
+}
+
 export function captureScope(data:Awaited<ReturnType<typeof wealthData>>,n:ReturnType<typeof overview>):SnapshotScope {
   const assets=new Map(data.assets.map(a=>[a.id,a]));
   const liabilities=new Map(data.liabilities.map(a=>[a.id,a]));

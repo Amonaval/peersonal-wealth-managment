@@ -1,16 +1,17 @@
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ActionIcon, Alert, AppShell, Button, Drawer, Group, Modal, NavLink, Paper, ScrollArea, SimpleGrid, Stack, Text, Title, Tooltip, useMantineColorScheme } from "@mantine/core";
+import { ActionIcon, Alert, AppShell, Button, Drawer, Group, Modal, NavLink, Paper, ScrollArea, SimpleGrid, Stack, Text, Title, Tooltip, UnstyledButton, useMantineColorScheme } from "@mantine/core";
 import { ArrowLeft, ChevronRight, ChevronDown, Home, Wallet, Compass, Menu, ChartNoAxesCombined, ChartPie, History as HistoryIcon, Users, Database, BookOpen, Sun, Moon, ShieldCheck, Eye, EyeOff, Building2, Settings as SettingsIcon, CalendarRange, Flag } from "lucide-react";
 import { FirstValue } from "./screens/FirstValue";
 import { firstRunState, readWelcomeDismissed, writeWelcomeDismissed } from "./firstRun";
 import { ScenarioPreferences } from "./components/ScenarioControls";
+import type { AssetClassDef } from "@wealth/domain";
 import { MoneyPrivacy } from "@wealth/ui";
 import { Overview } from "./screens/Overview";
 import type { AssetScenario } from "./screens/AssetIntelligence";
 import { AppUpdate } from "./components/AppUpdate";
 import { resetExample } from "./db";
-import { exampleMonth, isPlayground, personalUrl, playgroundUrl, playgroundStartsAtHome } from "./playground";
+import { exampleMonth, isPlayground, personalUrl, personalWelcomeUrl, playgroundUrl, playgroundStartsAtHome } from "./playground";
 import { Playground, PlaygroundHint, type Activity } from "./components/Playground";
 import "./workspace.css";
 
@@ -44,6 +45,7 @@ const destinations = [
   {key:"ownership",parent:"more",label:"Ownership",title:"Family and ownership",description:"Manage whose money and property is recorded.",Icon:Users},
   {key:"backup",parent:"more",label:"Backup & export",title:"Keep a copy of my data",description:"Export, import or restore local financial records.",Icon:Database},
   {key:"settings",parent:"more",label:"Settings",title:"Make Swadhan yours",description:"Choose how scenario inputs work.",Icon:SettingsIcon},
+  {key:"welcome",parent:"more",label:"Welcome",title:"Welcome to Swadhan",description:"Return to your starting page.",Icon:Home},
   {key:"guide",parent:"more",label:"Guide & What's new",title:"Help and updates",description:"Learn how the app works.",Icon:BookOpen},
 ] as const;
 type Primary = typeof primary[number]["key"];
@@ -63,19 +65,24 @@ export function App() {
 function PersonalWorkspace() {
   const state = useLiveQuery(firstRunState);
   const [dismissed,setDismissed] = useState(readWelcomeDismissed);
-  const [entry,setEntry]=useState<"overview"|"explore">("overview");
+  const [entry,setEntry]=useState<"overview"|"explore"|"welcome">(()=>new URLSearchParams(window.location.search).get("view")==="welcome"?"welcome":"overview");
+  const [setupMode,setSetupMode]=useState<"welcome"|"personal">("welcome");
+  useEffect(()=>{
+    const url=new URL(window.location.href);
+    if(url.searchParams.get("view")==="welcome"){url.searchParams.delete("view");window.history.replaceState(window.history.state,"",url);}
+  },[]);
   function finish(){setEntry("overview");writeWelcomeDismissed(true);setDismissed(true);}
   function explore(){setEntry("explore");writeWelcomeDismissed(true);setDismissed(true);window.scrollTo(0,0);}
-  function reopen(){writeWelcomeDismissed(false);setDismissed(false);}
+  function reopen(personal=false){setSetupMode(personal?"personal":"welcome");writeWelcomeDismissed(false);setDismissed(false);}
   if(!state)return <Text role="status" p="xl">Opening your private workspace…</Text>;
-  if(state.empty&&!dismissed)return <main className="first-run-page"><FirstValue classes={state.classes} onExit={finish} onExplore={explore}/></main>;
-  return <Workspace canStart={state.empty} onStart={reopen} initialTab={entry}/>;
+  if(state.empty&&!dismissed)return <main className="first-run-page"><FirstValue classes={state.classes} initialMode={setupMode} onExit={finish} onExplore={explore}/></main>;
+  return <Workspace canStart={state.empty} classes={state.classes} onStart={()=>reopen()} onStartPersonal={()=>reopen(true)} initialTab={entry}/>;
 }
 
-function Workspace({canStart,onStart,initialTab="overview"}:{canStart:boolean;onStart?:()=>void;initialTab?:"overview"|"explore"}){
+function Workspace({canStart,classes=[],onStart,onStartPersonal,initialTab="overview"}:{canStart:boolean;classes?:AssetClassDef[];onStart?:()=>void;onStartPersonal?:()=>void;initialTab?:"overview"|"explore"|"welcome"}){
   const [tab,setTab]=useState<Tab>(isPlayground?(playgroundStartsAtHome?"overview":"playground"):initialTab);
   const [scenario,setScenario]=useState<AssetScenario>("property");
-  const [privateMode,setPrivateMode]=useState(false);
+  const [privateMode,setPrivateMode]=useState(initialTab==="welcome");
   const [menuOpened,setMenuOpened]=useState(false);
   const [expandedGroup,setExpandedGroup]=useState<Exclude<Primary,"overview">|null>(initialTab==="explore"?"explore":"money");
   const confirmLeaveBook = useRef<(() => boolean) | null>(null);
@@ -85,7 +92,7 @@ function Workspace({canStart,onStart,initialTab="overview"}:{canStart:boolean;on
   const [resetting,setResetting]=useState(false);
   const [resetError,setResetError]=useState("");
   const resetInProgress=useRef(false);
-  const availableDestinations=isPlayground?destinations.filter(item=>item.key!=="backup"):destinations;
+  const availableDestinations=isPlayground?destinations.filter(item=>item.key!=="backup"&&item.key!=="welcome"):destinations;
   function startActivity(next:Activity){
     if(!go(next==="ownership"?"overview":"monthly_book"))return;
     setActivity(next);
@@ -112,7 +119,7 @@ function Workspace({canStart,onStart,initialTab="overview"}:{canStart:boolean;on
   const {colorScheme,toggleColorScheme}=useMantineColorScheme();
   const destination=destinations.find(n=>n.key===tab);
   const active=destination?.parent??tab;
-  const blocked=(target:Tab)=>(isPlayground&&target==="backup")||privateMode&&destinations.some(n=>n.key===target)&&!["history","guide","settings"].includes(target);
+  const blocked=(target:Tab)=>(isPlayground&&(target==="backup"||target==="welcome"))||privateMode&&destinations.some(n=>n.key===target)&&!["history","guide","settings","welcome"].includes(target);
   function go(t:Tab,initialScenario:AssetScenario="property"){
     if(blocked(t)||tab==="monthly_book"&&t!==tab&&confirmLeaveBook.current?.()===false)return false;
     if(t==="asset_intelligence")setScenario(initialScenario);
@@ -182,13 +189,12 @@ function Workspace({canStart,onStart,initialTab="overview"}:{canStart:boolean;on
   return <ScenarioPreferences>
     <AppShell header={{height:64}} navbar={{width:216,breakpoint:"sm",collapsed:{mobile:true}}} padding={{base:"md",lg:"xl"}} transitionDuration={0}>
       <AppShell.Header className="workspace-header"><Group h="100%" px={{base:"md",sm:"lg"}} justify="space-between" wrap="nowrap">
-        <Group gap="sm" wrap="nowrap"><ActionIcon hiddenFrom="sm" variant="subtle" size="lg" aria-label="Open all pages" aria-expanded={menuOpened} onClick={()=>setMenuOpened(true)}><Menu size={22}/></ActionIcon><img src="/icon.svg" width={36} height={36} alt="" aria-hidden="true"/>
-          <Title order={1} size="h3" className="brand-word" aria-label="Swadhan">swadhan<span>.</span></Title>
+        <Group gap="sm" wrap="nowrap"><ActionIcon hiddenFrom="sm" variant="subtle" size="lg" aria-label="Open all pages" aria-expanded={menuOpened} onClick={()=>setMenuOpened(true)}><Menu size={22}/></ActionIcon>{isPlayground?<Group gap="xs" wrap="nowrap"><img src="/icon.svg" width={36} height={36} alt="" aria-hidden="true"/><Title order={1} size="h3" className="brand-word" aria-label="Swadhan">swadhan<span>.</span></Title></Group>:<Title order={1} size="h3" aria-label="Swadhan"><UnstyledButton className="welcome-brand-button" aria-label="Open Swadhan welcome" onClick={()=>go("welcome")}><Group component="span" gap="xs" wrap="nowrap"><img src="/icon.svg" width={36} height={36} alt="" aria-hidden="true"/><span className="brand-word">swadhan<span>.</span></span></Group></UnstyledButton></Title>}
           <Text visibleFrom="md" size="sm" c="dimmed" ml="md">{primary.find(n=>n.key===active)?.label}{destination?" / "+destination.label:""}</Text>
         </Group>
         <Group gap="xs" wrap="nowrap"><Text visibleFrom="md" size="xs" c="teal" className="local-status"><ShieldCheck size={14}/> {isPlayground?"Sample workspace":"Private & local"}</Text>
           <Button variant="subtle" size="compact-sm" leftSection={privateMode?<Eye size={16}/>:<EyeOff size={16}/>} aria-pressed={privateMode}
-            onClick={()=>{if(privateMode||go("overview"))setPrivateMode(v=>!v);}}>{privateMode?"Show balances":"Hide balances"}</Button>
+            onClick={()=>{if(tab==="welcome"||privateMode||go("overview"))setPrivateMode(v=>!v);}}>{privateMode?"Show balances":"Hide balances"}</Button>
           <Tooltip label="Switch appearance"><ActionIcon variant="subtle" size="lg" aria-label="Switch appearance" onClick={()=>toggleColorScheme()}>{colorScheme==="dark"?<Sun size={19}/>:<Moon size={19}/>}</ActionIcon></Tooltip>
         </Group>
       </Group></AppShell.Header>
@@ -207,6 +213,7 @@ function Workspace({canStart,onStart,initialTab="overview"}:{canStart:boolean;on
                   if(tab==="monthly_book"&&confirmLeaveBook.current?.()===false)return;
                   setResetError("");setResetOpen(true);
                 }}>Reset example</Button>
+                <Button component="a" href={personalWelcomeUrl} variant="subtle" size="compact-sm" onClick={e=>{if(tab==="monthly_book"&&confirmLeaveBook.current?.()===false)e.preventDefault();}}>Back to Welcome</Button>
                 <Button component="a" href={personalUrl} variant="default" size="compact-sm">Exit playground</Button>
               </Group>
             </Group>
@@ -216,6 +223,7 @@ function Workspace({canStart,onStart,initialTab="overview"}:{canStart:boolean;on
           {destination&&<Button variant="subtle" size="sm" mb="md" leftSection={<ArrowLeft size={16}/>} onClick={()=>go(destination.parent)}>Back to {primary.find(n=>n.key===destination.parent)?.label}</Button>}
           <Suspense fallback={<Text role="status">Opening screen…</Text>}>
             {tab==="playground"&&<Playground onStart={startActivity} onExplore={()=>go("overview")}/>}
+            {tab==="welcome"&&<FirstValue classes={classes} embedded existing={!canStart} masked={privateMode} onStartPersonal={onStartPersonal} onExit={()=>go("overview")} onExplore={()=>go("explore")} onToggleMask={()=>setPrivateMode(v=>!v)}/>}
             {tab==="overview"&&<Overview onNavigate={go} onStart={canStart&&!privateMode?onStart:undefined}
               onOwnershipChange={activity==="ownership"?(id)=>setComplete(Boolean(id)):undefined}/>}
             {tab==="money"&&hub("money")}{tab==="explore"&&hub("explore")}{tab==="more"&&hub("more")}
@@ -229,7 +237,7 @@ function Workspace({canStart,onStart,initialTab="overview"}:{canStart:boolean;on
                 :!privateMode&&<Button component="a" href={playgroundUrl} mb="md" variant="light">Playground</Button>}
               {canStart&&!privateMode&&<Button onClick={onStart} mb="md">Quick setup</Button>}
               <p>Start at Home to understand your money. My Money contains records and history. Explore contains decision tools. More contains backup and settings.</p>
-              <h2>About Swadhan</h2><p data-testid="release-identity">{__SWADHAN_BUILD__.channel} · v{__SWADHAN_BUILD__.version} · Build {__SWADHAN_BUILD__.revision}</p><p className="muted">{__SWADHAN_BUILD__.builtAt?"Built "+__SWADHAN_BUILD__.builtAt:"Development session"}</p><p>Your wealth records are stored in this browser, not synchronized across devices. The Playground uses a separate sample database. Masking is not a lock; ordinary exported backups are unencrypted. Choose encrypted backup to protect the exported file. Keep a backup somewhere safe before clearing browser data.</p><h2>What's new</h2><h3>WOW01 — Understand your financial picture</h3><p>Home explains recorded liquid money, cash and bank coverage against your monthly budget, and one useful next step. Missing or stale inputs and profile scope limit the insights; no financial score or forecast.</p><h3>GROW01B — First useful result</h3><p>See a live starting-balance preview, review exactly what will be saved, and open the sample household directly at its financial overview. Optional monthly inputs stay in the preview only.</p><h3>GROW01A — A clearer welcome</h3><p>New visitors can see an illustrative financial overview, start with their own balances, try the sample household or explore a money question without setup.</p><h3>DEP01 + REL01 — Release readiness</h3><p>Build identity, explicit app update confirmation and deployment security configuration. Save drafts and export scenarios before updating.</p><h3>D01D — Easier monthly maintenance</h3><p>Remember your sheet layout, select balances to copy and undo the last unsaved edit, paste or copy. Review and save remains required.</p><h3>SEC01 — Financial integrity</h3><p>Review potential overlapping balances, reject stale edits, validate combined amounts and compare recorded account coverage.</p><h3>D01 — Monthly Wealth Book</h3><p>Monthly Wealth Book combines current balances, captured history and monthly income and expenses in a configurable sheet.</p><h3>UX04 — Explore</h3><p>Explore starts with everyday questions about deposits and loan repayment. Change a few familiar inputs, inspect additional assumptions, and open detailed projections when needed. Scenarios never change your recorded wealth.</p><h3>UX03 — Easier updates</h3><p>Update recorded balances together from Home or My Money. Review amounts before saving; earlier asset observations remain. Split an eligible starting balance without adding the same money twice. Menu groups expand one at a time; use the chevron without leaving your screen.</p>
+              <h2>About Swadhan</h2><p data-testid="release-identity">{__SWADHAN_BUILD__.channel} · v{__SWADHAN_BUILD__.version} · Build {__SWADHAN_BUILD__.revision}</p><p className="muted">{__SWADHAN_BUILD__.builtAt?"Built "+__SWADHAN_BUILD__.builtAt:"Development session"}</p><p>Your wealth records are stored in this browser, not synchronized across devices. The Playground uses a separate sample database. Masking is not a lock; ordinary exported backups are unencrypted. Choose encrypted backup to protect the exported file. Keep a backup somewhere safe before clearing browser data.</p><h2>What's new</h2><h3>SJ01 — Your local, private welcome</h3><p>Reopen Welcome using the Swadhan name or More → Welcome. See your recorded household picture instead of an example when records exist. Continue to Home, explore a question or try the separate sample. Masking follows your workspace.</p><h3>WOW01 — Understand your financial picture</h3><p>Home explains recorded liquid money, cash and bank coverage against your monthly budget, and one useful next step. Missing or stale inputs and profile scope limit the insights; no financial score or forecast.</p><h3>GROW01B — First useful result</h3><p>See a live starting-balance preview, review exactly what will be saved, and open the sample household directly at its financial overview. Optional monthly inputs stay in the preview only.</p><h3>GROW01A — A clearer welcome</h3><p>New visitors can see an illustrative financial overview, start with their own balances, try the sample household or explore a money question without setup.</p><h3>DEP01 + REL01 — Release readiness</h3><p>Build identity, explicit app update confirmation and deployment security configuration. Save drafts and export scenarios before updating.</p><h3>D01D — Easier monthly maintenance</h3><p>Remember your sheet layout, select balances to copy and undo the last unsaved edit, paste or copy. Review and save remains required.</p><h3>SEC01 — Financial integrity</h3><p>Review potential overlapping balances, reject stale edits, validate combined amounts and compare recorded account coverage.</p><h3>D01 — Monthly Wealth Book</h3><p>Monthly Wealth Book combines current balances, captured history and monthly income and expenses in a configurable sheet.</p><h3>UX04 — Explore</h3><p>Explore starts with everyday questions about deposits and loan repayment. Change a few familiar inputs, inspect additional assumptions, and open detailed projections when needed. Scenarios never change your recorded wealth.</p><h3>UX03 — Easier updates</h3><p>Update recorded balances together from Home or My Money. Review amounts before saving; earlier asset observations remain. Split an eligible starting balance without adding the same money twice. Menu groups expand one at a time; use the chevron without leaving your screen.</p>
               <h3>Earlier releases</h3><p>Backups validate references and snapshots. Masking hides balances and records. Retirement models phased income and obligations. Settings supports sliders, numbers or both.</p>
             </section>}
           </Suspense>

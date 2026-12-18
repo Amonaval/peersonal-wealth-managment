@@ -1,5 +1,11 @@
 # Project status
 
+## SJ01 — implementation checkpoint — December 18, 2026
+
+Founder approved [SJ01](missions/SJ01_PROFESSIONAL_ENTRY.md) following DISC01–DISC04. Base `336e4b1d21610030cdcfaf6586ccd2982391421e`; remote tree reconstructed locally and all 286 blob hashes matched. Welcome is now read-only, state-aware, reversible via brand/More/sample return, and privacy-forward; direct Home boot and existing setup/financial authority preserved. No new package, schema, storage, financial formula or deployment.
+
+Frozen install, typecheck, lint, docs:check (105 Markdown files) and 176 unit/integration tests passed (Node 26.15.1, pnpm 12.21.0). Seven focused Chromium cases passed; first full run 47/48 (accessible brand heading regression), restored heading without weakening test; final full production suite 48/48 including offline, privacy, release and migration flows. Bundled Chromium download returned HTTP 403; temporary Chromium 158.0.8127.0 and uncommitted test config used instead. Screenshot review at 360/390/1440px; no observed horizontal overflow; on mobile the recorded summary follows the main actions and may require scrolling. Independent participant n=0; physical devices, hosted release and pinned-browser CI remain unverified. No manual CI dispatch. Owner reviews [guide steps](USER_GUIDE.md#sj01--your-local-private-welcome) before any next mission; recommend Medium bounded SJ04, then reassess SJ03/SJ07 separately.
+
 ## DISC03–DISC04 design checkpoint — December 18, 2026
 
 Founder authorized desk design; [DISC03](missions/DISC03_MINIMAL_DESIGN.md) compares four options; [DISC04](missions/DISC04_MISSION_SELECTION.md) recommends [SJ01](missions/SJ01_PROFESSIONAL_ENTRY.md) (state-aware reversible Welcome, visible local trust) with a bounded G0–G2 draft. Independent participant evidence n=0; no measured improvement or gate approval. Await explicit owner approval before code. No runtime changes. Scoped docs-link check passed for edited files against full tracked path inventory (unchanged Markdown placeholders).
@@ -12,7 +18,7 @@ Founder authorized desk design; [DISC03](missions/DISC03_MINIMAL_DESIGN.md) comp
 
 [DISC01 evidence](missions/DISC01_CURRENT_JOURNEYS.md) recorded at ed7201e. Remote baseline verified; compared to tested main bfa277f (docs only). Main CI 50292749597: 176 unit/integration and 45 Chromium passed; actual 360/390/1440px screenshot artifact inspected. No new runtime execution (checkout TLS/toolchain unavailable), physical-device or participant observation. Three concrete gaps: monthly preview continuity, Home budget CTA routing/mobile maintenance discovery, and tax-intent discoverability/knowledge burden. Preserve existing capabilities. Next DISC02 is gated on real-user evidence or an explicitly scoped founder-led pilot; DISC03/04 follow only in order. Scoped docs-link check passed for the three changed Markdown files against the complete tracked-path inventory (unchanged Markdown placeholders); no new full-repository docs check. No user-visible change, new implementation, CI dispatch, deployment or merge.
 
-## Current baseline — December 18, 2026
+## Discovery baseline (historical) — December 18, 2026
 
 PR #5 merged to main at bfa277fd2a03bdda0ecc685e2ad124c21a31f1d9; [main quality gates](https://github.com/Amonaval/peersonal-wealth-managment/actions/runs/50292749597) succeeded.
 `swadhan-guided-journey` was created from that revision. Current round: consolidated product direction approved; immediate discovery scope

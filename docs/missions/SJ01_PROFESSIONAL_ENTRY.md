@@ -1,5 +1,5 @@
-# SJ01 — Trusted, reversible, state-aware entry (G0–G2 draft)
-Status: **Proposed; DISCOVERY.** Owner approval required before runtime. [Roadmap](../ROADMAP.md) · [delivery gates](../harness/DELIVERY_HARNESS.md).
+# SJ01 — Trusted, reversible, state-aware entry
+Status: **Implemented; owner review pending.** Founder approved the bounded SJ01 G0–G2 contract on December 18, 2026. [Roadmap](../ROADMAP.md) · [delivery gates](../harness/DELIVERY_HARNESS.md).
 - Job/outcome: enter or revisit Swadhan confidently, recognize personal vs illustrative financial picture, return to workspace without loss.
 - G0 evidence: [DISC01](DISC01_CURRENT_JOURNEYS.md) source, prior CI and rendered screenshots; [DISC02](DISC02_USER_VALIDATION.md) founder explicitly requests actual local data, reversible entry and stronger privacy. Independent n=0.
 - G1 alternative: [DISC03](DISC03_MINIMAL_DESIGN.md) recommends reusing/adapting current entry, not copy-only (insufficient) or rebuilding (unnecessary).
@@ -20,4 +20,7 @@ Status: **Proposed; DISCOVERY.** Owner approval required before runtime. [Roadma
 - Verify before delivery: pinned frozen install, targeted existing/new normal-entry Playwright cases, typecheck, lint, docs:check, unit tests, production Playwright suite per AGENTS; synthetic data only; desktop/mobile screenshots and actual execution counts; preserve regression tests. No weakening or false green.
 - Rollback: revert one cohesive UI/test/doc mission commit; no migration or record cleanup. Stop after reviewable vertical slice, or if privacy/data guard or toolchain verification cannot be established; report gap.
 - Measures (unvalidated): user explains value/local recovery in 10s, sample in 15s, own answer in 60s, one direct Welcome action and one Continue action, no regression. Independent user/hosted review still open.
-- G1/G2 owner approval: **PENDING**. G3 only after explicit “Approve SJ01”; no implicit next mission, merge or deployment.
+- G1/G2 owner approval: **Approved** (December 18, 2026). No implicit next mission, merge or deployment.
+- G3 implementation: existing App/FirstValue, canonical Home projection/status helper, existing navigation and mask. No new persisted state, architecture, dependency or financial semantics. Replaced redundant benefits with prominent trust. Mobile summary follows actions; full summary may require scrolling.
+- G4 evidence: [status](../PROJECT_STATUS.md#sj01--implementation-checkpoint--december-18-2026) and [guide](../USER_GUIDE.md#sj01--your-local-private-welcome). Frozen install, typecheck, lint, docs check, 176 unit/integration, seven focused Playwright and final full production suite 48/48 passed. Restored heading semantics after initial offline assertion failed; no test weakening.
+- G5: owner review pending. No independent participants or hosted/physical-device evidence; do not infer retention or market fit. Next candidate SJ04 (Medium); then reassess SJ03 and SJ07, individually approved.

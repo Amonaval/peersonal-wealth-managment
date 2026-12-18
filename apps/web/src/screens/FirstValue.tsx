@@ -1,11 +1,12 @@
 import { useRef, useState } from "react";
+import { useLiveQuery } from "dexie-react-hooks";
 import { Alert, Box, Button, Card, Group, Stack, Text, TextInput, Title, UnstyledButton } from "@mantine/core";
-import { ArrowRight, ArrowLeft, ShieldCheck, ChevronDown, Wallet, ChartNoAxesCombined, Compass } from "lucide-react";
+import { ArrowRight, ArrowLeft, ShieldCheck, ChevronDown } from "lucide-react";
 import { Money } from "@wealth/ui";
 import { paise, type AssetClassDef } from "@wealth/domain";
 import { fields, preview, readAmount, type Amounts } from "../firstValue";
 import { saveStartingBalances } from "../firstRun";
-import { today } from "../wealth";
+import { overview, recordedOverviewStatus, today, wealthData } from "../wealth";
 import { AppUpdate } from "../components/AppUpdate";
 import "./first-value.css";
 
@@ -33,8 +34,29 @@ function WelcomePreview() {
   </section>;
 }
 
-export function FirstValue({classes,onExit,onExplore}:{classes:AssetClassDef[];onExit:()=>void;onExplore:()=>void}) {
-  const [mode,setMode]=useState<"welcome"|"personal">("welcome");
+function RecordedWelcomePreview() {
+  const result=useLiveQuery(async()=>{
+    try {
+      const data=await wealthData(),date=today(),n=overview(data,date);
+      return {n,date,...recordedOverviewStatus(data,n)};
+    } catch {return null;}
+  });
+  return <section className="welcome-preview" aria-label="Your recorded financial overview">
+    <Group justify="space-between" gap="xs"><Text fw={650}>Your money at a glance</Text><span className="welcome-example-label">Your records</span></Group>
+    {result===undefined?<Text role="status" mt="md">Opening your recorded picture…</Text>:result===null?<Alert color="red" mt="md">Totals unavailable. Continue to your workspace to review records.</Alert>:<>
+      <Text size="sm" c="dimmed" mt="md">Recorded net worth · {result.date}</Text>
+      <Text className="welcome-net-worth" data-testid="welcome-recorded-net-worth">{result.assetsKnown||result.debtsKnown?<Money value={result.n.netWorth}/>:"Not recorded"}</Text>
+      <div className="welcome-metrics">
+        <div><Text size="xs" c="dimmed">What you own</Text><Text fw={650}>{result.assetsKnown?<Money value={result.n.totalAssets}/>:"Not recorded"}</Text></div>
+        <div><Text size="xs" c="dimmed">What you owe</Text><Text fw={650}>{result.debtsKnown?<Money value={result.n.totalLiabilities}/>:"Not recorded"}</Text></div>
+      </div>
+      <Text size="sm" c="dimmed" mt="md">Only entered, eligible balances are counted. {result.partial?"Some balances are excluded or incomplete. ":""}{result.estimated?"Starting estimates may omit other money or loans. ":""}{result.stale?"Some records are older than 90 days.":""}</Text>
+    </>}
+  </section>;
+}
+
+export function FirstValue({classes,onExit,onExplore,initialMode="welcome",embedded=false,existing=false,masked=false,onStartPersonal,onToggleMask}:{classes:AssetClassDef[];onExit:()=>void;onExplore:()=>void;initialMode?:"welcome"|"personal";embedded?:boolean;existing?:boolean;masked?:boolean;onStartPersonal?:()=>void;onToggleMask?:()=>void}) {
+  const [mode,setMode]=useState<"welcome"|"personal">(initialMode);
   const [amounts,setAmounts]=useState<Amounts>({});
   const [more,setMore]=useState(false);
   const [showIncome,setShowIncome]=useState(false);
@@ -53,6 +75,7 @@ export function FirstValue({classes,onExit,onExplore}:{classes:AssetClassDef[];o
     requestAnimationFrame(()=>heading.current?.focus());
   }
   function start() {
+    if(embedded){onStartPersonal?.();return;}
     move("personal");
   }
   function change(key:string,value:string) {
@@ -87,35 +110,34 @@ export function FirstValue({classes,onExit,onExplore}:{classes:AssetClassDef[];o
     onChange={e=>change(key,e.currentTarget.value)}/>;
 
   return <Box className={mode==="welcome"?"first-run-wrap welcome-wrap":"first-run-wrap"}>
-    <Group justify="space-between" mb="lg">
+    {!embedded&&<><Group justify="space-between" mb="lg">
       <Group gap="xs"><img src="/icon.svg" width={36} height={36} alt="" aria-hidden="true"/><Title order={1} size="h3" aria-label="Swadhan">swadhan.</Title></Group>
       <Group gap={5}><ShieldCheck size={16}/><Text size="xs" c="dimmed">Private & local</Text></Group>
     </Group>
-    <AppUpdate canReload={()=>!busy&&(!Object.values(amounts).some(v=>v.trim())||window.confirm("Discard unsaved starting amounts?"))}/>
+    <AppUpdate canReload={()=>!busy&&(!Object.values(amounts).some(v=>v.trim())||window.confirm("Discard unsaved starting amounts?"))}/></>}
     {mode==="welcome"?<Card withBorder className="first-run-card welcome-card" radius="lg">
       <div className="welcome-layout">
         <Stack className="welcome-intro" gap="md">
           <div>
             <Text size="sm" fw={650} c="dimmed" mb={6}>Your personal money companion</Text>
-            <Title ref={heading} tabIndex={-1} order={2} className="first-run-title">Make sense of your money.</Title>
+            <Title ref={heading} tabIndex={-1} order={2} className="first-run-title">{existing?"Welcome back.":"Make sense of your money."}</Title>
             <Text mt="sm" c="dimmed">See where you stand today, track your progress and explore what your future could look like.</Text>
           </div>
-          <ul className="welcome-benefits">
-            <li><Wallet size={19} aria-hidden="true"/><span>See savings, investments and loans in one place.</span></li>
-            <li><ChartNoAxesCombined size={19} aria-hidden="true"/><span>Track how your money changes over time.</span></li>
-            <li><Compass size={19} aria-hidden="true"/><span>Explore deposits, home buying and retirement.</span></li>
-          </ul>
+          <Group align="flex-start" gap="sm" wrap="nowrap" className="welcome-privacy">
+            <ShieldCheck size={24} aria-hidden="true"/>
+            <div><Text fw={700}>Your money. Your data. Your control.</Text><Text size="sm">Financial records stay in this browser. No sign-up or bank connection. Your financial records are not uploaded.</Text></div>
+          </Group>
           <Stack gap="xs" className="welcome-actions">
-            <Button size="md" fullWidth rightSection={<ArrowRight size={18}/>} onClick={start}>Understand my money</Button>
+            <Button size="md" fullWidth rightSection={<ArrowRight size={18}/>} onClick={existing?onExit:start}>{existing?"Continue my workspace":"Understand my money"}</Button>
             <Button component="a" href={playgroundOverviewUrl} variant="light" size="md" fullWidth>Try a sample household</Button>
             <Button variant="default" fullWidth onClick={onExplore}>Explore a money question</Button>
-            <Button variant="subtle" fullWidth onClick={onExit}>Skip for now</Button>
+            {!existing&&<Button variant="subtle" fullWidth onClick={onExit}>Skip for now</Button>}
           </Stack>
           {hasDraft&&<Text size="xs" c="dimmed">Your unsaved amounts are kept while you stay on this welcome or setup page. Leaving or reloading discards them.</Text>}
         </Stack>
-        <WelcomePreview/>
+        {existing?(masked?<section className="welcome-preview" aria-label="Your recorded financial overview"><Text fw={650}>Your local workspace</Text><Text mt="md" c="dimmed">Recorded balances are hidden.</Text><Text className="welcome-net-worth" aria-label="Balance hidden">••••</Text><Button variant="light" onClick={onToggleMask}>Reveal recorded balances</Button></section>:<RecordedWelcomePreview/>):<WelcomePreview/>}
       </div>
-      <Text className="welcome-trust" size="xs" c="dimmed" ta="center">No sign-up or bank connection. Personal records stay in this browser; keep a backup before clearing browser data. Encrypted backup is available.</Text>
+      <Text className="welcome-trust" size="sm" ta="center">Keep a backup before clearing browser data or changing devices. Encrypted backup is available; live browser records are not encrypted by Swadhan.</Text>
     </Card>:<Card withBorder className="first-run-card" padding="lg" radius="lg">
       <Stack gap="md">
         <Group justify="space-between" align="center">

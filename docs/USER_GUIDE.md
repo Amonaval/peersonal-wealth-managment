@@ -7,7 +7,8 @@ welcome screen to open the sample Home immediately, or **More → Guide &
 What's new → Playground** to open the guided activities. From sample Home,
 select **Playground** to follow either activity or select **Explore freely**. Sample edits survive reload. Use
 **Reset example** to start over or **Exit playground** to return to your
-personal workspace. See the [family guide](examples/FAMILY_VERIFICATION.md)
+personal workspace, or **Back to Welcome** to revisit the personal welcome with
+balances hidden by default. See the [family guide](examples/FAMILY_VERIFICATION.md)
 for a manual backup transfer exercise in separate browser profiles.
 
 1. Open Assets & liabilities. Add assets with a class, liquidity, dated valuation and source. Add outstanding loans separately.
@@ -18,20 +19,30 @@ for a manual backup transfer exercise in separate browser profiles.
 6. Backup & export: download JSON or a complete Excel workbook regularly. Review the restore preview before replacing local records. Keep backup files private.
 7. Hide balances for casual screen viewing; this is not encryption or access control.
 
-## GROW01A — A clearer first visit
+## SJ01 — Your local, private welcome
 
-Open Swadhan in a fresh browser profile or use Home → Quick setup in an
-empty workspace. The welcome introduces three benefits and a fictional
-₹1,20,000 net-worth example (₹1,50,000 assets minus ₹30,000 debt).
-**Understand my money** opens the existing blank personal form; nothing from
-the preview is prefilled. **Try a sample household** opens the separate Rao
-Playground. **Explore a money question** opens Explore without entering or
-saving balances; **Skip for now** opens Home. Both bypass choices persist as
-the existing local welcome preference. Return through Quick setup while the
-workspace is empty. Existing records bypass welcome. The example is not a
-forecast, nor a record; browser-local records require independent backups.
+First-time visitors see a clearly illustrative ₹1,20,000 example. **Understand
+my money** opens a blank personal setup; **Try a sample household** opens the
+isolated Rao Home; **Explore a money question** and **Skip for now** enter the
+workspace without saving balances. Existing or dismissed workspaces still open Home directly.
 
-[Mission and verification](missions/GROW01A_WELCOME.md).
+Reopen Welcome at any time via the **Swadhan** brand or **More → Welcome**.
+Existing records show the actual recorded household net worth, including zero
+or negative values, with date and coverage caveats; missing valuations show
+Not recorded. **Continue my workspace** returns to Home. Empty workspaces can
+start setup again. Local records stay in this browser; no account or bank
+connection is required. Back up before clearing browser data. Masking is not a
+lock or encryption; encrypted export protects only the exported file.
+
+Verify with synthetic bank ₹50,000, FD ₹1,00,000, loan ₹30,000: save, reload to
+Home, reopen Welcome and compare ₹1,20,000 with Home. Hide balances before
+opening Welcome; check hidden amounts, reveal, and hide again. Explore a
+question and return using the brand. Try sample → Back to Welcome (hidden
+by default); reveal to confirm personal totals are unchanged. Cancel leaving
+an unsaved monthly sheet via the brand; the draft stays. On an empty dismissed
+workspace, More → Welcome → Understand my money goes directly to blank setup.
+
+[Current mission](missions/SJ01_PROFESSIONAL_ENTRY.md) · [Original welcome](missions/GROW01A_WELCOME.md).
 
 ## GROW01B — First useful result
 
