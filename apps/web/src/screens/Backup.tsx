@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Alert, Button, FileButton, Group, Modal, PasswordInput, Stack, Text } from "@mantine/core";
+import { Alert, Button, FileButton, Group, Modal, PasswordInput, Stack, Text, TextInput } from "@mantine/core";
 import { useLiveQuery } from "dexie-react-hooks";
 import { backupNudge } from "@wealth/data";
 import type { BackupSummary, ImportPreview } from "@wealth/io";
@@ -7,7 +7,10 @@ import type { BackupSummary, ImportPreview } from "@wealth/io";
 // Loaded on demand: the Excel library is large and only needed on this screen.
 const loadIo = () => import("@wealth/io");
 import { Banner, Card } from "@wealth/ui";
-import { db } from "../db";
+import { db, resetPersonalWorkspace } from "../db";
+
+import { isPlayground, personalWelcomeUrl } from "../playground";
+import { writeWelcomeDismissed } from "../firstRun";
 
 const LAST_BACKUP_KEY = "wealthos.lastBackupAt";
 type WorkbookPreview =
@@ -29,6 +32,9 @@ function download(name: string, data: BlobPart, type: string) {
 
 export function Backup() {
   const [busy, setBusy] = useState(false);
+  const [resetBaseline,setResetBaseline]=useState<string|null>(null);
+  const [resetText,setResetText]=useState("");
+  const resetLock=useRef(false);
   const [failure, setFailure] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [preview, setPreview] = useState<WorkbookPreview | null>(null);
@@ -54,6 +60,20 @@ export function Backup() {
     } finally { setBusy(false); }
   }
 
+  function openReset(){
+    setResetText("");
+    return perform(async()=>{const {readRestoreBaseline}=await loadIo();setResetBaseline(await readRestoreBaseline(db));});
+  }
+  async function resetWorkspace(){
+    if(resetBaseline===null||resetText!=="RESET"||resetLock.current||busy)return;
+    resetLock.current=true;
+    try{await perform(async()=>{
+      await resetPersonalWorkspace(resetBaseline);
+      writeWelcomeDismissed(false);
+      try{localStorage.removeItem(LAST_BACKUP_KEY);}catch{/* record reset already committed */}
+      window.location.assign(personalWelcomeUrl);
+    });}finally{resetLock.current=false;}
+  }
   function jsonBackup() {
     return perform(async () => {
       const { createBackup } = await loadIo();
@@ -205,6 +225,19 @@ export function Backup() {
           </div>
         )}
       </Card>
+      {!isPlayground&&<Card title="Start fresh">
+        <Text size="sm" c="dimmed">Reset all saved personal workspace records, including every household profile, balances, budgets, investments and history. Sample data and downloaded backups stay separate.</Text>
+        <Button mt="sm" color="red" variant="outline" disabled={busy} onClick={()=>void openReset()}>Reset personal workspace</Button>
+      </Card>}
+      <Modal opened={resetBaseline!==null} onClose={()=>{if(!busy){setResetBaseline(null);setResetText("");}}} title="Permanently reset personal workspace?" closeOnEscape={!busy} closeOnClickOutside={!busy} withCloseButton={!busy}>
+        <Stack>
+          <Alert color="red">All local financial records and household profiles will be deleted. This cannot be undone without a backup. Cancel and download a backup first if you may need these records.</Alert>
+          <Text size="sm">Type RESET to confirm. The app will return to a fresh Welcome with only the default profile and built-in categories.</Text>
+          <TextInput label="Type RESET" value={resetText} disabled={busy} onChange={e=>setResetText(e.currentTarget.value)}/>
+          {failure&&msg&&<Alert color="red" role="alert">{msg}</Alert>}
+          <Group justify="end"><Button variant="default" disabled={busy} onClick={()=>{setResetBaseline(null);setResetText("");}}>Cancel</Button><Button color="red" loading={busy} disabled={resetText!=="RESET"} onClick={()=>void resetWorkspace()}>Delete all personal records</Button></Group>
+        </Stack>
+      </Modal>
     </>
   );
 }

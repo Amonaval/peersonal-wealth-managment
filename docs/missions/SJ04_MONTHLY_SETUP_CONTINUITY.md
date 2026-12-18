@@ -1,21 +1,12 @@
 # SJ04 — Keep confirmed monthly input useful
 
-Status: Candidate after discovery; owner must select and approve G0–G2. Read [roadmap](../ROADMAP.md) and
-[delivery gates](../harness/DELIVERY_HARNESS.md) . This is a planning brief, not implementation
-authorization.
-
-## User job
-Avoid retyping monthly figures entered during quick setup. Review source-identified preview-only
-income/spending in [GROW01B](GROW01B_ACTIVATION.md) .
-## Candidate slice
-Offer explicit reviewed save of approximate planned income/outgo into existing monthly-plan authority, or
-seamless draft handoff to the existing budget task; select only one after checking representation/overlap
-rules. State whether spending includes EMI/tax and separate when known; no inferred actual transaction or
-zero tax/debt. Unknown stays unknown. Existing plan conflict offers review/skip, never overwrite
-silently.
-## Acceptance hypothesis
-₹45k income, ₹35k total outgo = ₹10k illustrative money left only if matching known scope; confirm saves
-once, back/cancel makes no records; reload/return/edit, duplicate retry and existing plan tested. If bank
-₹50k and recorded comparable plan outgo ₹35k then coverage ≈1.4 months with caveat; no automatic transfer
-or double counting. Preserve exact asset writes and sample isolation. No schema change by default; if
-cannot represent safe inputs, keep preview and explicit handoff rather than invent categories.
+Status: **Owner authorized bounded implementation and SJ01 refinements on 2026-12-18; review pending.** [Roadmap](../ROADMAP.md) · [delivery gates](../harness/DELIVERY_HARNESS.md).
+- G0 observed: quick setup computes income/outgo and cash coverage but discards monthly entries on save; founder reviewed SJ01 and requested top-only Welcome plus ability to start fresh after messy data. Independent user n=0.
+- G1 reuse existing recurring monthly budget rather than draft handoff (would still require entry) or new data model. Review opts in; only confirmed amounts saved. Preserve existing preview-only path.
+- G2 scope: take-home income and total living spending including EMIs; explicit EMI portion/0 needed to save spending, split into living expenses and loan payments. No additional tax inferred, no investment/actual transaction, unknown stays blank. Monthly estimates start this month, editable/archivable. Source-tagged starting totals reject overlapping detailed entries of same kind/month on create/edit/restore and backup validation. No schema change.
+- Save starting assets, liabilities and optional budget rows in existing empty-workspace transaction. Plan-only entry is optional; existing workspace or concurrent save prevents duplicate writes. Zero only supported for known starting monthly totals; no false zero tax. Home retains existing canonical coverage and indicates missing plan information.
+- Founder refinements: replace More → Welcome with single visible top brand/Welcome button; keep Home startup, mask and dirty guard. Welcome → Backup or reset workspace → Start fresh explicitly deletes all financial workspace records, reseeds built-ins and Me in one transaction, stale review guard and typed RESET, optional backup before confirmation, returns to fresh Welcome. Sample and downloaded backup files unaffected; presentation preferences retained. No selective reset or multiple workspaces now; recorded on roadmap as future recovery discovery.
+- Acceptance: ₹45k take-home, ₹35k spending including ₹5k EMI, ₹50k bank and ₹30k loan → ₹20k net worth, ₹10k preview left, 1.4 months coverage; review opts in and creates exactly 3 plan rows, not actual; unknown EMI blocks plan save, uncheck retains balances only. Edit, archive/restore conflict, backup/re-export, reload and cancellation covered by tests as applicable. Synthetic full household reset cancels safely, verifies all empty tables except defaults, restores original backup.
+- Verification: pinned frozen install, typecheck, lint, docs check, 178 unit/integration and 50/50 production Chromium passed; synthetic only, no weakening. Full reset rejects a stale review after a second tab adds data. See [status](../PROJECT_STATUS.md) for browser workaround and remaining gaps.
+- Rollback: revert code commit; already saved monthly records must be retained or exported, old versions may reject explicit zero plan totals. Reset is irreversible without backup; never execute on user data as part of development.
+- Next: owner review, then SJ03/SJ07 separately if justified (Medium bounded work); selective reset/multiple workspace design requires separate approval. No deployment/merge.

@@ -1,6 +1,6 @@
 import { expect,it } from "vitest";
 import { fromRupees as r,type CashFlowRecord } from "@wealth/domain";
-import { cashFlowMonth,cashFlowHistory,estimateIncomeTax,protectionNeeds,validateCashFlow } from "./planning";
+import { cashFlowMonth,cashFlowHistory,estimateIncomeTax,protectionNeeds,validateCashFlow,validateMonthlyPlanOverlap,QUICK_SETUP_PLAN_SOURCE } from "./planning";
 const meta={id:"x",version:1,createdAt:"2026-01-01",updatedAt:"2026-01-01"};
 const row=(kind:CashFlowRecord["kind"],amount:number,extra:Partial<CashFlowRecord>={}):CashFlowRecord=>({...meta,id:kind,name:kind,category:"test",kind,amount:r(amount),date:"2026-01-15",mode:"actual",essential:kind==="expense",source:"test",...extra});
 it("separates consumption, debt, taxes, investment, redemption and transfers",()=>{
@@ -37,4 +37,16 @@ it("keeps known-zero monthly totals and rejects duplicate detail",()=>{
  expect(cashFlowMonth([total],"2026-01","actual").rows).toHaveLength(1);
  expect(()=>cashFlowMonth([total,row("income",100)],"2026-01","actual")).toThrow(/overlaps/);
  expect(()=>validateCashFlow(row("expense",0))).toThrow();
+});
+
+
+it("preserves explicit zero and rejects overlapping starting budget totals",()=>{
+ const total=row("expense",0,{mode:"monthly_plan",source:QUICK_SETUP_PLAN_SOURCE});
+ expect(()=>validateCashFlow(total)).not.toThrow();
+ const detail=row("expense",100,{mode:"monthly_plan",date:"2026-02-01"});
+ expect(()=>validateMonthlyPlanOverlap([total,detail])).toThrow(/overlaps/);
+ expect(()=>validateMonthlyPlanOverlap([{...total,endDate:"2026-01-31"},detail])).not.toThrow();
+ expect(()=>validateMonthlyPlanOverlap([{...total,deletedAt:"2026-01-15"},detail])).not.toThrow();
+ expect(cashFlowMonth([total],"2026-01","actual").rows).toHaveLength(0);
+ expect(cashFlowMonth([total],"2026-01","monthly_plan").rows).toHaveLength(1);
 });

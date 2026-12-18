@@ -26,7 +26,7 @@ my money** opens a blank personal setup; **Try a sample household** opens the
 isolated Rao Home; **Explore a money question** and **Skip for now** enter the
 workspace without saving balances. Existing or dismissed workspaces still open Home directly.
 
-Reopen Welcome at any time via the **Swadhan** brand or **More → Welcome**.
+Reopen Welcome at any time via the visible **Swadhan / Welcome** button at the top. No separate More item.
 Existing records show the actual recorded household net worth, including zero
 or negative values, with date and coverage caveats; missing valuations show
 Not recorded. **Continue my workspace** returns to Home. Empty workspaces can
@@ -40,7 +40,7 @@ opening Welcome; check hidden amounts, reveal, and hide again. Explore a
 question and return using the brand. Try sample → Back to Welcome (hidden
 by default); reveal to confirm personal totals are unchanged. Cancel leaving
 an unsaved monthly sheet via the brand; the draft stays. On an empty dismissed
-workspace, More → Welcome → Understand my money goes directly to blank setup.
+workspace, top Welcome → Understand my money goes directly to blank setup.
 
 [Current mission](missions/SJ01_PROFESSIONAL_ENTRY.md) · [Original welcome](missions/GROW01A_WELCOME.md).
 
@@ -49,9 +49,8 @@ workspace, More → Welcome → Understand my money goes directly to blank setup
 Start from welcome → **Understand my money**. Enter one known amount and
 see the unsaved net-worth estimate. Optional assets and monthly amounts stay
 in the same form; Back retains them while you remain on welcome/setup.
-Unknown is blank; zero is a known balance. Monthly inputs provide a preview
-of surplus/shortfall and bank-savings runway only and are never posted by
-quick setup. **Save my starting balances** lists the exact known records,
+Unknown is blank; zero is a known balance. Monthly inputs preview
+surplus/shortfall and bank-savings runway; optionally confirm them as budget estimates (SJ04). **Save my starting balances** lists the exact known records,
 including zero and collapsed optional assets. **Edit amounts** cancels review
 without saving; **Confirm and save** uses the existing atomic save and opens
 Home. **Continue without saving** exits without posting any amounts.
@@ -63,6 +62,33 @@ activities; existing sample edits persist, and **Reset example** restores
 the synthetic records. Exit returns to personal data without copying anything.
 
 [Mission and verification](missions/GROW01B_ACTIVATION.md).
+
+## SJ04 — Keep monthly amounts and start fresh
+
+Quick setup → **How much do I save each month?** → enter take-home income,
+living spending including EMIs (excluding investing and taxes), and the EMI
+portion (0 if none). Review balances, opt into **Save monthly amounts as a
+recurring budget**, inspect the separated amounts, then **Confirm and save**.
+Blank EMI prevents saving a combined spending total; uncheck to save balances
+only. Monthly estimates are not transactions. Tax not entered remains unknown.
+Visit **My Money → Income & spending → Monthly budget** to edit or end the
+starting totals, or archive them before adding overlapping detailed items.
+
+Try bank ₹50,000, loan ₹30,000, income ₹45,000, spending ₹35,000, EMI ₹5,000.
+Expected Home: ₹20,000 net worth, around 1.4 months of recorded outgo coverage.
+Budget: ₹45,000 income, ₹30,000 living expenses, ₹5,000 EMI; reload persists.
+Actual transactions remain empty. Backup/restore includes the budget.
+
+To reset test data: top **Welcome → Backup or reset workspace** (unhide
+balances first), or More → Backup & export. Download a backup first.
+Under **Start fresh → Reset personal workspace**, type RESET only if you intend
+to permanently remove every personal financial record and household profile.
+Cancel preserves all records. Successful reset returns to fresh Welcome with
+default categories and Me; sample records and downloaded files are unaffected.
+To recover, Skip for now → More → Backup & export → Restore from file.
+Appearance and other presentation preferences are retained.
+
+[Mission and verification](missions/SJ04_MONTHLY_SETUP_CONTINUITY.md).
 
 ## WOW01 — Understand your financial picture
 

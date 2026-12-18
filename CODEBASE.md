@@ -72,11 +72,11 @@ and [ESLint](eslint.config.js) enforce strict types and selected pure imports.
 ## Runtime entry points
 
 - [main.tsx](apps/web/src/main.tsx) initializes the local database and mounts Mantine.
-- [App.tsx](apps/web/src/App.tsx) gates first run and reversible Welcome (brand, More, sample return); owns Home / My Money / Explore / More, contextual destinations, lazy screens, appearance and masking.
+- [App.tsx](apps/web/src/App.tsx) gates first run and reversible Welcome (top brand button, sample return); owns Home / My Money / Explore / More, contextual destinations, lazy screens, appearance and masking.
 - [Overview.tsx](apps/web/src/screens/Overview.tsx) assembles the consumer home from counted wealth, recorded cash flow and real snapshots; masked home unmounts financial content.
-- [FirstValue.tsx](apps/web/src/screens/FirstValue.tsx) is the focused onboarding screen and read-only state-aware Welcome; [firstRun.ts](apps/web/src/firstRun.ts) checks workspace emptiness and saves confirmed starting balances atomically.
+- [FirstValue.tsx](apps/web/src/screens/FirstValue.tsx) is the focused onboarding screen and read-only state-aware Welcome; [firstRun.ts](apps/web/src/firstRun.ts) checks workspace emptiness and saves confirmed starting balances and optional monthly budget totals atomically.
 - [AppUpdate.tsx](apps/web/src/components/AppUpdate.tsx) offers to apply a waiting worker.
-- [db.ts](apps/web/src/db.ts) creates and seeds the singleton database.
+- [db.ts](apps/web/src/db.ts) creates and seeds the singleton database; owner-confirmed personal reset atomically clears all tables and reseeds defaults.
 - [wealth.ts](apps/web/src/wealth.ts) assembles projections, shares recorded overview status between Home and Welcome, and captures snapshots.
 - [portfolio.ts](apps/web/src/portfolio.ts) derives linked valuations.
 - [screens](apps/web/src/screens) contains the main user workflows.

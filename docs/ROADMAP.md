@@ -1,11 +1,11 @@
 # Roadmap — active index
 
-**Mode: REVIEW.** Founder approved bounded SJ01 implementation (2026-12-18); owner review is the next gate.
+**Mode: REVIEW.** Owner reviewed SJ01 and authorized SJ04 plus the two entry/reset refinements (2026-12-18).
 [DISC01 — current journeys](missions/DISC01_CURRENT_JOURNEYS.md): observation record complete with source, prior CI and actual screenshot evidence; no fresh runtime or user study.
 [DISC02 — founder input and candidate ideas](missions/DISC02_USER_VALIDATION.md) recorded; independent validation remains open (n=0).
 [DISC03](missions/DISC03_MINIMAL_DESIGN.md) and [DISC04](missions/DISC04_MISSION_SELECTION.md) design recommendation recorded (founder-informed, not validated).
-Next: owner reviews **[SJ01 — trusted, reversible, state-aware entry](missions/SJ01_PROFESSIONAL_ENTRY.md)** against its acceptance path. Independent participant evidence remains open.
-After review, evaluate SJ04 (monthly setup continuity), then SJ03/SJ07 (Home and next action) only if justified; no next runtime mission is authorized.
+Next: owner reviews **[SJ04 — monthly setup continuity](missions/SJ04_MONTHLY_SETUP_CONTINUITY.md)** and the authorized refinements. Independent participant evidence remains open.
+After review, evaluate SJ03/SJ07 (Home and next action) only if justified; no next runtime mission is authorized.
 Read [product harness](harness/PRODUCT_HARNESS.md), [delivery harness](harness/DELIVERY_HARNESS.md)
 and only the selected mission brief. Read [status](PROJECT_STATUS.md) for baseline
 and checks. All other links are conditional, not a reading list or authorization.
@@ -26,10 +26,10 @@ Select **one** based on evidence, not sequentially by ID. Reuse existing feature
 skip any candidate whose outcome is already delivered.
 | Mission | Candidate outcome |
 | --- | --- |
-| [SJ01](missions/SJ01_PROFESSIONAL_ENTRY.md) | Trusted state-aware reversible Welcome; implemented, owner review pending |
+| [SJ01](missions/SJ01_PROFESSIONAL_ENTRY.md) | Trusted state-aware reversible Welcome; implemented, owner reviewed |
 | [SJ02](missions/SJ02_INTENT_ENTRY.md) | Relevant intent-based entry, no persona engine |
 | [SJ03](missions/SJ03_ADAPTIVE_HOME.md) | Prioritized Home and direct next task |
-| [SJ04](missions/SJ04_MONTHLY_SETUP_CONTINUITY.md) | Preserve confirmed monthly information from setup |
+| [SJ04](missions/SJ04_MONTHLY_SETUP_CONTINUITY.md) | Preserve confirmed monthly information from setup; review pending |
 | [SJ05](missions/SJ05_LEARN_MINIMUM.md) | Minimal Learn concept, not a separate education platform |
 | [SJ06](missions/SJ06_CONTEXTUAL_ASSISTANCE.md) | Contextual financial/product explanations |
 | [SJ07](missions/SJ07_NEXT_ACTION.md) | Resume one relevant next action (skip if SJ03 sufficient) |
@@ -56,7 +56,7 @@ Understand → Maintain → Decide experience, not new primary navigation groups
 | [TAX05](missions/TAX05_HARVESTING_SCENARIOS.md) | Tax-harvesting/realization scenarios |
 | [TAX06](missions/TAX06_MULTIPLE_INCOME.md) | Multiple income sources and taxpayer-specific planning |
 | [ADV01](missions/ADV01_DATA_MOVEMENT_AND_IMPORTS.md) | Local imports, movements and attribution (D02 remains frozen) |
-| [ADV02](missions/ADV02_RECOVERY_AND_CONTINUITY.md) | Backup/recovery, household continuity and optional cloud |
+| [ADV02](missions/ADV02_RECOVERY_AND_CONTINUITY.md) | Backup/recovery, household continuity and optional cloud; founder idea: selective reset and independent local workspaces for managing relatives’ families (future discovery; separate data, backups and workspace selection; not access-controlled profiles) |
 | [ADV03](missions/ADV03_ADVANCED_INTELLIGENCE.md) | Advanced analytics, licensed data and optional AI |
 | [ADV04](missions/ADV04_KNOWLEDGE_AND_DISCOVERY.md) | Expanded Learn and public discovery |
 

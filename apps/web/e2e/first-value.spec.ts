@@ -179,12 +179,13 @@ test("SJ01 returning welcome is read-only, uses real records and respects maskin
   await expect(page.getByRole("cell",{name:"Bank savings",exact:true})).toHaveCount(1);
 });
 
-test("SJ01 an empty dismissed workspace can return via More and start setup directly",async({page})=>{
+test("SJ01 an empty dismissed workspace can return via top Welcome and start setup directly",async({page})=>{
   await page.goto("/");
   await page.getByRole("button",{name:"Explore a money question"}).click();
   await expect(page.getByRole("heading",{name:"Explore your possibilities"})).toBeVisible();
   await page.getByRole("navigation",{name:"Primary navigation"}).getByRole("button",{name:"More",exact:true}).click();
-  await page.getByRole("button",{name:"Welcome",exact:true}).click();
+  await expect(page.getByRole("button",{name:"Welcome",exact:true})).toHaveCount(0);
+  await page.getByRole("button",{name:"Open Swadhan welcome",exact:true}).click();
   await expect(page.getByTestId("welcome-example-net-worth")).toHaveText("₹1,20,000");
   await page.getByRole("button",{name:"Understand my money"}).click();
   await expect(page.getByRole("heading",{name:"Your money today"})).toBeVisible();

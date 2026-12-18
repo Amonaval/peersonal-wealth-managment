@@ -69,3 +69,6 @@
 .welcome-brand-button { flex: none; min-width: 0; }
 .welcome-brand-button .brand-word { font-size: var(--mantine-h3-font-size); font-weight: 700; }
 .welcome-brand-button:focus-visible { outline: 2px solid var(--mantine-primary-color-filled); outline-offset: 3px; }
+
+.welcome-brand-label { display: flex; flex-direction: column; line-height: 1.1; align-items: flex-start; }
+.welcome-brand-caption { font-size: 11px; color: var(--mantine-color-dimmed); }

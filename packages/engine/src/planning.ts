@@ -3,9 +3,17 @@ const add=(...n:number[])=>paise(n.reduce((a,b)=>a+b,0));
 function amount(n:number){if(!Number.isSafeInteger(n)||n<0)throw new Error("Enter a nonnegative amount in integer paise.");}
 function positive(n:number){amount(n);if(n===0)throw new Error("Amount must be positive.");}
 function monthKey(s:string){if(!/^\d{4}-\d{2}$/.test(s)||!isInvestmentDate(s+"-01"))throw new Error("Invalid month.");return s;}
+export const QUICK_SETUP_PLAN_SOURCE="quick setup monthly total";
 export function validateCashFlow(r:Pick<CashFlowRecord,"name"|"kind"|"amount"|"category"|"date"|"mode"|"endDate"|"essential"|"source">){
- if(r.mode==="actual"&&r.source==="monthly wealth book"&&["income","expense","tax","debt_payment"].includes(r.kind))amount(r.amount);else positive(r.amount);if(!r.name.trim()||!r.category.trim()||!r.source.trim()||!FLOW_KINDS.includes(r.kind)||!isInvestmentDate(r.date)||!["actual","monthly_plan"].includes(r.mode))throw new Error("Invalid cash flow details.");
+ if((r.mode==="actual"&&r.source==="monthly wealth book"||r.mode==="monthly_plan"&&r.source===QUICK_SETUP_PLAN_SOURCE)&&["income","expense","tax","debt_payment"].includes(r.kind))amount(r.amount);else positive(r.amount);if(!r.name.trim()||!r.category.trim()||!r.source.trim()||!FLOW_KINDS.includes(r.kind)||!isInvestmentDate(r.date)||!["actual","monthly_plan"].includes(r.mode))throw new Error("Invalid cash flow details.");
  if(r.endDate&&(!isInvestmentDate(r.endDate)||r.endDate<r.date||r.mode!=="monthly_plan"))throw new Error("Invalid plan end date.");
+}
+/** Starting totals must be edited, ended or archived before overlapping detail is added. */
+export function validateMonthlyPlanOverlap(records:Pick<CashFlowRecord,"kind"|"mode"|"source"|"date"|"endDate"|"deletedAt">[]){
+ const plans=records.filter(r=>!r.deletedAt&&r.mode==="monthly_plan");
+ for(const total of plans.filter(r=>r.source===QUICK_SETUP_PLAN_SOURCE)){
+  if(plans.some(r=>r!==total&&r.kind===total.kind&&r.date.slice(0,7)<=(total.endDate?.slice(0,7)??"9999-12")&&total.date.slice(0,7)<=(r.endDate?.slice(0,7)??"9999-12")))throw new Error("Starting monthly total overlaps another budget item. Edit, end or archive the starting total first.");
+ }
 }
 export function validatePolicy(p:Pick<ProtectionPolicy,"name"|"kind"|"provider"|"cover"|"annualPremium"|"startDate"|"endDate"|"insured">){
  positive(p.cover);amount(p.annualPremium);
@@ -15,6 +23,7 @@ export function validatePolicy(p:Pick<ProtectionPolicy,"name"|"kind"|"provider"|
 export function cashFlowMonth(records:CashFlowRecord[],month:string,mode:CashFlowRecord["mode"]){
  monthKey(month);
  const rows=records.filter(r=>!r.deletedAt&&r.mode===mode&&(mode==="actual"?r.date.slice(0,7)===month:r.date.slice(0,7)<=month&&(!r.endDate||r.endDate.slice(0,7)>=month)));
+ if(mode==="monthly_plan")validateMonthlyPlanOverlap(rows);
  for(const kind of ["income","expense","tax","debt_payment"] as const){
   const group=rows.filter(r=>r.kind===kind);
   if(mode==="actual"&&group.some(r=>r.source==="monthly wealth book")&&group.length>1)throw new Error("Monthly total overlaps detailed "+kind+" entries. Reconcile them before calculating.");

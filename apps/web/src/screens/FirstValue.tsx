@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Alert, Box, Button, Card, Group, Stack, Text, TextInput, Title, UnstyledButton } from "@mantine/core";
+import { Alert, Box, Button, Card, Group, Stack, Text, TextInput, Title, UnstyledButton, Checkbox } from "@mantine/core";
 import { ArrowRight, ArrowLeft, ShieldCheck, ChevronDown } from "lucide-react";
 import { Money } from "@wealth/ui";
 import { paise, type AssetClassDef } from "@wealth/domain";
-import { fields, preview, readAmount, type Amounts } from "../firstValue";
+import { fields, preview, readAmount, monthlyPlanDraft, type Amounts } from "../firstValue";
 import { saveStartingBalances } from "../firstRun";
 import { overview, recordedOverviewStatus, today, wealthData } from "../wealth";
 import { AppUpdate } from "../components/AppUpdate";
@@ -55,7 +55,7 @@ function RecordedWelcomePreview() {
   </section>;
 }
 
-export function FirstValue({classes,onExit,onExplore,initialMode="welcome",embedded=false,existing=false,masked=false,onStartPersonal,onToggleMask}:{classes:AssetClassDef[];onExit:()=>void;onExplore:()=>void;initialMode?:"welcome"|"personal";embedded?:boolean;existing?:boolean;masked?:boolean;onStartPersonal?:()=>void;onToggleMask?:()=>void}) {
+export function FirstValue({classes,onExit,onExplore,initialMode="welcome",embedded=false,existing=false,masked=false,onStartPersonal,onToggleMask,onReset}:{classes:AssetClassDef[];onExit:()=>void;onExplore:()=>void;initialMode?:"welcome"|"personal";embedded?:boolean;existing?:boolean;masked?:boolean;onStartPersonal?:()=>void;onToggleMask?:()=>void;onReset?:()=>void}) {
   const [mode,setMode]=useState<"welcome"|"personal">(initialMode);
   const [amounts,setAmounts]=useState<Amounts>({});
   const [more,setMore]=useState(false);
@@ -63,6 +63,7 @@ export function FirstValue({classes,onExit,onExplore,initialMode="welcome",embed
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [confirm,setConfirm]=useState(false);
+  const [savePlan,setSavePlan]=useState(false);
   const saving=useRef(false);
   const heading=useRef<HTMLHeadingElement>(null);
   const reviewHeading=useRef<HTMLHeadingElement>(null);
@@ -80,14 +81,15 @@ export function FirstValue({classes,onExit,onExplore,initialMode="welcome",embed
   }
   function change(key:string,value:string) {
     setAmounts(old=>({...old,[key]:value}));
+    setSavePlan(false);
     setConfirm(false);
     setError("");
   }
   async function save() {
     if(saving.current||mode!=="personal")return;
     saving.current=true;setBusy(true);setError("");
-    try { await saveStartingBalances(amounts);onExit(); }
-    catch {setError("We could not save your starting balances. Nothing was partially saved. Try again or open your workspace to check existing records.");}
+    try { await saveStartingBalances(amounts,savePlan);onExit(); }
+    catch {setError("We could not save your starting records. Nothing was partially saved. Try again or open your workspace to check existing records.");}
     finally {saving.current=false;setBusy(false);}
   }
 
@@ -96,11 +98,14 @@ export function FirstValue({classes,onExit,onExplore,initialMode="welcome",embed
   if(!invalid){try{result=preview(amounts,classes,today());}catch{/* show a clear warning below */}}
   const known=fields.some(f=>readAmount(amounts[f.key])!==null)||readAmount(amounts.debt)!==null;
   const income=readAmount(amounts.income), spending=readAmount(amounts.spending), bank=readAmount(amounts.cash);
+  let planRows:ReturnType<typeof monthlyPlanDraft>=[],planError="";
+  try{planRows=monthlyPlanDraft(amounts,today());}catch(e){planError=(e as Error).message;}
+  const ready=(!invalid&&!!result&&(known||savePlan&&planRows.length>0)&&(!savePlan||!planError&&planRows.length>0));
   const reviewRows=[...fields,{key:"debt",name:"Outstanding loans"}].flatMap(f=>{
     const value=readAmount(amounts[f.key]);
     return value===null?[]:[{key:f.key,name:f.name,value}];
   });
-  const hasMonthlyDraft=Boolean(amounts.income?.trim()||amounts.spending?.trim());
+  const hasMonthlyDraft=Boolean(amounts.income?.trim()||amounts.spending?.trim()||amounts.emi?.trim());
   const hasDraft=Object.values(amounts).some(v=>v.trim()!=="");
   const optionalCount=reviewRows.filter(r=>r.key!=="cash"&&r.key!=="fixed_deposit"&&r.key!=="debt").length;
   const inputFor=(key:string,label:string,description?:string)=><TextInput key={key}
@@ -132,6 +137,7 @@ export function FirstValue({classes,onExit,onExplore,initialMode="welcome",embed
             <Button component="a" href={playgroundOverviewUrl} variant="light" size="md" fullWidth>Try a sample household</Button>
             <Button variant="default" fullWidth onClick={onExplore}>Explore a money question</Button>
             {!existing&&<Button variant="subtle" fullWidth onClick={onExit}>Skip for now</Button>}
+            {onReset&&<Button variant="subtle" color="gray" onClick={onReset}>Backup or reset workspace</Button>}
           </Stack>
           {hasDraft&&<Text size="xs" c="dimmed">Your unsaved amounts are kept while you stay on this welcome or setup page. Leaving or reloading discards them.</Text>}
         </Stack>
@@ -165,26 +171,27 @@ export function FirstValue({classes,onExit,onExplore,initialMode="welcome",embed
         {!more&&optionalCount>0&&<Text size="xs" c="dimmed">{optionalCount} additional {optionalCount===1?"balance is":"balances are"} included in your preview.</Text>}
         {more&&<Stack gap="sm">{fields.slice(2).map(f=>inputFor(f.key,f.name+" (₹)"))}</Stack>}
         <Button variant="light" disabled={busy||confirm} aria-expanded={showIncome} onClick={()=>setShowIncome(v=>!v)}>{showIncome?"Hide monthly picture":"How much do I save each month?"}</Button>
-        {!showIncome&&hasMonthlyDraft&&<Text size="xs" c="dimmed">Your monthly amounts are still in this preview only.</Text>}
+        {!showIncome&&hasMonthlyDraft&&<Text size="xs" c="dimmed">Your monthly amounts are kept in this setup draft.</Text>}
         {showIncome&&<Stack gap="sm">
           {inputFor("income","Monthly take-home income (₹)")}
-          {inputFor("spending","Monthly spending including EMIs (₹)")}
+          {inputFor("spending","Monthly spending including EMIs (₹)","Exclude investing and taxes; this is living expenses plus EMIs.")}
+          {spending!==null&&inputFor("emi","Of this, monthly EMI / loan payments (₹)","Enter 0 if none; leave blank if unknown. Needed to save spending without double counting.")}
           <Box className="first-run-monthly-preview" aria-live="polite">
             {income!==null&&spending!==null?<Text fw={600}>{income>=spending?"Money left each month: ":"Monthly shortfall: "}<Money value={paise(Math.abs(income-spending))}/></Text>:<Text size="sm" c="dimmed">Enter both amounts to see what is left each month.</Text>}
             {bank!==null&&spending!==null&&spending>0&&<Text size="sm" mt={4}>Your bank savings cover about {(bank/spending).toFixed(1)} months of this spending, excluding other savings.</Text>}
           </Box>
-          <Text size="xs" c="dimmed">Monthly amounts are for this preview only; add a monthly budget later if you wish.</Text>
+          <Text size="xs" c="dimmed">You can save these amounts as monthly budget estimates at review. They are not actual transactions.</Text>
         </Stack>}
         {error&&<Alert color="red" role="alert">{error}</Alert>}
         {confirm?<Stack gap="xs" role="region" aria-label="Review starting balances">
           <Title ref={reviewHeading} tabIndex={-1} order={3} size="h5">Review what will be saved</Title>
           <dl className="first-run-review">{reviewRows.map(row=><div key={row.key}><dt>{row.name}</dt><dd><Money value={row.value}/></dd></div>)}</dl>
-          <Text size="xs" c="dimmed">Only these balances will be saved as approximate starting records. Unknown amounts are not saved.</Text>
-          {hasMonthlyDraft&&<Alert color="blue">Monthly income and spending are preview only and will not be saved. You can add them later in My Money.</Alert>}
+          <Text size="xs" c="dimmed">These balances will be saved as approximate starting records. Unknown amounts are not saved.</Text>
+          {hasMonthlyDraft&&<Stack gap="xs"><Checkbox label="Save monthly amounts as a recurring budget" checked={savePlan} disabled={busy} onChange={e=>setSavePlan(e.currentTarget.checked)}/>{savePlan?(planError?<Alert color="orange">{planError} Use Edit amounts or uncheck to save balances only.</Alert>:<><dl className="first-run-review">{planRows.map(row=><div key={row.kind}><dt>{row.name}</dt><dd><Money value={row.amount}/></dd></div>)}</dl><Text size="xs" c="dimmed">Planned amounts starting this month, before investing. Tax already withheld is excluded; any other tax is not recorded. Edit or archive these totals in Monthly budget.</Text></>):<Text size="xs" c="dimmed">Monthly income and spending are preview only unless you choose to save them.</Text>}</Stack>}
           <Text size="xs" c="dimmed">If you add detailed accounts later, update or replace these totals rather than counting the same money twice.</Text>
-          <Button fullWidth loading={busy} disabled={!known||invalid||!result} onClick={()=>void save()}>Confirm and save</Button>
+          <Button fullWidth loading={busy} disabled={!ready} onClick={()=>void save()}>Confirm and save</Button>
           <Button variant="subtle" disabled={busy} onClick={()=>{setConfirm(false);requestAnimationFrame(()=>saveButton.current?.focus());}}>Edit amounts</Button>
-        </Stack>:<Button ref={saveButton} fullWidth size="md" disabled={!known||invalid||!result} onClick={()=>{setConfirm(true);requestAnimationFrame(()=>reviewHeading.current?.focus());}}>Save my starting balances</Button>}
+        </Stack>:<Button ref={saveButton} fullWidth size="md" disabled={(!known&&!hasMonthlyDraft)||invalid||!result} onClick={()=>{setConfirm(true);requestAnimationFrame(()=>reviewHeading.current?.focus());}}>{known?"Save my starting balances":"Review monthly amounts"}</Button>}
         <Button variant="subtle" disabled={busy} onClick={onExit}>Continue without saving</Button>
       </Stack>
     </Card>}

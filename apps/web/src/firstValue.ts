@@ -1,5 +1,5 @@
-import { parseRupeesString, type Asset, type AssetClassDef, type Liability, type Valuation, type RecordMeta, type Paise, type Liquidity } from "@wealth/domain";
-import { netWorth } from "@wealth/engine";
+import { parseRupeesString, type Asset, type AssetClassDef, type Liability, type Valuation, type RecordMeta, type Paise, type Liquidity, type CashFlowRecord, paise } from "@wealth/domain";
+import { netWorth, QUICK_SETUP_PLAN_SOURCE } from "@wealth/engine";
 
 export const fields = [
   { key: "cash", name: "Bank savings", liquidity: "liquid" },
@@ -37,4 +37,20 @@ export function preview(amounts: Amounts, classes: AssetClassDef[], date: string
   const result = netWorth({ assets, valuations, liabilities, classes, asOf: date });
   if (result.lines.length !== assets.length) throw new Error("A category is not available for wealth calculations.");
   return { result, assets, valuations, liabilities };
+}
+
+
+/** Explicit planned totals only. Split combined spending before storing it. */
+export function monthlyPlanDraft(amounts: Amounts, date: string) {
+  const income=readAmount(amounts.income), spending=readAmount(amounts.spending), emi=readAmount(amounts.emi);
+  if(spending!==null&&(emi===null||emi>spending))throw new Error("Enter the EMI portion of spending (0 if none), no greater than total spending.");
+  if(spending===null&&emi!==null)throw new Error("Enter total spending or clear the EMI amount.");
+  const rows:Omit<CashFlowRecord,keyof RecordMeta>[]=[];
+  const add=(kind:CashFlowRecord["kind"],name:string,amount:Paise)=>rows.push({kind,name,amount,category:"Starting monthly total",date:date.slice(0,7)+"-01",mode:"monthly_plan",essential:false,source:QUICK_SETUP_PLAN_SOURCE});
+  if(income!==null)add("income","Take-home income",income);
+  if(spending!==null&&emi!==null){
+    add("expense","Living expenses (excluding EMIs)",paise(spending-emi));
+    add("debt_payment","Loan payments / EMIs",emi);
+  }
+  return rows;
 }

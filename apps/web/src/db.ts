@@ -39,3 +39,15 @@ export async function resetExample() {
 if (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("e2e")) {
   (window as unknown as { __db: WealthDb }).__db = db;
 }
+
+
+/** Owner-confirmed full reset; all records and defaults change atomically. */
+export async function resetPersonalWorkspace(expectedBaseline:string) {
+  if(isPlayground)throw new Error("Personal reset is not available in the sample.");
+  const {readRestoreBaseline}=await import("@wealth/io");
+  await db.transaction("rw",db.tables,async()=>{
+    if(await readRestoreBaseline(db)!==expectedBaseline)throw new Error("Your records changed during review. Cancel and review the reset again.");
+    for(const table of db.tables)await table.clear();
+    await seedDefaults(db);
+  });
+}

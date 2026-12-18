@@ -1,5 +1,11 @@
 # Project status
 
+## SJ04 — implementation checkpoint — December 18, 2026
+
+Owner reviewed SJ01 and authorized [SJ04](missions/SJ04_MONTHLY_SETUP_CONTINUITY.md), top-only Welcome and full personal-workspace reset. Base `43696f450995a626cc6f877f4d385262ff886695`; local tracked tree matched remote tree `351fe1a4cab9bdf85db0073b8ce957009b1f10f7`. Existing budget authority now receives explicitly confirmed estimates, with spending split by entered EMI, atomic empty-workspace guard, no actual entries, and recurring overlap validation. Welcome has a visible top entry only; reset uses existing backup screen, typed confirmation, stale review detection and atomic reseeding. No data migration or dependencies. Selective reset and independent family workspaces remain future discovery in roadmap.
+
+Frozen install (Node 26.15.1, pnpm 12.21.0), typecheck, lint, docs links (105 Markdown files), 178 unit/integration tests and family fixture check passed. First focused 8/9 (clean-browser fixture used earlier reporting date than source, corrected test clocks); final production browser suite 50/50 passed, including budget restore/re-export, cancel/reset/stale review, offline, release and family data. 360/390/1440px welcome screenshots checked; full summary may require scrolling on mobile. Used temporary Chromium 158.0.8127.0 instead of bundled download, no project dependency change. Independent user n=0, hosted/physical-device checks and pinned-browser CI unverified. Owner review next; recommend Medium for SJ03/SJ07 decision, no next mission authorized.
+
 ## SJ01 — implementation checkpoint — December 18, 2026
 
 Founder approved [SJ01](missions/SJ01_PROFESSIONAL_ENTRY.md) following DISC01–DISC04. Base `336e4b1d21610030cdcfaf6586ccd2982391421e`; remote tree reconstructed locally and all 286 blob hashes matched. Welcome is now read-only, state-aware, reversible via brand/More/sample return, and privacy-forward; direct Home boot and existing setup/financial authority preserved. No new package, schema, storage, financial formula or deployment.

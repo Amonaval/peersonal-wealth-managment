@@ -5,7 +5,7 @@ import { ArrowRight, Wallet, CalendarRange } from "lucide-react";
 import { homeInsights } from "../homeInsights";
 import { Money, MoneyPrivacy } from "@wealth/ui";
 import { paise } from "@wealth/domain";
-import { cashFlowMonth } from "@wealth/engine";
+import { cashFlowMonth, QUICK_SETUP_PLAN_SOURCE } from "@wealth/engine";
 import { db } from "../db";
 import { overview, recordedOverviewStatus, today, wealthData } from "../wealth";
 import { HistoryChart } from "../components/Charts";
@@ -58,6 +58,8 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
     }
     catch {monthlyError=true;}
   }
+  const startingPlan=monthly?.mode==="monthly_plan"&&monthly.rows.some(r=>r.source===QUICK_SETUP_PLAN_SOURCE);
+  const startingPlanComplete=startingPlan&&["income","expense","debt_payment"].every(k=>monthly?.rows.some(r=>r.kind===k));
   const history=!selected?data.snapshots.filter(s=>s.date<=date):[];
   const assetById=new Map(data.assets.map(a=>[a.id,a]));
   const liquidLines=n.lines.filter(l=>assetById.get(l.assetId)?.liquidity==="liquid");
@@ -130,7 +132,7 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
       <SimpleGrid cols={{base:2,md:3}}>
         {stat("Income",monthly.rows.some(r=>r.kind==="income")?monthly.income:null)}
         {stat("Spending, tax & loan payments",monthlyOutgo)}
-        {stat(monthly.mode==="actual"?"Recorded cash movement":"Planned cash movement",monthly.cashSurplus,"Includes investing and withdrawals in this view")}
+        {stat(monthly.mode==="actual"?"Recorded cash movement":"Planned cash movement",startingPlan&&!startingPlanComplete?null:monthly.cashSurplus,startingPlan?"Only entered amounts; missing tax or other outgo may affect this estimate.":"Includes investing and withdrawals in this view")}
       </SimpleGrid>
       <Button variant="subtle" mt="sm" onClick={()=>onNavigate("financial_planning")}>View income and spending</Button>
     </Paper>}

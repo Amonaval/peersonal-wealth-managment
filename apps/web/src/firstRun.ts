@@ -1,5 +1,6 @@
 import { db, repos } from "./db";
-import { preview, type Amounts } from "./firstValue";
+import { preview, monthlyPlanDraft, type Amounts } from "./firstValue";
+import { validateCashFlow } from "@wealth/engine";
 import { today } from "./wealth";
 
 const welcomeKey = "wealth-os:welcome-dismissed:v1";
@@ -31,12 +32,15 @@ export function firstRunState() {
 }
 
 /** Only a genuinely new workspace may receive starting balances. Atomic and retry-safe. */
-export function saveStartingBalances(amounts: Amounts) {
+export function saveStartingBalances(amounts: Amounts, savePlan=false) {
   return db.transaction("rw", db.tables, async () => {
     const state = await inspectWorkspace();
     if (!state.empty) throw new Error("Your workspace already contains records. Open it to review them; nothing was replaced.");
-    const draft = preview(amounts, state.classes, today());
-    if (!draft.assets.length && !draft.liabilities.length) throw new Error("Enter at least one known balance.");
+    const date=today(), draft = preview(amounts, state.classes, date);
+    const plan=savePlan?monthlyPlanDraft(amounts,date):[];
+    if (savePlan&&!plan.length) throw new Error("Enter at least one monthly amount.");
+    if (!draft.assets.length && !draft.liabilities.length&&!plan.length) throw new Error("Enter at least one known amount.");
+    for(const row of plan){validateCashFlow(row);await repos.cashFlowRecords.create(row);}
     for (const asset of draft.assets) {
       const value = draft.valuations.find(v=>v.assetId===asset.id)!;
       const saved = await repos.assets.create({
