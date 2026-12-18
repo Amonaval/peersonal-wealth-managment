@@ -1,5 +1,9 @@
 # Project status
 
+## Founder feedback checkpoint — December 18, 2026
+
+[DISC02 founder input and desk ideation](missions/DISC02_USER_VALIDATION.md) records the three requested improvements: real local-record summary on Welcome, reversible entry navigation, and prominent local/private positioning. Source confirms existing-record bypass and restricted Welcome re-entry. Proposed one primary design comparison: state-aware, reversible, trusted front door; preserve direct workspace startup and existing safeguards. Independent user validation remains open (n=0); no runtime or G0 approval. No further questionnaire needed for desk ideation. Scoped repository docs-link script passed for the three edited files against the tracked path inventory; unchanged docs represented by placeholders, not a full check.
+
 ## DISC01 observation checkpoint — December 18, 2026
 
 [DISC01 evidence](missions/DISC01_CURRENT_JOURNEYS.md) recorded at ed7201e. Remote baseline verified; compared to tested main bfa277f (docs only). Main CI 50292749597: 176 unit/integration and 45 Chromium passed; actual 360/390/1440px screenshot artifact inspected. No new runtime execution (checkout TLS/toolchain unavailable), physical-device or participant observation. Three concrete gaps: monthly preview continuity, Home budget CTA routing/mobile maintenance discovery, and tax-intent discoverability/knowledge burden. Preserve existing capabilities. Next DISC02 is gated on real-user evidence or an explicitly scoped founder-led pilot; DISC03/04 follow only in order. Scoped docs-link check passed for the three changed Markdown files against the complete tracked-path inventory (unchanged Markdown placeholders); no new full-repository docs check. No user-visible change, new implementation, CI dispatch, deployment or merge.
