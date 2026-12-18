@@ -1,5 +1,9 @@
 # Project status
 
+## DISC01 observation checkpoint — December 18, 2026
+
+[DISC01 evidence](missions/DISC01_CURRENT_JOURNEYS.md) recorded at ed7201e. Remote baseline verified; compared to tested main bfa277f (docs only). Main CI 50292749597: 176 unit/integration and 45 Chromium passed; actual 360/390/1440px screenshot artifact inspected. No new runtime execution (checkout TLS/toolchain unavailable), physical-device or participant observation. Three concrete gaps: monthly preview continuity, Home budget CTA routing/mobile maintenance discovery, and tax-intent discoverability/knowledge burden. Preserve existing capabilities. Next DISC02 is gated on real-user evidence or an explicitly scoped founder-led pilot; DISC03/04 follow only in order. Scoped docs-link check passed for the three changed Markdown files against the complete tracked-path inventory (unchanged Markdown placeholders); no new full-repository docs check. No user-visible change, new implementation, CI dispatch, deployment or merge.
+
 ## Current baseline — December 18, 2026
 
 PR #5 merged to main at bfa277fd2a03bdda0ecc685e2ad124c21a31f1d9; [main quality gates](https://github.com/Amonaval/peersonal-wealth-managment/actions/runs/50292749597) succeeded.
