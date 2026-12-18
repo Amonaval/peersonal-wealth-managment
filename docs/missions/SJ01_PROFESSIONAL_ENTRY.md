@@ -1,19 +1,23 @@
-# SJ01 — Professional first impression
-
-Status: Candidate after discovery; owner must select and approve G0–G2. Read [roadmap](../ROADMAP.md) and
-[delivery gates](../harness/DELIVERY_HARNESS.md) . This is a planning brief, not implementation
-authorization.
-
-## User job
-Understand Swadhan's value and trust it without registration. Compare with delivered
-[GROW01A](GROW01A_WELCOME.md) before changing.
-## Candidate slice
-Refine existing welcome/public entry only if comprehension fails: recognizable branding, plain promise,
-one primary Start action, labelled sample secondary, optional Explore and Learn/about/privacy link. Avoid
-marketing application or dashboard rebuild. Use real product previews/synthetic balances, honest
-local-browser storage and recovery explanation. Keep returning users in workspace; no obligatory sign-up.
-## Acceptance hypothesis
-Within 10s explain product purpose; sample within 15s, narrow 360px labels readable, focus and keyboard
-paths work, sample isolated, skip/returning records unchanged. No fictitious testimonials, decorative
-copy, remote tracking, new design system or dependencies. Existing GROW01A/B checks and screenshots as
-baseline; if current already meets the goal, skip mission.
+# SJ01 — Trusted, reversible, state-aware entry (G0–G2 draft)
+Status: **Proposed; DISCOVERY.** Owner approval required before runtime. [Roadmap](../ROADMAP.md) · [delivery gates](../harness/DELIVERY_HARNESS.md).
+- Job/outcome: enter or revisit Swadhan confidently, recognize personal vs illustrative financial picture, return to workspace without loss.
+- G0 evidence: [DISC01](DISC01_CURRENT_JOURNEYS.md) source, prior CI and rendered screenshots; [DISC02](DISC02_USER_VALIDATION.md) founder explicitly requests actual local data, reversible entry and stronger privacy. Independent n=0.
+- G1 alternative: [DISC03](DISC03_MINIMAL_DESIGN.md) recommends reusing/adapting current entry, not copy-only (insufficient) or rebuilding (unnecessary).
+- Primary scope: existing Welcome becomes state-aware, reliably reachable and explicitly local/private. Keep direct startup into Home for existing/dismissed users.
+- Empty: illustrative preview clearly labelled, primary Understand my money; existing sample, Explore, skip and Quick setup/review/save paths unchanged.
+- Existing records: personal recorded household summary from Home's canonical projection, no example substitution; Continue my workspace opens Home; no repeated quick setup. Not recorded when no eligible amounts; zero/negative valid; label date, incomplete/estimated and stale when applicable.
+- Personal navigation: clickable keyboard-accessible Swadhan brand + explicit More → Welcome; accessible from Explore and other normal workspace pages. Return Home via Continue; keep four primary destinations. Existing Quick setup only for genuinely empty workspace.
+- Sample navigation: keep separate playground and normal Exit playground, provide explicit Back to Welcome to personal context; minimal existing URL/query mechanism if needed, consumed once so reload does not force welcome. No router/library.
+- Trust: prominently above primary action, plain “Your money. Your data. Your control.” Records stay in this browser, no sign-up/bank connection required, backup before clearing data. Encrypted export optional; no live encryption or permanent data guarantee.
+- Masked: inherit workspace mask, never render hidden amounts in DOM/accessible text. If entering via sample/direct welcome with no explicit visibility choice, default to hidden and allow reveal. Existing Home privacy behavior preserved.
+- Loading/error: neutral status, no fake zero/sample for existing records; allow safe Home/Explore; no destructive actions. Dirty sheet navigation uses current discard confirmation; cancel retains draft/mask/page.
+- Synthetic acceptance: fresh input bank ₹50k, FD ₹1L, loan ₹30k → ₹1.2L; save/reload Home directly; logo/More → real ₹1.2L, same total/date labels as Home; no duplicate or writes from preview.
+- Explicit zero, loan-only negative, no eligible valuation and archived-only/other records: real state shown or Not recorded, never mistaken for new setup. Mask before opening Welcome and verify no amounts leak; reveal then hide.
+- From fresh Welcome select Explore, return Welcome, then start/skip; from personal/sample go back Welcome, verify isolated data. Cancel dirty sheet departure; accept follows existing guard. Verify keyboard focus, primary CTA and local trust at 360/390px, desktop; no horizontal overflow or additional mandatory clicks.
+- Reuse: App.tsx PersonalWorkspace/Workspace/go/guard/mask, FirstValue welcome and CSS, Overview canonical wealthData/overview and Money; share small presentation helper if needed, no parallel calculations. Reuse existing Mantine/Lucide.
+- Data/privacy: read-only summary; existing local IndexedDB authority; no schema, additional stored balances, or financial transmission; keep firstRun atomic empty guard and sample isolation. Only minimal ephemeral entry state; no new global state or storage.
+- Non-goals: Home redesign, budget/preview persistence, tax/education/retirement features, backup redesign, tracking, intent engine, new infrastructure/dependencies/migrations.
+- Verify before delivery: pinned frozen install, targeted existing/new normal-entry Playwright cases, typecheck, lint, docs:check, unit tests, production Playwright suite per AGENTS; synthetic data only; desktop/mobile screenshots and actual execution counts; preserve regression tests. No weakening or false green.
+- Rollback: revert one cohesive UI/test/doc mission commit; no migration or record cleanup. Stop after reviewable vertical slice, or if privacy/data guard or toolchain verification cannot be established; report gap.
+- Measures (unvalidated): user explains value/local recovery in 10s, sample in 15s, own answer in 60s, one direct Welcome action and one Continue action, no regression. Independent user/hosted review still open.
+- G1/G2 owner approval: **PENDING**. G3 only after explicit “Approve SJ01”; no implicit next mission, merge or deployment.

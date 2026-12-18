@@ -1,5 +1,9 @@
 # Project status
 
+## DISC03–DISC04 design checkpoint — December 18, 2026
+
+Founder authorized desk design; [DISC03](missions/DISC03_MINIMAL_DESIGN.md) compares four options; [DISC04](missions/DISC04_MISSION_SELECTION.md) recommends [SJ01](missions/SJ01_PROFESSIONAL_ENTRY.md) (state-aware reversible Welcome, visible local trust) with a bounded G0–G2 draft. Independent participant evidence n=0; no measured improvement or gate approval. Await explicit owner approval before code. No runtime changes. Scoped docs-link check passed for edited files against full tracked path inventory (unchanged Markdown placeholders).
+
 ## Founder feedback checkpoint — December 18, 2026
 
 [DISC02 founder input and desk ideation](missions/DISC02_USER_VALIDATION.md) records the three requested improvements: real local-record summary on Welcome, reversible entry navigation, and prominent local/private positioning. Source confirms existing-record bypass and restricted Welcome re-entry. Proposed one primary design comparison: state-aware, reversible, trusted front door; preserve direct workspace startup and existing safeguards. Independent user validation remains open (n=0); no runtime or G0 approval. No further questionnaire needed for desk ideation. Scoped repository docs-link script passed for the three edited files against the tracked path inventory; unchanged docs represented by placeholders, not a full check.

@@ -3,7 +3,8 @@
 **Mode: DISCOVERY.** Founder agreed consolidated direction (2026-12-18).
 [DISC01 — current journeys](missions/DISC01_CURRENT_JOURNEYS.md): observation record complete with source, prior CI and actual screenshot evidence; no fresh runtime or user study.
 [DISC02 — founder input and candidate ideas](missions/DISC02_USER_VALIDATION.md) recorded; independent validation remains open (n=0).
-Next: DISC03 minimal design comparison may be considered as a founder-informed hypothesis if owner agrees to proceed without current participant evidence; no G0 pass or implementation approval. Otherwise continue DISC02 with consenting participants.
+[DISC03](missions/DISC03_MINIMAL_DESIGN.md) and [DISC04](missions/DISC04_MISSION_SELECTION.md) design recommendation recorded (founder-informed, not validated).
+Next: owner review and explicit approval of **[SJ01 — trusted, reversible, state-aware entry](missions/SJ01_PROFESSIONAL_ENTRY.md)** G0–G2 draft, or remain in discovery. Independent participant evidence remains open; no runtime authorization.
 No runtime work until the owner approves one named mission's G0–G2 contract.
 Read [product harness](harness/PRODUCT_HARNESS.md), [delivery harness](harness/DELIVERY_HARNESS.md)
 and only the selected mission brief. Read [status](PROJECT_STATUS.md) for baseline
