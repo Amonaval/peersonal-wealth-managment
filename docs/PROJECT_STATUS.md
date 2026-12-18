@@ -3,12 +3,15 @@
 ## Current baseline — December 18, 2026
 
 PR #5 merged to main at bfa277fd2a03bdda0ecc685e2ad124c21a31f1d9; [main quality gates](https://github.com/Amonaval/peersonal-wealth-managment/actions/runs/50292749597) succeeded.
-`swadhan-guided-journey` was created from that revision. Current round: documentation
-and discovery only. See [active roadmap](ROADMAP.md) and [delivery harness](harness/DELIVERY_HARNESS.md).
+`swadhan-guided-journey` was created from that revision. Current round: consolidated product direction approved; immediate discovery scope
+DISC01–DISC04 and future candidate briefs indexed separately. No implementation
+approved. See [active roadmap](ROADMAP.md) and [delivery harness](harness/DELIVERY_HARNESS.md).
 The owner must approve a bounded implementation mission after brainstorming and
 design. No application changes, deployments or full runtime suites in this round.
-The repository docs-link script passed on a reconstructed snapshot of all 74
-Markdown files and the tree's tracked paths; no runtime checks required for this docs-only diff.
+Prior harness-only round: docs-link script passed on 74 Markdown files. Current
+round: repository docs-link script passed on reconstructed snapshot of all 105
+Markdown files and tracked paths; all 61 mission records are explicitly linked
+from the active roadmap. No runtime check required for documentation-only work.
 Hosted release and novice validation remain open; current main CI is not evidence
 of a verified production deployment or product-market fit. Older entries below
 are historical handover records, not active instructions.

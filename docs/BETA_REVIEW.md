@@ -2,8 +2,10 @@
 
 ## Goal
 Validate the whole experience rather than counting features. Recruit 5–10
-consenting ordinary savers/households with varying familiarity, plus one or
-two experienced users for regression feedback. Use separate browser profiles,
+consenting Indian working professionals/households with varying familiarity and
+tax/wealth/household intentions, including novices and experienced users where
+practical. [DISC02](missions/DISC02_USER_VALIDATION.md) owns the immediate discovery
+round; [BETA01](missions/BETA01_EARLY_FEEDBACK_AND_RELEASE.md) covers follow-up and release. Use separate browser profiles,
 synthetic amounts or their private local records; never collect balances,
 names, screenshots of real financial data or backups.
 
@@ -40,6 +42,9 @@ understand that you did not before? What would make you return, and when?
 Which step was tedious or unclear? What would you remove? Would this replace
 an existing spreadsheet or habit, and why or why not? Ask for one real
 unmet need rather than a feature wishlist. Separate observed failures from
-suggestions. Do not collect financial amounts, instrument names or personal
+suggestions. Track personal vs sample activation separately. Ask qualitative
+willingness to pay without collecting financial records. Follow up at the next
+relevant occasion (initially 30–45 days), report actual denominator, nonresponse
+and repeat task; do not claim retention before observation. Do not collect financial amounts, instrument names or personal
 records. Prioritize recurring painful tasks and evidence of value over votes
 for new modules; repeat use is voluntary, not a daily engagement target.

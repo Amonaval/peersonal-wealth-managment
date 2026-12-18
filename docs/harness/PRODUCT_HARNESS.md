@@ -6,22 +6,33 @@ A first-time user should recognize value without financial expertise or a produc
 
 North-star measure (proposed): proportion of activated, consenting test users who
 return voluntarily at their next relevant money-review occasion (initially within
-30–45 days) and complete a useful task or answer a question. Activation = a
-personal or clearly labelled example answer the user can explain. Report numerator,
-denominator, follow-up window, nonresponse and reasons for churn separately.
+30–45 days) and complete a useful task or answer a question. Count personal
+activation (a useful answer from their own confirmed records) separately from
+example-only activation; never mix denominators. Report numerator, denominator,
+follow-up window, nonresponse and reasons for churn separately.
 No promise of 100% retention; no remote financial telemetry or dark patterns.
 
 ## Product identity and boundaries
-India-first, independent, local-first personal financial companion. A professional
-startup front door, a useful private workspace, and a clearly discoverable Learn
-area for financial concepts and product help. One application, four primary
+India-first, independent, local-first personal financial companion. Experience:
+**Understand → Maintain → Decide**; progress is the repeated outcome, not another
+module. Test positioning “Understand your money. Plan your future.” A professional
+front door, useful private workspace and a minimal Learn concept (validate,
+not a commitment to a separate education platform). One application, four primary
 workspace navigation groups; public Learn is not a fifth workspace module.
 Existing [consumer contract](../CONSUMER_FIRST.md) governs interaction details.
 Financial literacy and assistance are part of a real task, not a compulsory course.
 Education and explainable scenarios are not personalized regulated advice, trade
 execution, product distribution or guaranteed predictions.
 
-## Who and why (design hypotheses, not validated segments)
+## Initial audience and who/why (design hypotheses, not validated segments)
+Founder agreed to focus discovery on Indian working professionals and households
+who have accumulated some assets/obligations but lack consolidated clarity:
+wealth-conscious, tax-conscious and household intents can overlap. Age/income
+are not eligibility criteria; retain first-earner, retired, irregular-income and
+advanced access. Avoid founder bias; compare with users' actual spreadsheets/apps.
+Existing capabilities are plausibly sufficient for most initial value; ~80% was a
+qualitative estimate, not measured coverage. Prioritize packaging and validation.
+
 | Starting situation | First meaningful answer | Prioritize / withhold by default |
 | --- | --- | --- |
 | Completely new / first earner | What is left after my regular expenses? | Simple monthly picture, accessible savings, one concept; defer ledger/tax detail |
@@ -64,15 +75,25 @@ optimize time spent, streaks, forced reminders, anxiety, click counts or page vi
   duplicate questions, fake precision, fictional history or unsupported claims.
 - Show the empty, partial, negative, error, cancel, masked and returning experiences
   as well as populated screens. Test mobile at 360–390px and desktop.
-- Learn: organized, searchable concept pages plus contextual two-way links to
-  existing tools; simple explanation, example, limitations, source/effective date
-  where relevant. No CMS, courses or LLM needed for first useful slice.
+- Education: contextual explanations first; test a minimal Learn entry with a
+  handful of concept pages and two-way tool links. Full searchable library, CMS,
+  courses and LLM deferred until demand. Explain limitations and source/effective
+  date where relevant.
 - Financial topics (earn, manage, protect, grow, optimize, plan) are discovery
   areas, not automatic modules. Tax/insurance/career/health obligations and
   investment risks require careful scope, authoritative rules or visible scenario
   assumptions. Never recommend products, guarantee returns or predict careers.
 - No new feature solely because a competitor has it. Prefer completing a current
   journey, simplifying or removing friction. Protect existing expert paths.
+
+## Differentiation and business hypotheses
+A trusted persistent record + plain-language understanding + reusable decision
+scenarios should reduce repeated entry compared with spreadsheets and standalone
+chats. Validate, don't assume superiority. Review current alternative/time,
+comprehension, recovery/trust, recurring task value and willingness to pay without
+building monetization or marketing infrastructure. Data portability is a retention
+trust feature; no lock-in. Professional public entry and educational discovery are
+hypotheses to test; no invented testimonials or product-market-fit claims.
 
 See [delivery gates](DELIVERY_HARNESS.md), [lessons](LESSONS.md) and
 [roadmap](../ROADMAP.md).

@@ -4,14 +4,17 @@
 
 Read the active [roadmap](docs/ROADMAP.md), [product harness](docs/harness/PRODUCT_HARNESS.md)
 and [delivery harness](docs/harness/DELIVERY_HARNESS.md) before any mission.
-The active mode is owned by the roadmap; default to DISCOVERY. No runtime
+The active mode and exact next mission are owned by the roadmap; default to DISCOVERY.
+Read ONLY that mission brief and affected guide(s); future and historical links are
+conditional. Do not preload the mission catalogue or archived plans. No runtime
 implementation until the owner approves one named mission and G0–G2 evidence. Earlier mission sequences are historical,
 not permission to continue. [Lessons](docs/harness/LESSONS.md) records prevention.
 The harness adds gates; existing financial, design, testing and release safeguards remain.
 
 ## Product and architecture
 
-India-first, local-first and privacy-first. Start with [CODEBASE](CODEBASE.md).
+India-first, local-first and privacy-first. Use [CODEBASE](CODEBASE.md) as a map
+when inspecting source or preparing an implementation contract; load only relevant sections.
 Keep domain and engine pure, persistence in data, import/export in IO and
 feature composition in web. Store money as integer paise. Explain dates,
 provenance, assumptions and missing data. Use synthetic fixtures. Keep real
@@ -19,7 +22,7 @@ financial records, secrets and production credentials out of Git.
 
 ## Consumer-first product rules (mandatory)
 
-Read the applicable [consumer-first direction](docs/CONSUMER_FIRST.md) before UX or feature work. Design for ordinary Indian savers first, not advanced investors.
+Read the applicable [consumer-first direction](docs/CONSUMER_FIRST.md) before UX or feature work. Design for initial Indian working professionals/households without assuming financial expertise; other users retain access.
 Max four primary navigation destinations; immediate value before setup;
 plain-language contextual education; advanced tools on demand. Prefer removing
 complexity and reusing engines to adding features. No new financial modules
@@ -58,7 +61,7 @@ branch from main; never force-push. Only merge after required gates pass.
 **Mission handoff:** update USER_GUIDE with user-visible changes, exact screen
 paths, synthetic verification steps and expected results (or say there is no
 visible change). Add or update a concise mission record under docs/missions,
-linked from PROJECT_STATUS and the guide. Include scope, changed contracts,
+linked from ROADMAP, PROJECT_STATUS and the guide when relevant. Include scope, changed contracts,
 test evidence, limitations, next 2–3 missions, reasoning effort and batching.
 Post the same short handoff with links in chat. Keep implementation and handoff
 in the same commit; later verification evidence may accompany the next mission.

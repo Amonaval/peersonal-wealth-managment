@@ -5,11 +5,11 @@ income/expense tracking, wealth attribution, contextual investment education,
 statement import and retirement decisions. This is planning, not implemented
 functionality. Existing consumer-first rules and release gates remain.
 
-## Priority override (December 12, 2026)
+## Priority override (December 18, 2026)
 
 The [active roadmap](ROADMAP.md) supersedes this document's historical delivery
-order. QA05 → GROW01A → GROW01B → WOW01 → GROW02A → BETA01 is the approved
-sequence. D01 through D01E and UX05 provide existing capabilities to reuse;
+order. That former QA05/GROW/WOW sequence is historical; the approved next
+step is DISC01 in DISCOVERY mode, not implementation. D01 through D01E and UX05 provide existing capabilities to reuse;
 the Codex review verified the integrity branch locally. D02A is design only.
 D02B, D02C and v6 migration are deferred, not next missions. D03–D05 remain
 opportunities; consumer insights must use existing reliable data, not depend on

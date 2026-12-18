@@ -3,7 +3,8 @@
 ## Current execution priority (December 18, 2026)
 
 Follow [the active roadmap](ROADMAP.md) and [product harness](harness/PRODUCT_HARNESS.md).
-Current mode is DISCOVERY pending owner review; all prior implementation sequences
+Current mode is DISCOVERY; founder approved the consolidated direction and narrow
+initial audience, not implementation. All prior implementation sequences
 and UX02–UX05 sections below are capability history and design constraints, not a
 new implementation queue. Improve the
 existing welcome, quick setup, isolated Playground, Home and question-led
@@ -14,9 +15,10 @@ consumer experience is available; use feedback before expanding scope.
 
 ## Product promise
 Understand your money today, take the next useful step, and explore your future.
-Designed first for Indian households with limited financial knowledge and modest
-or no savings. Advanced investors remain supported through Explore and contextual
-details, not through mandatory setup or a separate product.
+Initial discovery focuses on Indian working professionals and households with
+scattered financial information and responsibilities; ordinary savers, first earners,
+retired and advanced users remain supported through contextual depth, not a separate
+product. See [product harness](harness/PRODUCT_HARNESS.md) for persona details.
 
 ## Simplicity contract (mandatory)
 - Less visible functionality, faster useful results, fewer inputs and better UX

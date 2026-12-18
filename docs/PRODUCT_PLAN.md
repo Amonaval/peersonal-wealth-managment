@@ -1,10 +1,10 @@
 # Wealth OS — Product Plan v2 (historical catalogue)
 
-**Current governing direction:** [Consumer-first product contract](CONSUMER_FIRST.md).
+**Current governing direction:** [Product harness](harness/PRODUCT_HARNESS.md) and [active roadmap](ROADMAP.md).
 The original investor-first personas, MVP and expansion order below are retained
-as historical rationale, not active commitments. Ordinary savers and households
-are now primary; immediate useful experience and progressive discovery are the
-release focus.
+as historical rationale, not active commitments. Initial discovery focuses on Indian working professionals and households;
+other users retain access. The detailed catalogue below is historical, and no
+item authorizes implementation.
 
 This consolidated product plan supersedes the V1 plan. The feature table describes intended scope. See [implementation status](PROJECT_STATUS.md), [decisions](DECISIONS.md) and [roadmap](ROADMAP.md).
 
