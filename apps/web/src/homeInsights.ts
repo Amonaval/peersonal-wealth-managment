@@ -2,8 +2,8 @@ import type { Paise } from "@wealth/domain";
 import type { cashFlowMonth } from "@wealth/engine";
 
 type Month=ReturnType<typeof cashFlowMonth>;
-type Next={target:"registry"|"financial_planning"|"explore";label:string;description:string};
-type Input={profile:boolean;incomplete:boolean;stale:boolean;cashStale:boolean;cash:Paise|null;debt:Paise;plan:Month|null;planError:boolean;monthly:Month|null;monthlyError:boolean;flowsLoaded:boolean};
+type Next={target:"registry"|"monthly_budget"|"financial_planning"|"update_balances"|"explore";label:string;description:string};
+type Input={profile:boolean;incomplete:boolean;stale:boolean;cashStale:boolean;staleLinked?:boolean;cash:Paise|null;debt:Paise;plan:Month|null;planError:boolean;monthly:Month|null;monthlyError:boolean;flowsLoaded:boolean};
 
 /** Read-only presentation over canonical wealth lines and existing monthly aggregates.
  * Coverage is an illustrative ratio of liquid cash to recorded planned outgo, not
@@ -25,10 +25,15 @@ export function homeInsights(i:Input) {
   const operating=!i.profile&&!i.monthlyError&&m&&["income","expense","tax","debt_payment"].every(k=>has(m,k))
     ?{mode:m.mode,value:m.operatingSurplus}:null;
   let next:Next;
-  if(i.incomplete||i.stale||i.cash===null)next={target:"registry",label:"Review records",description:"Check missing, older or unrecorded balances to make this picture more useful."};
-  else if(i.profile)next={target:"explore",label:"Explore a decision",description:"Use a scenario to explore your next money question. Household budgets are not assigned to this owner."};
-  else if(i.flowsLoaded&&(coverage===null||i.monthlyError))next={target:"financial_planning",label:"Review monthly budget",description:"Open Income & spending, then choose Monthly budget to review planned spending and commitments."};
-  else if(!i.flowsLoaded)next={target:"financial_planning",label:"View income & spending",description:"Review the money you expect to receive and spend each month."};
-  else next={target:"explore",label:"Explore a decision",description:"Use your recorded picture as a starting point for a deposit, home or retirement scenario. Assumptions remain editable."};
+  if(i.incomplete)next={target:"registry",label:"Review records",description:"Check missing or excluded balances before relying on your recorded financial picture."};
+  else if(i.stale||i.cashStale)next=i.profile||i.staleLinked
+    ?{target:"registry",label:"Review older records",description:"Check the dates and sources of older balances before making decisions."}
+    :{target:"update_balances",label:"Update balances",description:"Some balances are older than 90 days. Update changed amounts, or use the monthly wealth book to confirm unchanged older balances."};
+  else if(i.profile)next={target:"explore",label:"Explore a decision",description:"Household budgets are not assigned to this owner. Explore a question using your own assumptions."};
+  else if(i.cash===null)next={target:"registry",label:"Review records",description:"Record or review cash and bank savings marked liquid to understand spending coverage."};
+  else if(!i.flowsLoaded)next={target:"financial_planning",label:"View income & spending",description:"Opening your monthly records…"};
+  else if(coverage===null)next={target:"monthly_budget",label:"Review monthly budget",description:i.planError?"Check the entries in your monthly budget.":i.debt>0&&has(i.plan,"expense")&&!has(i.plan,"debt_payment")?"Add planned loan payments to complete your spending estimate.":"Add recurring spending to estimate how long your cash could last."};
+  else if(i.monthlyError)next={target:"financial_planning",label:"Review income & spending",description:"Review the recorded transactions that could not be calculated."};
+  else next={target:"explore",label:"Explore a decision",description:"Explore a deposit, home or retirement question with editable assumptions."};
   return {coverage,coverageReason,operating,next};
 }

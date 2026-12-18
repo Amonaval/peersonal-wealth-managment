@@ -38,6 +38,7 @@ ledger and read-only scenario planners. INR is the supported currency.
 | BRAND01 / SEC01A/B/B2 | Swadhan branding, transaction-level range checks, reviewed record state, overlap prompts and comparable recorded-account coverage |
 | D01D / D01E / UX05 | Saved sheet layout, selective copy and draft undo, dated balance confirmation and atomic expense breakdown |
 | DEP01 / REL01 / SEC02 | Preview hosting policy, build identity, PWA update prompt and optional encrypted complete backups |
+| SJ01 / SJ04 / SJ03 | State-aware Welcome, optional starting budget continuity, reviewed reset and context-prioritized Home |
 
 [D02A](docs/missions/D02A_MONEY_MOVEMENT_ARCHITECTURE.md) is the reviewed design proposal for money movements. The runtime database remains at v5.
 
@@ -72,8 +73,8 @@ and [ESLint](eslint.config.js) enforce strict types and selected pure imports.
 ## Runtime entry points
 
 - [main.tsx](apps/web/src/main.tsx) initializes the local database and mounts Mantine.
-- [App.tsx](apps/web/src/App.tsx) gates first run and reversible Welcome (top brand button, sample return); owns Home / My Money / Explore / More, contextual destinations, lazy screens, appearance and masking.
-- [Overview.tsx](apps/web/src/screens/Overview.tsx) assembles the consumer home from counted wealth, recorded cash flow and real snapshots; masked home unmounts financial content.
+- [App.tsx](apps/web/src/App.tsx) gates first run and reversible Welcome (top brand button, sample return); owns Home / My Money / Explore / More, contextual destinations (including the existing cash-flow screen in monthly-budget mode), lazy screens, appearance and masking.
+- [Overview.tsx](apps/web/src/screens/Overview.tsx) assembles the consumer home from counted wealth, recorded cash flow and real snapshots; [homeInsights.ts](apps/web/src/homeInsights.ts) derives one next action with no persisted workflow state. Masked home unmounts financial content.
 - [FirstValue.tsx](apps/web/src/screens/FirstValue.tsx) is the focused onboarding screen and read-only state-aware Welcome; [firstRun.ts](apps/web/src/firstRun.ts) checks workspace emptiness and saves confirmed starting balances and optional monthly budget totals atomically.
 - [AppUpdate.tsx](apps/web/src/components/AppUpdate.tsx) offers to apply a waiting worker.
 - [db.ts](apps/web/src/db.ts) creates and seeds the singleton database; owner-confirmed personal reset atomically clears all tables and reseeds defaults.

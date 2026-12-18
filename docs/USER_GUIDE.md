@@ -90,28 +90,45 @@ Appearance and other presentation preferences are retained.
 
 [Mission and verification](missions/SJ04_MONTHLY_SETUP_CONTINUITY.md).
 
-## WOW01 — Understand your financial picture
+## SJ03 — A useful Home and direct next action
 
-Home → **What your money means** shows recorded assets classified as liquid,
-cash & bank spending coverage and one contextual next step. Coverage uses
-only nonnegative counted cash/bank lines marked liquid and a positive
-recorded monthly budget (living expenses, recorded tax and loan payments).
-It is not guaranteed accessible or a full emergency-fund assessment.
-Stale recorded balances, incomplete wealth, ownership-only scope, missing expenses,
-invalid budgets or known debt without planned loan payments withhold the
-estimate. Actual spending so far this month never substitutes for a budget.
-Income less outgo is shown only when income, expenses, tax and loan payments
-all have entries in the same actual/plan view; actual is month-to-date.
-All values are read-only and hidden when balances are masked.
+Home keeps recorded net worth first, then shows one useful next step based on
+saved records: review incomplete balances, update older editable household
+balances, review cash records, review the monthly budget, or explore a decision.
+Opening or cancelling a task does not complete it. The action updates after
+a confirmed change. **Update balances**, **Open monthly wealth book** and
+record review remain nearby when applicable; the existing allocation and history
+remain below the monthly picture. A profile view uses only its economic share;
+household budget insights are withheld. Hide balances removes these insights.
 
-Synthetic check: save bank ₹3,00,000, FD ₹5,00,000 and debt ₹1,00,000.
-Home shows ₹3,00,000 marked liquid. Select **Review monthly budget** →
-View: **Monthly budget**, add an Expense of ₹40,000 and a Debt payment
-of ₹10,000. Home shows 6.0 months against recorded planned outgo of ₹50,000.
-Archive the debt-payment item and coverage becomes unavailable again.
-Use **Update balances** or **Review records** for existing data maintenance.
+Cash & bank coverage uses nonnegative counted cash/bank lines marked liquid
+and positive recorded planned outgo (living expenses, recorded tax and loan
+payments). It is not guaranteed accessible or a complete emergency assessment.
+Stale/incomplete balances, missing expenses, invalid budgets or known debt
+without planned payments withhold coverage. Actual spending does not substitute
+for a plan. The operating-surplus insight requires all four entry kinds (income,
+expense, tax, debt payment). On the monthly card, cash movement requires
+recorded income and outgo; missing figures stay unknown. The card distinguishes
+actual transactions from budget assumptions and opens the corresponding view.
 
-[Mission record](missions/WOW01_HOME_INSIGHTS.md).
+Verify in a separate clean browser profile:
+1. Skip Welcome: net worth Not recorded; Quick setup available.
+2. Save bank ₹3,00,000, FD ₹5,00,000, loan ₹1,00,000. Home shows ₹7,00,000
+   net worth, ₹3,00,000 marked liquid. **Review monthly budget** opens Monthly
+   budget directly. Open Add budget item, cancel, and return to Home: the action stays.
+3. Add Expense ₹40,000. Home requests planned loan payments. Add Debt payment
+   ₹10,000; Home shows 6.0 months against recorded planned outgo ₹50,000, and
+   **Explore a decision**. Reload, hide/show balances, open the monthly book.
+   Archive the debt-payment item; the budget action returns.
+4. With a manual balance dated more than 90 days ago, check Home suggests
+   **Update balances**. Cancel leaves it unchanged; review and confirm a
+   changed amount, or confirm an unchanged older balance via monthly wealth book.
+5. On the Rao sample, switch Economic ownership to an individual or HUF;
+   check household budget is absent, then restore household scope.
+6. Save only a monthly income estimate from setup: income is shown; missing
+   outgo and planned cash movement remain Not recorded.
+
+[Mission and verification](missions/SJ03_ADAPTIVE_HOME.md) · [Original insight calculations](missions/WOW01_HOME_INSIGHTS.md).
 
 ## Synthetic validation walkthrough
 In a clean browser profile, add a cash asset of ₹100,000 and a property of ₹500,000 (illiquid), plus ₹200,000 outstanding loan. Expected household net worth ₹400,000; assets ₹600,000, liabilities ₹200,000, liquid ₹100,000. Capture a snapshot; change property valuation to ₹550,000 and confirm the snapshot stays ₹400,000. Archive/restore the property and export/restore JSON. Use a separate test browser profile rather than mixing example balances with your own.

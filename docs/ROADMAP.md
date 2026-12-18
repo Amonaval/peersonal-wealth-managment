@@ -1,11 +1,11 @@
 # Roadmap — active index
 
-**Mode: REVIEW.** Owner reviewed SJ01 and authorized SJ04 plus the two entry/reset refinements (2026-12-18).
+**Mode: REVIEW.** Owner reviewed SJ01/SJ04 and authorized SJ03 (2026-12-18).
 [DISC01 — current journeys](missions/DISC01_CURRENT_JOURNEYS.md): observation record complete with source, prior CI and actual screenshot evidence; no fresh runtime or user study.
 [DISC02 — founder input and candidate ideas](missions/DISC02_USER_VALIDATION.md) recorded; independent validation remains open (n=0).
 [DISC03](missions/DISC03_MINIMAL_DESIGN.md) and [DISC04](missions/DISC04_MISSION_SELECTION.md) design recommendation recorded (founder-informed, not validated).
-Next: owner reviews **[SJ04 — monthly setup continuity](missions/SJ04_MONTHLY_SETUP_CONTINUITY.md)** and the authorized refinements. Independent participant evidence remains open.
-After review, evaluate SJ03/SJ07 (Home and next action) only if justified; no next runtime mission is authorized.
+Next: owner reviews **[SJ03 — adaptive Home](missions/SJ03_ADAPTIVE_HOME.md)**. Independent participant evidence remains open.
+Reassess whether SJ07 adds anything beyond SJ03; skip if sufficient. Consider SJ06/SJ08 only on demonstrated need and owner approval; no next runtime mission is authorized.
 Read [product harness](harness/PRODUCT_HARNESS.md), [delivery harness](harness/DELIVERY_HARNESS.md)
 and only the selected mission brief. Read [status](PROJECT_STATUS.md) for baseline
 and checks. All other links are conditional, not a reading list or authorization.
@@ -28,8 +28,8 @@ skip any candidate whose outcome is already delivered.
 | --- | --- |
 | [SJ01](missions/SJ01_PROFESSIONAL_ENTRY.md) | Trusted state-aware reversible Welcome; implemented, owner reviewed |
 | [SJ02](missions/SJ02_INTENT_ENTRY.md) | Relevant intent-based entry, no persona engine |
-| [SJ03](missions/SJ03_ADAPTIVE_HOME.md) | Prioritized Home and direct next task |
-| [SJ04](missions/SJ04_MONTHLY_SETUP_CONTINUITY.md) | Preserve confirmed monthly information from setup; review pending |
+| [SJ03](missions/SJ03_ADAPTIVE_HOME.md) | Prioritized Home and direct next task; implemented, owner review pending |
+| [SJ04](missions/SJ04_MONTHLY_SETUP_CONTINUITY.md) | Preserve confirmed monthly information from setup; implemented, owner reviewed |
 | [SJ05](missions/SJ05_LEARN_MINIMUM.md) | Minimal Learn concept, not a separate education platform |
 | [SJ06](missions/SJ06_CONTEXTUAL_ASSISTANCE.md) | Contextual financial/product explanations |
 | [SJ07](missions/SJ07_NEXT_ACTION.md) | Resume one relevant next action (skip if SJ03 sufficient) |

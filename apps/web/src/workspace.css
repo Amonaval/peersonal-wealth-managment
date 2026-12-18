@@ -67,3 +67,12 @@
 /* WOW01: compact, read-only insights with the same Home typography and theme. */
 .home-insight { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow-wrap: anywhere; }
 .home-insight svg { flex: none; color: var(--mantine-primary-color-filled); }
+
+.home-next { background: var(--accent-soft); min-width: 0; }
+.home-next .mantine-Button-root { min-height: 40px; height: auto; white-space: normal; }
+.home-next .mantine-Button-label { white-space: normal; }
+
+.home-maintenance .mantine-Button-root { min-height: 40px; height: auto; }
+.home-maintenance .mantine-Button-label { white-space: normal; }
+
+@media(max-width: 480px) { .home-hero { padding: 16px; } .home-hero .home-stat-value { font-size: 16px; } .home-hero .home-stat > p { font-size: 12px; } }

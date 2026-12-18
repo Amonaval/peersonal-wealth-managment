@@ -33,7 +33,18 @@ describe("Home insight presentation gates",()=>{
     expect(homeInsights({...base,monthly:actual,profile:true}).operating).toBeNull();
     expect(homeInsights({...base,monthly:actual,monthlyError:true}).operating).toBeNull();
     expect(homeInsights({...base,incomplete:true}).next.target).toBe("registry");
-    expect(homeInsights({...base,plan:null}).next.target).toBe("financial_planning");
+    expect(homeInsights({...base,plan:null}).next.target).toBe("monthly_budget");
     expect(homeInsights(base).next.target).toBe("explore");
+  });
+  it("prioritizes a real data gap, not an inferred persona or a generic planning screen",()=>{
+    expect(homeInsights({...base,incomplete:true,stale:true}).next.target).toBe("registry");
+    expect(homeInsights({...base,stale:true}).next.target).toBe("update_balances");
+    expect(homeInsights({...base,stale:true,staleLinked:true}).next.target).toBe("registry");
+    expect(homeInsights({...base,profile:true,cash:null}).next.target).toBe("explore");
+    expect(homeInsights({...base,profile:true,stale:true}).next.target).toBe("registry");
+    expect(homeInsights({...base,cash:null}).next.target).toBe("registry");
+    expect(homeInsights({...base,planError:true}).next.target).toBe("monthly_budget");
+    expect(homeInsights({...base,monthlyError:true}).next.target).toBe("financial_planning");
+    expect(homeInsights({...base,flowsLoaded:false}).next.target).toBe("financial_planning");
   });
 });

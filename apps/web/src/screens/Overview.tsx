@@ -13,7 +13,7 @@ import { AllocationExplorer } from "../components/AllocationExplorer";
 import { QuickBalancesButton } from "../components/QuickBalances";
 import { WealthProvenance } from "../components/WealthProvenance";
 
-type Target = "registry"|"backup"|"history"|"portfolio"|"financial_planning"|"explore"|"monthly_book";
+type Target = "registry"|"backup"|"history"|"portfolio"|"financial_planning"|"monthly_budget"|"explore"|"monthly_book";
 type Props = {onNavigate:(tab:Target)=>void;onStart?:()=>void;onOwnershipChange?:(profileId:string)=>void};
 
 export function Overview(props:Props) {
@@ -60,6 +60,7 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
   }
   const startingPlan=monthly?.mode==="monthly_plan"&&monthly.rows.some(r=>r.source===QUICK_SETUP_PLAN_SOURCE);
   const startingPlanComplete=startingPlan&&["income","expense","debt_payment"].every(k=>monthly?.rows.some(r=>r.kind===k));
+  const movementKnown=!!monthly?.rows.some(r=>r.kind==="income")&&monthlyOutgo!==null&&(!startingPlan||startingPlanComplete);
   const history=!selected?data.snapshots.filter(s=>s.date<=date):[];
   const assetById=new Map(data.assets.map(a=>[a.id,a]));
   const liquidLines=n.lines.filter(l=>assetById.get(l.assetId)?.liquidity==="liquid");
@@ -69,8 +70,11 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
     ?paise(Number(cashTotal)):null;
   const insights=homeInsights({
     profile:Boolean(selected), incomplete:partial, stale, cashStale:liquidCash.some(l=>l.stale),
+    staleLinked:c.stale.some(id=>data.portfolio.links.some(l=>l.assetId===id&&!l.deletedAt)),
     cash:coverageCash, debt:n.totalLiabilities, plan, planError, monthly, monthlyError, flowsLoaded:flows!==undefined,
   });
+  const next=insights.next;
+  const nextTarget=next.target;
   const basicAction=onStart??(()=>onNavigate("registry"));
   const stat=(label:string,value:typeof n.netWorth|null,hint?:string)=><div className="home-stat">
     <Text c="dimmed" size="sm">{label}</Text><div className="home-stat-value">{value===null?"Not recorded":<Money value={value}/>}</div>
@@ -87,10 +91,10 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
       <Text size="sm" c="dimmed">What you own minus what you owe. Only entered, eligible balances are counted.</Text>
       {anyKnown&&<WealthProvenance data={data} result={n} profileId={selected} opened={calculation} onOpenChange={setCalculation} onReview={()=>onNavigate("portfolio")} onRegistry={()=>onNavigate("registry")}/>}
       <Divider my="md"/>
-      <SimpleGrid cols={{base:2,md:3}} spacing="md">
+      <SimpleGrid cols={3} spacing={{base:"xs",sm:"md"}}>
         {stat("What you own",assetsKnown?n.totalAssets:null)}
         {stat("What you owe",debtsKnown?n.totalLiabilities:null)}
-        {stat("Cash & bank",cashLines.length?cashValue:null,"Recorded cash and bank balances")}
+        {stat("Cash & bank",cashLines.length?cashValue:null)}
       </SimpleGrid>
       {(partial||estimated||stale)&&<Text size="sm" c="dimmed" mt="md">{partial?"Some balances are excluded or incomplete. ":""}{estimated?"Starting estimates may omit other money or loans. ":""}{stale?"Some records are older than 90 days.":""}</Text>}
     </section>
@@ -100,9 +104,23 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
         <Group><Button onClick={basicAction} rightSection={<ArrowRight size={16}/>}>{onStart?"Quick setup":"Add first balance"}</Button>
           <Button variant="subtle" onClick={()=>onNavigate("backup")}>Import or restore</Button></Group>
       </Stack>
-    </Paper>:<Paper component="section" aria-label="What your money means" withBorder p="lg" radius="lg">
+    </Paper>:<Paper component="section" aria-label="What your money means" withBorder p="md" radius="lg">
       <Stack gap="md">
-        <div><Title order={3} size="h4">What your money means</Title><Text size="sm" c="dimmed">{selected?"Based on this owner's recorded share.":"Based on your recorded household balances, not a complete financial assessment."}</Text></div>
+        <div><Title order={3} size="h4">What your money means</Title>{selected&&<Text size="sm" c="dimmed">Based on this owner's recorded share.</Text>}</div>
+        <Paper className="home-next" withBorder p="md" radius="md">
+          <Stack gap="xs">
+            <Text fw={650}>One useful next step</Text>
+            <Text size="sm" c="dimmed">{next.description}</Text>
+            <Group gap="xs" align="center">
+              {nextTarget==="update_balances"?<QuickBalancesButton variant="filled"/>:<Button rightSection={<ArrowRight size={16}/>} onClick={()=>onNavigate(nextTarget)}>{next.label}</Button>}
+            </Group>
+          </Stack>
+        </Paper>
+        <Group gap="xs" className="home-maintenance">
+          {nextTarget!=="update_balances"&&!selected&&hasRecords&&<QuickBalancesButton variant="subtle"/>}
+          {anyKnown&&<Button variant="subtle" onClick={()=>onNavigate("monthly_book")}>Open monthly wealth book</Button>}
+          {nextTarget!=="registry"&&nextTarget!=="update_balances"&&<Button variant="subtle" onClick={()=>onNavigate("registry")}>Review records</Button>}
+        </Group>
         <SimpleGrid cols={{base:1,sm:2}} spacing="sm">
           <div className="home-insight"><Group gap={8} wrap="nowrap"><Wallet size={20} aria-hidden="true"/><Text fw={600} size="sm">Money marked liquid</Text></Group>
             <div className="home-stat-value" data-testid="insight-liquid">{liquidLines.length?<Money value={n.byLiquidity.liquid}/>:"Not recorded"}</div>
@@ -118,30 +136,24 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
             <Text size="xs" c="dimmed">{insights.operating.mode==="actual"?"Recorded entries this month to date; not a full-month forecast.":"Monthly budget assumptions, not actual cash movement."} Before investments and withdrawals; only recorded amounts.</Text>
           </div>}
         </SimpleGrid>
-        <Divider/>
-        <Group justify="space-between" align="start">
-          <div className="home-row"><Text fw={650}>One useful next step</Text><Text size="sm" c="dimmed">{insights.next.description}</Text></div>
-          <Button rightSection={<ArrowRight size={16}/>} onClick={()=>onNavigate(insights.next.target)}>{insights.next.label}</Button>
-        </Group>
-        <Group gap="xs"><QuickBalancesButton variant="subtle"/>{insights.next.target!=="registry"&&<Button variant="subtle" onClick={()=>onNavigate("registry")}>Review records</Button>}</Group>
       </Stack>
     </Paper>}
-    {n.allocation.length>0&&<AllocationExplorer key={selected} data={data} result={n}/>}
     {monthly&&<Paper withBorder p="lg" radius="lg">
       <Title order={3} size="h4">{monthly.mode==="actual"?"Money this month":"Your monthly plan"}</Title><Text size="sm" c="dimmed" mb="md">{monthly.mode==="actual"?"Recorded transactions for ":"Budget assumptions for "}{date.slice(0,7)}. {monthly.mode==="actual"?"Amounts may be incomplete.":"No actual transactions are recorded for this month; these are not actual balances."}</Text>
       <SimpleGrid cols={{base:2,md:3}}>
         {stat("Income",monthly.rows.some(r=>r.kind==="income")?monthly.income:null)}
         {stat("Spending, tax & loan payments",monthlyOutgo)}
-        {stat(monthly.mode==="actual"?"Recorded cash movement":"Planned cash movement",startingPlan&&!startingPlanComplete?null:monthly.cashSurplus,startingPlan?"Only entered amounts; missing tax or other outgo may affect this estimate.":"Includes investing and withdrawals in this view")}
+        {stat(monthly.mode==="actual"?"Recorded cash movement":"Planned cash movement",movementKnown?monthly.cashSurplus:null,!movementKnown?"Record income and outgo to compare them.":startingPlan?"Only entered amounts; missing tax or other outgo may affect this estimate.":"Includes recorded investing and withdrawals; missing entries may affect this amount.")}
       </SimpleGrid>
-      <Button variant="subtle" mt="sm" onClick={()=>onNavigate("financial_planning")}>View income and spending</Button>
+      <Button variant="subtle" mt="sm" onClick={()=>onNavigate(monthly.mode==="monthly_plan"?"monthly_budget":"financial_planning")}>View income and spending</Button>
     </Paper>}
-    {monthlyError&&<Alert color="orange">Monthly amounts could not be calculated. <Button variant="subtle" onClick={()=>onNavigate("financial_planning")}>Review entries</Button></Alert>}
+    {monthlyError&&<Alert color="orange">Monthly amounts could not be calculated. <Button variant="subtle" onClick={()=>onNavigate(planError?"monthly_budget":"financial_planning")}>Review entries</Button></Alert>}
+    {n.allocation.length>0&&<AllocationExplorer key={selected} data={data} result={n}/>}
     {anyKnown&&<Paper withBorder p="lg" radius="lg">
       <Title order={3} size="h4">Your wealth journey</Title>
       {history.length>=2?<><Text size="sm" c="dimmed">Recorded balance changes, not investment returns.</Text><HistoryChart rows={history}/></>:
         <Text size="sm" c="dimmed">{selected?"History is available for household records.":"Save dated balances over time to see how your wealth changes."}</Text>}
-      <Group mt="sm"><Button variant="light" onClick={()=>onNavigate("monthly_book")}>Open monthly wealth book</Button><Button variant="subtle" onClick={()=>onNavigate("history")}>View wealth history</Button></Group>
+      <Group mt="sm"><Button variant="subtle" onClick={()=>onNavigate("history")}>View wealth history</Button></Group>
     </Paper>}
     {anyKnown&&<Accordion variant="contained">
       <Accordion.Item value="details"><Accordion.Control>More about your financial picture</Accordion.Control><Accordion.Panel>

@@ -1,17 +1,10 @@
 # SJ03 — Context-prioritized existing Home
 
-Status: Candidate after discovery; owner must select and approve G0–G2. Read [roadmap](../ROADMAP.md) and
-[delivery gates](../harness/DELIVERY_HARNESS.md) . This is a planning brief, not implementation
-authorization.
-
-## User job
-Answer where I stand, what it means, and what I can do next.
-Use existing [WOW01](WOW01_HOME_INSIGHTS.md) canonical records; show relevant recorded net
-worth/access/cash flow with scope, date and gaps. One next action directly routes to the task (e.g.
-missing monthly plan opens plan, not generic planning). Teach one concept in place. Remove duplicate
-card/copy only if observed confusion; disclose assumptions, advanced detail still discoverable.
-## Acceptance hypothesis
-Sparse, debt-only, no debt, stale/partial, populated, individual/household, masked and returning cases;
-no false zero or invented history. Next action changes after confirmed completion, not merely after
-click; no universal score or advice. No new dashboard, persisted persona, rule/orchestration engine or
-second calculation.
+Status: **Implemented 2026-12-18; owner review pending.** [Roadmap](../ROADMAP.md) · [delivery gates](../harness/DELIVERY_HARNESS.md).
+- G0 observed: SJ04 baseline Home uses canonical wealth and budget data; screenshot of 390px Home places the next action and maintenance below several cards; the budget action opens Actual transactions, requiring another selection. Independent participant n=0.
+- G1 reuse and reorder current Home, not a new dashboard/persona/rules engine. Keep net worth, its evidence and missing-data flags first, then one contextual action, monthly information and allocation/history. Move monthly book shortcut into the existing action area (no duplicate). Maintain accessible details, education and question tools.
+- G2 conditions: empty → existing Quick setup/first balance; incomplete → registry; stale editable household balances → current reviewed balance editor; individual scope → no household-budget recommendation (review stale/incomplete records first); absent cash → review records; missing/invalid budget or missing debt payment → existing Monthly budget directly; valid coverage → Explore; actual calculation failure → existing records. No advancing on click alone; re-evaluate from saved data. No new persisted state.
+- Home monthly card opens matching actual/planned mode; missing income or outgo means cash movement not recorded rather than inferred complete surplus. Starting budget caveats preserved; household-only budgets and known-zero/negative net worth preserved. Derived read-only presentation, no new financial calculation or input.
+- Preserve all four primary destinations, current masking (unmount charts/actions/amounts), canonical calculations, dated provenance, dirty-sheet guards, sample isolation, registry and balance review safeguards. No new architecture/dependency/schema/analytics, no new financial or tax module.
+- Acceptance: ₹3L bank, ₹5L FD, ₹1L loan → ₹7L recorded net worth; missing plan opens budget in one action; ₹40k spend alone requires EMI; ₹10k EMI yields 6.0 months; opening/canceling does not create data; archive EMI returns budget action. 360/390/1440 screenshots, stale/partial/profile/zero/debt-only/empty/plan-only tests, no invented history. Monthly book reachable close to primary action.
+- Verify pinned frozen install, typecheck, lint, docs check, unit and full production Playwright. Rollback one commit, no data migration. Stop at owner review; retention/comprehension gains are hypotheses, no deployment/main merge.
