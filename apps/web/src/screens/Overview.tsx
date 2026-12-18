@@ -1,7 +1,8 @@
 import { useContext, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Accordion, Alert, Button, Divider, Group, Paper, Select, SimpleGrid, Stack, Text, Title } from "@mantine/core";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Wallet, CalendarRange } from "lucide-react";
+import { homeInsights } from "../homeInsights";
 import { Money, MoneyPrivacy } from "@wealth/ui";
 import { paise } from "@wealth/domain";
 import { cashFlowMonth } from "@wealth/engine";
@@ -33,24 +34,27 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
   try { n=overview(data,date,selected||undefined,calculation); }
   catch { return <Stack><Title order={2}>Wealth overview</Title><Alert color="red" title="Totals unavailable">Review recorded balances in My Money.</Alert><Button onClick={()=>onNavigate("registry")}>Review balances</Button></Stack>; }
   const c=n.completeness;
-  const names=new Map(data.classes.map(a=>[a.key,a.name]));
   const assetsKnown=n.lines.length>0;
   const debtsKnown=n.contributions.some(x=>x.subjectType==="liability"&&x.status==="included");
   const anyKnown=assetsKnown||debtsKnown;
   const hasRecords=data.assets.some(a=>!a.deletedAt)||data.liabilities.some(l=>!l.deletedAt);
   const estimated=n.contributions.some(x=>x.status==="included"&&x.kind==="estimated")||data.liabilities.some(l=>!l.deletedAt&&l.source==="quick setup estimate");
-  const partial=c.unvalued.length+c.unowned.length+n.portfolioIssues.length>0;
+  const partial=c.unvalued.length+c.unowned.length+n.portfolioIssues.length>0||n.contributions.some(x=>x.status==="future"&&x.subjectType==="liability");
   const stale=c.stale.length+c.staleLiabilities.length>0;
   const cashLines=n.lines.filter(l=>l.rootClassKey==="cash"||l.classKey==="cash");
   const cash=cashLines.reduce((sum,l)=>sum+BigInt(l.value),0n);
   const cashValue=Number.isSafeInteger(Number(cash))?paise(Number(cash)):null;
   let monthly:ReturnType<typeof cashFlowMonth>|null=null;
+  let plan:ReturnType<typeof cashFlowMonth>|null=null;
+  let planError=false;
   let monthlyError=false;
   let monthlyOutgo:typeof n.netWorth|null=null;
   if(!selected&&flows) {
+    try { plan=cashFlowMonth(flows,date.slice(0,7),"monthly_plan"); } catch { planError=true; }
     try {
       const actual=cashFlowMonth(flows.filter(r=>r.date<=date),date.slice(0,7),"actual");
-      const result=actual.rows.some(r=>r.kind!=="transfer")?actual:cashFlowMonth(flows,date.slice(0,7),"monthly_plan");
+      const result=actual.rows.some(r=>r.kind!=="transfer")?actual:plan;
+      if(!result)throw new Error("Monthly plan unavailable.");
       if(result.rows.some(r=>r.kind!=="transfer")){
         monthlyOutgo=result.rows.some(r=>["expense","tax","debt_payment"].includes(r.kind))?paise(Number(BigInt(result.expense)+BigInt(result.tax)+BigInt(result.debt))):null;
         monthly=result;
@@ -59,8 +63,16 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
     catch {monthlyError=true;}
   }
   const history=!selected?data.snapshots.filter(s=>s.date<=date):[];
-  const chartable=n.allocation.some(a=>a.value>0)&&n.allocation.every(a=>a.value>=0);
-  const largest=n.allocation[0];
+  const assetById=new Map(data.assets.map(a=>[a.id,a]));
+  const liquidLines=n.lines.filter(l=>assetById.get(l.assetId)?.liquidity==="liquid");
+  const liquidCash=cashLines.filter(l=>assetById.get(l.assetId)?.liquidity==="liquid");
+  const cashTotal=liquidCash.reduce((sum,l)=>sum+BigInt(l.value),0n);
+  const coverageCash=liquidCash.length&&Number.isSafeInteger(Number(cashTotal))&&!liquidCash.some(l=>l.value<0)
+    ?paise(Number(cashTotal)):null;
+  const insights=homeInsights({
+    profile:Boolean(selected), incomplete:partial, stale, cashStale:liquidCash.some(l=>l.stale),
+    cash:coverageCash, debt:n.totalLiabilities, plan, planError, monthly, monthlyError, flowsLoaded:flows!==undefined,
+  });
   const basicAction=onStart??(()=>onNavigate("registry"));
   const stat=(label:string,value:typeof n.netWorth|null,hint?:string)=><div className="home-stat">
     <Text c="dimmed" size="sm">{label}</Text><div className="home-stat-value">{value===null?"Not recorded":<Money value={value}/>}</div>
@@ -90,12 +102,31 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
         <Group><Button onClick={basicAction} rightSection={<ArrowRight size={16}/>}>{onStart?"Quick setup":"Add first balance"}</Button>
           <Button variant="subtle" onClick={()=>onNavigate("backup")}>Import or restore</Button></Group>
       </Stack>
-    </Paper>:<Paper withBorder p="md" radius="lg">
-      <Group justify="space-between" align="start">
-        <div className="home-row"><Text fw={650}>{partial||stale?"Review your recorded balances":chartable&&largest&&largest.share>=.5? "Most of your recorded assets are in one category":"Keep your financial picture current"}</Text>
-          <Text size="sm" c="dimmed">{partial||stale?"Some amounts need attention before you rely on the total.":chartable&&largest&&largest.share>=.5?(names.get(largest.classKey)??largest.classKey)+" represents "+(largest.share*100).toFixed(0)+"% of counted asset value.":"Update estimates when your balances change."}</Text></div>
-        <Group gap="xs"><QuickBalancesButton/><Button variant="subtle" onClick={()=>onNavigate("registry")}>Review records</Button></Group>
-      </Group>
+    </Paper>:<Paper component="section" aria-label="What your money means" withBorder p="lg" radius="lg">
+      <Stack gap="md">
+        <div><Title order={3} size="h4">What your money means</Title><Text size="sm" c="dimmed">{selected?"Based on this owner's recorded share.":"Based on your recorded household balances, not a complete financial assessment."}</Text></div>
+        <SimpleGrid cols={{base:1,sm:2}} spacing="sm">
+          <div className="home-insight"><Group gap={8} wrap="nowrap"><Wallet size={20} aria-hidden="true"/><Text fw={600} size="sm">Money marked liquid</Text></Group>
+            <div className="home-stat-value" data-testid="insight-liquid">{liquidLines.length?<Money value={n.byLiquidity.liquid}/>:"Not recorded"}</div>
+            <Text size="xs" c="dimmed">Recorded liquid assets only. Access may be restricted or earmarked; this is not guaranteed spendable cash.</Text>
+          </div>
+          <div className="home-insight"><Group gap={8} wrap="nowrap"><CalendarRange size={20} aria-hidden="true"/><Text fw={600} size="sm">Cash & bank spending coverage</Text></Group>
+            {insights.coverage!==null?<><div className="home-stat-value" data-testid="insight-coverage">{insights.coverage>0&&insights.coverage<.1?"Less than 0.1 months":insights.coverage.toLocaleString("en-IN",{minimumFractionDigits:1,maximumFractionDigits:1})+" months"}</div>
+              <Text size="sm">Liquid cash & bank: <Money value={coverageCash!}/> · Recorded planned monthly outgo: <Money value={plan!.outgo}/></Text>
+              <Text size="xs" c="dimmed">Illustrative coverage at your {plan!.month} budget. Missing expenses, tax, loan payments and earmarked funds may reduce it. Excludes investments and other assets.</Text></>:<Text size="sm" c="dimmed" data-testid="insight-coverage-unavailable">{insights.coverageReason}</Text>}
+          </div>
+          {insights.operating&&<div className="home-insight"><Text fw={600} size="sm">{insights.operating.mode==="actual"?"Recorded income less outgo":"Planned income less outgo"}</Text>
+            <div className="home-stat-value" data-testid="insight-operating"><Money value={insights.operating.value}/></div>
+            <Text size="xs" c="dimmed">{insights.operating.mode==="actual"?"Recorded entries this month to date; not a full-month forecast.":"Monthly budget assumptions, not actual cash movement."} Before investments and withdrawals; only recorded amounts.</Text>
+          </div>}
+        </SimpleGrid>
+        <Divider/>
+        <Group justify="space-between" align="start">
+          <div className="home-row"><Text fw={650}>One useful next step</Text><Text size="sm" c="dimmed">{insights.next.description}</Text></div>
+          <Button rightSection={<ArrowRight size={16}/>} onClick={()=>onNavigate(insights.next.target)}>{insights.next.label}</Button>
+        </Group>
+        <Group gap="xs"><QuickBalancesButton variant="subtle"/>{insights.next.target!=="registry"&&<Button variant="subtle" onClick={()=>onNavigate("registry")}>Review records</Button>}</Group>
+      </Stack>
     </Paper>}
     {n.allocation.length>0&&<AllocationExplorer key={selected} data={data} result={n}/>}
     {monthly&&<Paper withBorder p="lg" radius="lg">

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { navigate, openGroup } from "./navigation";
+import { choose } from "./family-fixture";
 
 test("modest household sees one coherent picture and four destinations",async({page})=>{
   await page.setViewportSize({width:390,height:844});
@@ -17,6 +18,9 @@ test("modest household sees one coherent picture and four destinations",async({p
   await expect(summary.getByText("₹1,50,000",{exact:true})).toBeVisible();
   await expect(summary.getByText("₹30,000",{exact:true})).toBeVisible();
   await expect(summary.getByText("₹50,000",{exact:true})).toBeVisible();
+  const insights=page.getByRole("region",{name:"What your money means"});
+  await expect(insights.getByTestId("insight-liquid")).toHaveText("₹50,000");
+  await expect(insights.getByTestId("insight-coverage-unavailable")).toContainText("monthly spending budget");
   const nav=page.getByRole("navigation",{name:"Primary navigation"});
   await expect(nav.locator("[data-primary]")).toHaveCount(4);
   await expect(nav.getByRole("button",{name:"Home"})).toHaveAttribute("aria-current","page");
@@ -39,6 +43,7 @@ test("modest household sees one coherent picture and four destinations",async({p
   await page.getByRole("button",{name:"Hide balances"}).click();
   await expect(page.getByTestId("net-worth")).toHaveText("••••");
   await expect(page.getByText("₹1,50,000",{exact:true})).toHaveCount(0);
+  await expect(insights).toHaveCount(0);
   await expect(page.locator("canvas")).toHaveCount(0);
   await openGroup(page,"Explore");
   await expect(page.getByRole("button",{name:"Portfolio intelligence"})).toBeDisabled();
@@ -54,6 +59,7 @@ test("an empty home shows missing data rather than an invented zero",async({page
   await expect(page.getByRole("button",{name:"Quick setup"})).toBeVisible();
   await expect(page.locator("canvas")).toHaveCount(0);
   await expect(page.getByRole("heading",{name:"Your wealth journey"})).toHaveCount(0);
+  await expect(page.getByRole("region",{name:"What your money means"})).toHaveCount(0);
 });
 
 test("loan-only and explicit zero are valid recorded balances",async({page})=>{
@@ -63,6 +69,7 @@ test("loan-only and explicit zero are valid recorded balances",async({page})=>{
   await page.getByRole("button",{name:"Save my starting balances"}).click();
   await page.getByRole("button",{name:"Confirm and save"}).click();
   await expect(page.getByTestId("net-worth")).toHaveText("-₹25,000");
+  await expect(page.getByTestId("insight-liquid")).toHaveText("Not recorded");
   await expect(page.getByRole("img",{name:"Asset allocation by recorded value"})).toHaveCount(0);
   await navigate(page,"Assets & liabilities");
   await page.getByRole("button",{name:"Add asset",exact:true}).click();
@@ -75,4 +82,57 @@ test("loan-only and explicit zero are valid recorded balances",async({page})=>{
   await navigate(page,"Overview");
   await expect(page.getByRole("region",{name:"Financial summary"}).getByText("₹0",{exact:true})).toHaveCount(2);
   await expect(page.getByTestId("net-worth")).toHaveText("-₹25,000");
+});
+
+test("cash coverage uses a separate monthly plan, reacts to updates, and remains private",async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Understand my money"}).click();
+  await page.getByLabel("Bank savings (₹)").fill("300000");
+  await page.getByLabel("Fixed deposits (₹)").fill("500000");
+  await page.getByLabel("Outstanding loans (₹)").fill("100000");
+  await page.getByRole("button",{name:"Save my starting balances"}).click();
+  await page.getByRole("button",{name:"Confirm and save"}).click();
+  const insights=page.getByRole("region",{name:"What your money means"});
+  await expect(insights.getByTestId("insight-liquid")).toHaveText("₹3,00,000");
+  await insights.getByRole("button",{name:"Review monthly budget"}).click();
+  await choose(page,"View","Monthly budget");
+  const add=async(name:string,kind:string,amount:string)=>{
+    await page.getByRole("button",{name:"Add budget item"}).click();
+    const drawer=page.getByRole("dialog",{name:"Add cash flow"});
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole("textbox",{name:"Name",exact:true}).fill(name);
+    await drawer.getByRole("textbox",{name:"Type",exact:true}).click();
+    await drawer.getByRole("option",{name:kind,exact:true}).click();
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByRole("textbox",{name:"Name",exact:true})).toHaveValue(name);
+    await drawer.getByRole("textbox",{name:"Category",exact:true}).fill(name);
+    await drawer.getByRole("textbox",{name:"Amount (₹)",exact:true}).fill(amount);
+    await drawer.getByRole("button",{name:"Save cash flow"}).click();
+    await expect(drawer).toBeHidden();
+  };
+  await add("Monthly living costs","Expense","40000");
+  await expect(page.getByRole("row").filter({hasText:"Monthly living costs"})).toContainText("₹40,000");
+  await navigate(page,"Overview");
+  await expect(insights.getByTestId("insight-coverage-unavailable")).toContainText("planned loan payments");
+  await insights.getByRole("button",{name:"Review monthly budget"}).click();
+  await choose(page,"View","Monthly budget");
+  await add("Monthly EMI","Debt payment","10000");
+  await navigate(page,"Overview");
+  await expect(insights.getByTestId("insight-coverage")).toHaveText("6.0 months");
+  await expect(insights.getByText(/Recorded planned monthly outgo:/)).toContainText("₹50,000");
+  await expect(insights.getByRole("button",{name:"Explore a decision"})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.reload();
+  await expect(insights.getByTestId("insight-coverage")).toHaveText("6.0 months");
+  await page.getByRole("button",{name:"Hide balances"}).click();
+  await expect(insights).toHaveCount(0);
+  await page.getByRole("button",{name:"Show balances"}).click();
+  await expect(insights.getByTestId("insight-coverage")).toHaveText("6.0 months");
+  await navigate(page,"Financial planning");
+  await choose(page,"View","Monthly budget");
+  await page.getByRole("row").filter({hasText:"Monthly EMI"}).getByRole("button",{name:"Archive",exact:true}).click();
+  await expect(page.getByRole("row").filter({hasText:"Monthly EMI"})).toHaveCount(0);
+  await navigate(page,"Overview");
+  await expect(insights.getByTestId("insight-coverage-unavailable")).toContainText("planned loan payments");
 });

@@ -37,3 +37,17 @@ between desktop sidebar and mobile drawer. [QuickBalances](../../apps/web/src/co
 uses the existing Money formatter, responsive grid, review state and explicit
 save. Blank entries mean unchanged; zero is explicit. Masking unmounts entry
 points. No per-keystroke writes. Linked holdings are edited in portfolio tools.
+
+GROW01A: [FirstValue](../../apps/web/src/screens/FirstValue.tsx) owns the
+responsive welcome and static illustrative allocation preview. It has no
+chart dependency or database writes. Personal setup is unchanged; direct
+question entry initializes the existing Explore hub through PersonalWorkspace,
+using the existing welcome dismissal preference. Keep the example label and
+browser-local backup disclosure visible; existing records bypass welcome.
+
+GROW01B retains the first-run draft only in component state while moving
+between welcome and setup. The review displays known starting balances;
+monthly preview inputs are not persisted. Welcome sample entry adds
+view=overview to the existing playground=1 URL; isolation still depends only
+on playground=1. Guide entry retains the activity hub. No new database or
+financial calculation path.

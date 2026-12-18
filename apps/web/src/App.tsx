@@ -10,7 +10,7 @@ import { Overview } from "./screens/Overview";
 import type { AssetScenario } from "./screens/AssetIntelligence";
 import { AppUpdate } from "./components/AppUpdate";
 import { resetExample } from "./db";
-import { exampleMonth, isPlayground, personalUrl, playgroundUrl } from "./playground";
+import { exampleMonth, isPlayground, personalUrl, playgroundUrl, playgroundStartsAtHome } from "./playground";
 import { Playground, PlaygroundHint, type Activity } from "./components/Playground";
 import "./workspace.css";
 
@@ -63,19 +63,21 @@ export function App() {
 function PersonalWorkspace() {
   const state = useLiveQuery(firstRunState);
   const [dismissed,setDismissed] = useState(readWelcomeDismissed);
-  function finish(){writeWelcomeDismissed(true);setDismissed(true);}
+  const [entry,setEntry]=useState<"overview"|"explore">("overview");
+  function finish(){setEntry("overview");writeWelcomeDismissed(true);setDismissed(true);}
+  function explore(){setEntry("explore");writeWelcomeDismissed(true);setDismissed(true);window.scrollTo(0,0);}
   function reopen(){writeWelcomeDismissed(false);setDismissed(false);}
   if(!state)return <Text role="status" p="xl">Opening your private workspace…</Text>;
-  if(state.empty&&!dismissed)return <main className="first-run-page"><FirstValue classes={state.classes} onExit={finish}/></main>;
-  return <Workspace canStart={state.empty} onStart={reopen}/>;
+  if(state.empty&&!dismissed)return <main className="first-run-page"><FirstValue classes={state.classes} onExit={finish} onExplore={explore}/></main>;
+  return <Workspace canStart={state.empty} onStart={reopen} initialTab={entry}/>;
 }
 
-function Workspace({canStart,onStart}:{canStart:boolean;onStart?:()=>void}){
-  const [tab,setTab]=useState<Tab>(isPlayground?"playground":"overview");
+function Workspace({canStart,onStart,initialTab="overview"}:{canStart:boolean;onStart?:()=>void;initialTab?:"overview"|"explore"}){
+  const [tab,setTab]=useState<Tab>(isPlayground?(playgroundStartsAtHome?"overview":"playground"):initialTab);
   const [scenario,setScenario]=useState<AssetScenario>("property");
   const [privateMode,setPrivateMode]=useState(false);
   const [menuOpened,setMenuOpened]=useState(false);
-  const [expandedGroup,setExpandedGroup]=useState<Exclude<Primary,"overview">|null>("money");
+  const [expandedGroup,setExpandedGroup]=useState<Exclude<Primary,"overview">|null>(initialTab==="explore"?"explore":"money");
   const confirmLeaveBook = useRef<(() => boolean) | null>(null);
   const [activity,setActivity]=useState<Activity>();
   const [complete,setComplete]=useState(false);
@@ -198,7 +200,7 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart?:()=>void}){
         <AppShell.Main className="workspace-main"><div className="workspace-content consumer-content"><AppUpdate canReload={()=>tab!=="monthly_book"||confirmLeaveBook.current?.()!==false}/>
           {isPlayground&&<Paper withBorder p="sm" mb="md">
             <Group justify="space-between" gap="xs">
-              <Text fw={600} size="sm">Sample workspace</Text>
+              <div><Text fw={600} size="sm">Sample workspace</Text><Text size="xs" c="dimmed">Fictional Rao family · separate from your records</Text></div>
               <Group gap="xs">
                 {tab!=="playground"&&<Button variant="subtle" size="compact-sm" onClick={()=>go("playground")}>Playground</Button>}
                 <Button variant="subtle" size="compact-sm" onClick={()=>{
@@ -227,7 +229,7 @@ function Workspace({canStart,onStart}:{canStart:boolean;onStart?:()=>void}){
                 :!privateMode&&<Button component="a" href={playgroundUrl} mb="md" variant="light">Playground</Button>}
               {canStart&&!privateMode&&<Button onClick={onStart} mb="md">Quick setup</Button>}
               <p>Start at Home to understand your money. My Money contains records and history. Explore contains decision tools. More contains backup and settings.</p>
-              <h2>About Swadhan</h2><p data-testid="release-identity">{__SWADHAN_BUILD__.channel} · v{__SWADHAN_BUILD__.version} · Build {__SWADHAN_BUILD__.revision}</p><p className="muted">{__SWADHAN_BUILD__.builtAt?"Built "+__SWADHAN_BUILD__.builtAt:"Development session"}</p><p>Your wealth records are stored in this browser, not synchronized across devices. The Playground uses a separate sample database. Masking is not a lock; ordinary exported backups are unencrypted. Choose encrypted backup to protect the exported file. Keep a backup somewhere safe before clearing browser data.</p><h2>What's new</h2><h3>DEP01 + REL01 — Release readiness</h3><p>Build identity, explicit app update confirmation and deployment security configuration. Save drafts and export scenarios before updating.</p><h3>D01D — Easier monthly maintenance</h3><p>Remember your sheet layout, select balances to copy and undo the last unsaved edit, paste or copy. Review and save remains required.</p><h3>SEC01 — Financial integrity</h3><p>Review potential overlapping balances, reject stale edits, validate combined amounts and compare recorded account coverage.</p><h3>D01 — Monthly Wealth Book</h3><p>Monthly Wealth Book combines current balances, captured history and monthly income and expenses in a configurable sheet.</p><h3>UX04 — Explore</h3><p>Explore starts with everyday questions about deposits and loan repayment. Change a few familiar inputs, inspect additional assumptions, and open detailed projections when needed. Scenarios never change your recorded wealth.</p><h3>UX03 — Easier updates</h3><p>Update recorded balances together from Home or My Money. Review amounts before saving; earlier asset observations remain. Split an eligible starting balance without adding the same money twice. Menu groups expand one at a time; use the chevron without leaving your screen.</p>
+              <h2>About Swadhan</h2><p data-testid="release-identity">{__SWADHAN_BUILD__.channel} · v{__SWADHAN_BUILD__.version} · Build {__SWADHAN_BUILD__.revision}</p><p className="muted">{__SWADHAN_BUILD__.builtAt?"Built "+__SWADHAN_BUILD__.builtAt:"Development session"}</p><p>Your wealth records are stored in this browser, not synchronized across devices. The Playground uses a separate sample database. Masking is not a lock; ordinary exported backups are unencrypted. Choose encrypted backup to protect the exported file. Keep a backup somewhere safe before clearing browser data.</p><h2>What's new</h2><h3>WOW01 — Understand your financial picture</h3><p>Home explains recorded liquid money, cash and bank coverage against your monthly budget, and one useful next step. Missing or stale inputs and profile scope limit the insights; no financial score or forecast.</p><h3>GROW01B — First useful result</h3><p>See a live starting-balance preview, review exactly what will be saved, and open the sample household directly at its financial overview. Optional monthly inputs stay in the preview only.</p><h3>GROW01A — A clearer welcome</h3><p>New visitors can see an illustrative financial overview, start with their own balances, try the sample household or explore a money question without setup.</p><h3>DEP01 + REL01 — Release readiness</h3><p>Build identity, explicit app update confirmation and deployment security configuration. Save drafts and export scenarios before updating.</p><h3>D01D — Easier monthly maintenance</h3><p>Remember your sheet layout, select balances to copy and undo the last unsaved edit, paste or copy. Review and save remains required.</p><h3>SEC01 — Financial integrity</h3><p>Review potential overlapping balances, reject stale edits, validate combined amounts and compare recorded account coverage.</p><h3>D01 — Monthly Wealth Book</h3><p>Monthly Wealth Book combines current balances, captured history and monthly income and expenses in a configurable sheet.</p><h3>UX04 — Explore</h3><p>Explore starts with everyday questions about deposits and loan repayment. Change a few familiar inputs, inspect additional assumptions, and open detailed projections when needed. Scenarios never change your recorded wealth.</p><h3>UX03 — Easier updates</h3><p>Update recorded balances together from Home or My Money. Review amounts before saving; earlier asset observations remain. Split an eligible starting balance without adding the same money twice. Menu groups expand one at a time; use the chevron without leaving your screen.</p>
               <h3>Earlier releases</h3><p>Backups validate references and snapshots. Masking hides balances and records. Retirement models phased income and obligations. Settings supports sliders, numbers or both.</p>
             </section>}
           </Suspense>

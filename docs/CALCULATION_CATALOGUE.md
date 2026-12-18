@@ -76,3 +76,17 @@ expenses, tax and debt payments before calculating operating surplus. Cash
 surplus uses exact integer intermediates when combining operating surplus,
 contributions and withdrawals. A Monthly Book write that puts validated
 monthly totals out of range rolls back all changes.
+
+## WOW01 — Home presentation ratios (no new accounting formula)
+Recorded planned-outgo coverage = nonnegative counted cash/bank assets marked
+liquid divided by existing cashFlowMonth(monthly_plan).outgo. Reuses the
+cash-coverage ratio concept from protection and quick setup, with a narrower
+numerator and explicit budget denominator; displayed to one decimal month.
+Require a positive outgo and expense entry; if recorded debt is positive,
+require a planned debt-payment entry. Suppress for stale recorded balances, incomplete
+wealth, invalid/missing budget or profile scope. Never use month-to-date
+actuals as monthly assumptions. This is a conditional illustrative ratio,
+not verified accessible reserves. The operating difference is the existing
+cashFlowMonth.operatingSurplus, shown only with all four operating inputs in
+one view; actual is month-to-date. Unknown tax/debt/expense records are not
+invented. See [WOW01](missions/WOW01_HOME_INSIGHTS.md).
