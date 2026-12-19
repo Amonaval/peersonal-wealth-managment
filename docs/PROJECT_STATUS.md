@@ -1,5 +1,9 @@
 # Project status
 
+## Real-estate discovery / SJ09 approval — December 19, 2026
+
+Owner approved SJ09 and relayed one user's real-estate usability feedback (complex language, many simultaneous fields, ₹2Cr slider ceiling). [RE01 review and proposed contract](missions/RE01_PROPERTY_DECISION_EXPERIENCE.md) at 9300fe3: inspected existing Property UI, shared input control, equal-budget engine and all five supplied workbook formula paths/cached results. Actual temporary synthetic engine case passed; equivalent actual scenario inputs produced a close result and sensitivity reversal. No new application code or workbooks changed. Source files not committed. No direct participant study or exhaustive spreadsheet recalculation; statutory/market assumptions not verified. SJ09 approved and pending, property-specific scope/sequence awaiting approval. Docs check passed.
+
 ## SJ06 owner acceptance / next discovery — December 19, 2026
 
 Owner confirmed the navigation fix at branch HEAD `65c6ea54192eb7c5fc257e8bb08f2bcbdcb814fd` and asked to move on. [SJ07 reassessment](missions/SJ07_NEXT_ACTION.md): source and existing regression evidence support reusing the single contextual Home action and view/month navigation contract; no separate implementation recommended. [SJ09 proposed contract](missions/SJ09_PROFILE_LIFECYCLE.md) addresses the observed add-only Ownership screen before additional guidance. Source inspection found stale-profile reference risks in ownership and investment-account creation; proposal preserves stable identity, shares, account links and captured history. Independent participants n=0; no new runtime/financial model work. Await named scope approval. Docs-only link check passed.

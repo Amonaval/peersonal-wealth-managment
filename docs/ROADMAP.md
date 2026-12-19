@@ -1,10 +1,10 @@
 # Roadmap — active index
 
-**Mode: DISCOVERY.** Owner verified SJ06 navigation correction and requested next work (2026-12-19).
+**Mode: DISCOVERY for new property feedback.** SJ09 G0–G2 approved; implementation pending. (2026-12-19).
 [DISC01 — current journeys](missions/DISC01_CURRENT_JOURNEYS.md): observation record complete with source, prior CI and actual screenshot evidence; no fresh runtime or user study.
 [DISC02 — founder input and candidate ideas](missions/DISC02_USER_VALIDATION.md) recorded; independent validation remains open (n=0).
 [DISC03](missions/DISC03_MINIMAL_DESIGN.md) and [DISC04](missions/DISC04_MISSION_SELECTION.md) design recommendation recorded (founder-informed, not validated).
-Next: **[SJ09 — correct or safely remove household profiles](missions/SJ09_PROFILE_LIFECYCLE.md)** proposed G0–G2 contract awaiting explicit owner approval. SJ07 reassessed: SJ03/SJ06 already deliver its core outcome; do not duplicate. Prioritize the founder's actual record-maintenance gap over new next-action UI. Later assess investment metadata lifecycle, then SJ08 on evidence. Earlier missing planned loan repayment prompt remains unverified; independent participant evidence open. No runtime mission authorized yet.
+Next: **[SJ09 — correct or safely remove household profiles](missions/SJ09_PROFILE_LIFECYCLE.md)** approved, implementation pending. New reported user friction makes **[RE01 — real estate decisions](missions/RE01_PROPERTY_DECISION_EXPERIENCE.md)** a high-priority bounded design candidate; five provided workbook models reviewed and existing engine retained. Owner approval of RE01 and sequencing before runtime for that mission. SJ07 already covered by SJ03/SJ06; no duplicate work. RE02 model-depth candidates conditionally documented inside RE01; no new financial logic authorized. Later investment metadata lifecycle and SJ08 on evidence. Earlier missing loan repayment prompt remains unverified; independent unaided study remains open.
 Read [product harness](harness/PRODUCT_HARNESS.md), [delivery harness](harness/DELIVERY_HARNESS.md)
 and only the selected mission brief. Read [status](PROJECT_STATUS.md) for baseline
 and checks. All other links are conditional, not a reading list or authorization.
@@ -33,7 +33,8 @@ skip any candidate whose outcome is already delivered.
 | [SJ06](missions/SJ06_CONTEXTUAL_ASSISTANCE.md) | Contextual assistance for monthly cash flow and discoverable record maintenance; implemented, owner verified navigation correction |
 | [SJ07](missions/SJ07_NEXT_ACTION.md) | Covered by SJ03/SJ06; no standalone implementation unless new observed friction |
 | [SJ08](missions/SJ08_GUIDED_MONTHLY_REVIEW.md) | Effortless meaningful monthly review |
-| [SJ09](missions/SJ09_PROFILE_LIFECYCLE.md) | Safe profile correction and archive/restore; proposed next, approval pending |
+| [SJ09](missions/SJ09_PROFILE_LIFECYCLE.md) | Safe profile correction and archive/restore; approved, implementation pending |
+| [RE01](missions/RE01_PROPERTY_DECISION_EXPERIENCE.md) | Real-estate decision journey; reported user feedback and workbook review, contract proposed |
 | [GROW02A](missions/GROW02A_QUESTION_LED_DECISIONS.md) | Question-led existing decision tools |
 
 ## Deferred ambitions — conditional discovery briefs
