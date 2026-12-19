@@ -142,3 +142,9 @@
 @media (max-width: 375px) {
  .property-wealth-pair { grid-template-columns: minmax(0,1fr); }
 }
+
+.profile-record {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  overflow-wrap: anywhere;
+}

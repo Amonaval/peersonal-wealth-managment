@@ -13,11 +13,33 @@ for a manual backup transfer exercise in separate browser profiles.
 
 1. Open Assets & liabilities. Add assets with a class, liquidity, dated valuation and source. Add outstanding loans separately.
 2. Edit metadata or use Valuations to record a new observation; old observations remain. Archive or restore using Show archived.
-3. Use Ownership to add local profiles and assign legal, economic and tax percentages. Each role must total 100%. Profiles do not restrict access. Select a profile on Overview to see its economic share; unassigned records are excluded in a profile view.
+3. Use Ownership to add, edit or safely archive/restore local profiles and assign legal, economic and tax percentages. Each role must total 100%. Profiles do not restrict access. Select a profile on Overview to see its economic share; unassigned records are excluded in a profile view.
 4. Overview shows current recorded balances. Missing valuations are excluded, stale ones flagged. Liquidity is user-classified; not a guarantee of cash access.
 5. Wealth history: capture today's household balances manually. Only one capture per date; no retroactive history or investment-performance inference.
 6. Backup & export: download JSON or a complete Excel workbook regularly. Review the restore preview before replacing local records. Keep backup files private.
 7. Hide balances for casual screen viewing; this is not encryption or access control.
+
+## SJ09 — Correct or safely archive a household profile
+
+Open **More → Family and ownership (Ownership)**. Choose **Edit** beside a
+name, correct the name or relationship, then Save changes or Cancel. Your
+own profile can be renamed but not archived or converted. A profile is an
+ownership identity, not an independent workspace or access boundary.
+
+Choose **Archive** and confirm. Only profiles without any active ownership
+assignment (including on archived money records) or investment account
+reference (including archived accounts) can be archived. No money or shares
+are redistributed. A blocked archive explains which references need review.
+Use **Show archived profiles → Restore** to reinstate the same identity.
+
+Verify with the synthetic family: rename Meera, check that the same account
+and ownership shares remain, then try to archive her (blocked). Add an
+unreferenced profile, edit it, cancel archive, archive and reload, confirm
+it is absent from the Home and investment owner selectors, then restore.
+Capture history retains original names. Complete JSON/Excel backups retain
+archived IDs and allow restoration. Registry worksheet edits are not an
+archive/restore mechanism. Full workspace reset remains under Backup & export.
+[Mission](missions/SJ09_PROFILE_LIFECYCLE.md).
 
 ## SJ01 — Your local, private welcome
 

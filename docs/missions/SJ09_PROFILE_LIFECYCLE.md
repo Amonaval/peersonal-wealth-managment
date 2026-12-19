@@ -1,6 +1,6 @@
 # SJ09 — Correct or safely remove household profiles
 
-Status: **G0–G2 approved by owner; implementation pending** (2026-12-19). [Roadmap](../ROADMAP.md) · [delivery gates](../harness/DELIVERY_HARNESS.md).
+Status: **Implemented; owner manual review deferred** (2026-12-19). [Roadmap](../ROADMAP.md) · [delivery gates](../harness/DELIVERY_HARNESS.md).
 
 - G0 / evidence: Owner asked for correction/removal across all records and mentioned messy profiles, selective reset and future multiple workspaces. At 65c6ea5, More → Ownership lists profiles and allows add only; existing Home ownership selection and Investments use the active profile list. A profile identifies financial ownership, NOT a login, independent workspace or permission boundary. No independent participant observations (n=0); exact frequency of profile errors is unknown.
 - Observed dependency risk: ownership rows reference profile IDs, including archived subjects; investment accounts reference profile IDs, and transfer replay depends on account owners. Snapshots freeze names/IDs and values. Ownership save currently checks subject and reviewed shares but not profile active state; investment account creation checks existence outside an atomic profile/account write. Naive archive can conceal an owner or leave references to an inactive profile. Registry validation rejects active ownership of an archived profile. Profile workbook rows currently lack an editable deletion field; complete backups preserve tombstones.
@@ -10,3 +10,15 @@ Status: **G0–G2 approved by owner; implementation pending** (2026-12-19). [Roa
 - G2 / technical boundary: existing Profile fields and Repo methods; small profile lifecycle transaction with reviewed record and dependency recheck inside transaction over profiles/ownerships/investmentAccounts. Validate active profile references atomically at existing ownership save and account create paths so stale forms cannot attach to an archived profile. Review profile edit/complete export/import paths; preserve archived state and existing legacy restore compatibility, no format/schema migration. If a contract change proves necessary, stop for owner decision, rather than expanding scope.
 - Acceptance: create synthetic spouse, rename/change relationship and reload; verify same ID, totals and captured history unchanged. Cancel archive; archive unreferenced profile, absent from active Home/assignment/account selectors, reload and restore. Block self and profiles with active ownership or accounts, including stale attempts; reject whitespace name; preserve exact existing shares and replay. Complete backup/re-export round-trip with tombstone and restored profile, no personal data. Verify normal entry paths mobile/desktop, keyboard, masking, cancel/offline/reload, typecheck, lint, docs, unit and full production browser suite.
 - Stop: owner approved this exact bounded slice on December 19; implement separately from the subsequent real-estate discovery. No account/instrument editing, delegation, new financial formula, dependency, architecture, database migration, cloud, deployment or main merge. Roll back one cohesive implementation commit if needed. Next evaluate separate investment metadata lifecycle and SJ08 monthly review on evidence; Medium implementation effort, elevate design only if integrity ambiguity arises.
+
+
+## Implementation checkpoint
+Owner deferred RE01 and SJ09 manual review and selected investment metadata
+maintenance as the next discovery priority (scope/safety review first).
+Profile lifecycle lives in the existing Ownership screen and Repo transactions;
+active owner checks are atomic with assignment and account writes. No schema,
+backup format, engine, dependency, or cloud change. Legacy worksheet edits do
+not expose deletion; use the screen or complete backups. Review
+[guide steps](../USER_GUIDE.md#sj09--correct-or-safely-archive-a-household-profile)
+and [verification status](../PROJECT_STATUS.md). Independent participant n=0;
+no real-device or hosted checks. No main merge/deployment.

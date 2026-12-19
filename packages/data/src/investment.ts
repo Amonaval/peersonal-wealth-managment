@@ -1,9 +1,17 @@
 import { Repo, newId, systemClock, type NewRecord, type Clock } from "./repo";
 import type { WealthDb } from "./db";
-import type { InvestmentEvent } from "@wealth/domain";
+import { requireActiveProfile } from "./profiles";
+import type { InvestmentAccount, InvestmentEvent } from "@wealth/domain";
 
 export function investmentRepos(db:WealthDb,clock:Clock=systemClock){
   return {accounts:new Repo(db.investmentAccounts,clock),instruments:new Repo(db.instruments,clock)};
+}
+/** Owner validity and account creation share one write transaction. */
+export async function createInvestmentAccount(db: WealthDb, draft: NewRecord<InvestmentAccount>, clock: Clock = systemClock) {
+  return db.transaction("rw", [db.profiles, db.investmentAccounts], async () => {
+    await requireActiveProfile(db, draft.profileId);
+    return investmentRepos(db, clock).accounts.create(draft);
+  });
 }
 export type EventDraft = NewRecord<InvestmentEvent>;
 /** Validator supplied by the caller (pure engine), avoiding a persistence-to-engine dependency. */

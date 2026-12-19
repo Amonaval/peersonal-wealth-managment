@@ -36,3 +36,15 @@ Reviewed registry/planning and portfolio unlink calls pass the full record to Re
 archives the reviewed summary and creates the categories. It checks the resulting
 monthly cash-flow range before committing any accompanying balance changes.
 Positive detail and a known-zero summary are distinct representations.
+
+
+## Profile lifecycle
+
+[Profile workflows](../../packages/data/src/profiles.ts) use reviewed records
+and the existing Repo inside a transaction. Archive guards include active
+ownership assignments on archived subjects and every investment account
+reference, even archived accounts. Restore retains the ID. Ownership save
+and investment account creation recheck active owners within their write
+transactions. No cascade or change to snapshots, shares or ledger events.
+Complete backup formats retain tombstones; registry profile-sheet edits
+preserve existing deletion state and are not lifecycle controls.

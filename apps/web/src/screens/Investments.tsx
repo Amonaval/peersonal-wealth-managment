@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { investmentRepos, appendInvestmentEvents, newId, type EventDraft } from "@wealth/data";
+import { investmentRepos, createInvestmentAccount, appendInvestmentEvents, newId, type EventDraft } from "@wealth/data";
 import { formatUnits, parseUnits, parseRupeesString, paise, type InvestmentEventKind, type InvestmentAccount, type Instrument } from "@wealth/domain";
 import { replayInvestment } from "@wealth/engine";
 import { Card, Field, Money } from "@wealth/ui";
@@ -43,8 +43,8 @@ export function Investments(){
   }
   async function addAccount(e:FormEvent<HTMLFormElement>){
     e.preventDefault();const form=e.currentTarget,f=new FormData(form);
-    await run(async()=>{const profileId=required(f,"profile");if(!(await repos.profiles.get(profileId)))throw new Error("Unknown owner.");
-      const a=await ir.accounts.create({name:required(f,"name"),provider:required(f,"provider"),profileId,kind:text(f,"kind") as InvestmentAccount["kind"]});setAccount(a.id);setPreview(null);form.reset();},"Account created.");
+    await run(async()=>{const profileId=required(f,"profile");
+      const a=await createInvestmentAccount(db,{name:required(f,"name"),provider:required(f,"provider"),profileId,kind:text(f,"kind") as InvestmentAccount["kind"]});setAccount(a.id);setPreview(null);form.reset();},"Account created.");
   }
   async function addInstrument(e:FormEvent<HTMLFormElement>){
     e.preventDefault();const form=e.currentTarget,f=new FormData(form);
