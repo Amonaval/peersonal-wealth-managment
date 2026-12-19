@@ -1,5 +1,9 @@
 # Project status
 
+## SJ10 — investment metadata discovery — December 19, 2026
+
+Owner selected investment maintenance after SJ09. Source at 5d6b9a1 confirms add-only metadata, same-owner transfer constraint, reserved unique instrument keys, active-ID validation in portfolio/ledger writes, and link-type constraints. [SJ10](missions/SJ10_INVESTMENT_METADATA_LIFECYCLE.md) proposes display correction for referenced records; identity changes and archive limited to never-referenced rows, preserving historical references including transfer targets/voids/archived links. No runtime work yet; awaiting explicit G1–G2 approval. Independent participant n=0.
+
 ## SJ09 — safe household profile lifecycle — December 19, 2026
 
 Owner deferred manual RE01 review, authorized continuation of SJ09 and selected investment account/instrument maintenance as the next discovery priority. Base `afa8d1e621474a1155d4988144eb3c02c24b3049`, matching tree `0e9a09541b135b7de9ebca8b13c9e4720eefa0aa`. [SJ09](missions/SJ09_PROFILE_LIFECYCLE.md) adds visible edit/archive/restore actions, preserves self and identity, blocks all active ownership and all account references (including archived accounts), and makes owner checks atomic on assigning ownership and adding investment accounts. Existing Repo/backup formats, history and engine preserved; no schema/dependency change.
