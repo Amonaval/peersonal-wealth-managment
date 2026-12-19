@@ -1,3 +1,6 @@
+import { readFile, mkdir } from "node:fs/promises";
+import { join } from "node:path";
+import { analyseProperty, type PropertyInput } from "../../../packages/engine/src/asset-intelligence";
 import { navigate, openGroup } from "./navigation";
 import { expect,test } from "@playwright/test";
 test("asset intelligence opens scenario tabs without changing actual wealth",async({page})=>{
@@ -5,8 +8,8 @@ test("asset intelligence opens scenario tabs without changing actual wealth",asy
  await page.getByRole("button",{name:"Skip for now",exact:true}).click();
  const before=await page.getByTestId("net-worth").textContent();
  await navigate(page,"Asset intelligence");
- await expect(page.getByRole("heading",{name:"Financial lens"})).toBeVisible();
- await expect(page.getByRole("img",{name:"Property decision terminal wealth"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Your comparison after 10 years"})).toBeVisible();
+ await expect(page.getByRole("img",{name:"Property wealth comparison over time"})).toBeVisible();
  await page.getByRole("tab",{name:"Prepayment"}).click();
  await expect(page.getByRole("heading",{name:"Equal-budget comparison"})).toBeVisible();
  await page.getByRole("tab",{name:"Gold & silver"}).click();
@@ -50,4 +53,92 @@ test("Explore opens the selected question directly and progressively reveals ass
  await openGroup(page,"Explore");
  await expect(page.getByRole("button",{name:"Explore my deposit"})).toBeDisabled();
  await expect(page.getByRole("button",{name:"Compare my options"})).toBeDisabled();
+});
+
+
+test("RE01 property decisions reveal assumptions progressively and preserve engine results",async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("/");
+ await page.getByRole("button",{name:"Skip for now",exact:true}).click();
+ await navigate(page,"Asset intelligence");
+ const property=page.getByRole("tabpanel",{name:"Real estate"});
+ const field=(name:string)=>property.getByRole("textbox",{name,exact:true});
+ const price=field("Property price (₹)");
+ const down=field("Down payment (₹)");
+ await expect(property.getByRole("button",{name:/Buy a home or keep renting/})).toHaveAttribute("aria-pressed","true");
+ await expect(field("Home loan interest rate (%)")).toHaveCount(0);
+ await expect(field("Investment return per year (%)")).toHaveCount(0);
+ await expect(property.getByRole("button",{name:"Use my recorded property or loan"})).toHaveCount(0);
+ await expect(property.getByTestId("property-wealth")).toHaveText("₹1,20,35,057.93");
+ await expect(property.getByTestId("alternative-wealth")).toHaveText("₹1,22,67,199.66");
+ await expect(property.getByTestId("property-difference")).toHaveText("₹2,32,141.73");
+ await expect(property.getByText("The comparison changes direction as property growth changes.")).toBeVisible();
+ const slider=property.getByRole("slider",{name:"Property price (₹) slider"});
+ await expect(slider).toHaveAttribute("aria-valuemax","200000000");
+ await slider.focus();await slider.press("End");
+ await expect(price).toHaveValue("20,00,00,000");
+ await expect(property.getByTestId("property-wealth")).toBeVisible();
+ await price.fill("210000000");
+ await expect(price).toHaveValue("21,00,00,000");
+ await expect(property.getByTestId("property-wealth")).toBeVisible();
+ await price.fill("200000000");
+ await expect(slider).toBeVisible();
+ await price.fill("10000000");
+ await down.fill("10000001");
+ await expect(property.getByRole("alert")).toContainText("Down payment must be between zero and the property price.");
+ await expect(property.getByTestId("property-wealth")).toHaveCount(0);
+ await down.fill("2000000");
+ await price.fill("");
+ await expect(property.getByRole("alert")).toContainText("Complete all assumptions.");
+ await price.fill("10000000");
+ await property.getByRole("button",{name:"Change loan & monthly costs"}).click();
+ await expect(field("Home loan interest rate (%)")).toBeVisible();
+ await property.getByRole("button",{name:"Pay the full price in cash"}).click();
+ await expect(field("Home loan interest rate (%)")).toHaveCount(0);
+ await expect(property.getByText("Home loan EMI",{exact:true}).locator("..")).toContainText("₹0");
+ await down.fill("2000000");
+ await field("Loan period (years)").fill("5");
+ await expect(property.getByText("Loan still outstanding",{exact:true}).locator("..")).toContainText("₹0");
+ await field("Loan period (years)").fill("20");
+ await property.getByRole("button",{name:"Hide loan & costs"}).click();
+ await property.getByRole("button",{name:"Change growth, selling costs & taxes"}).click();
+ await field("Property price rise per year (%)").fill("-2");
+ await expect(property.getByTestId("property-wealth")).toBeVisible();
+ await field("Property price rise per year (%)").fill("0");
+ await expect(property.getByTestId("property-wealth")).toBeVisible();
+ await field("Property price rise per year (%)").fill("6");
+ await field("Assumed tax on sale gain (%)").fill("10");
+ await property.getByRole("button",{name:"Hide growth & taxes"}).click();
+ await expect(property.getByText(/sale gain tax 10%/).first()).toBeVisible();
+ await field("Monthly rent for a similar home (₹)").fill("100000");
+ await expect(property.getByText("Buy home can invest extra",{exact:true})).toBeVisible();
+ await field("Monthly rent for a similar home (₹)").fill("30000");
+ const download=page.waitForEvent("download");
+ await property.getByRole("button",{name:"Export scenario",exact:true}).click();
+ const path=info.outputPath("property.json");await (await download).saveAs(path);
+ const output=JSON.parse(await readFile(path,"utf8")) as {format:string;version:number;assumptions:{input:PropertyInput};results:ReturnType<typeof analyseProperty>};
+ expect(output.format).toBe("wealthos-scenario");expect(output.version).toBe(1);
+ expect(output.assumptions.input).toMatchObject({price:1000000000,loan:800000000,loanMonths:240,months:120,loanRatePct:8,gainTaxPct:10,mode:"own_use"});
+ expect(output.results).toEqual(analyseProperty(output.assumptions.input));
+ for(const width of [360,390,1440]){
+  await page.setViewportSize({width,height:900});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  if(process.env.QA02_SCREENSHOTS){
+   await mkdir(process.env.QA02_SCREENSHOTS,{recursive:true});
+   await property.getByRole("heading",{name:"Make a property decision"}).scrollIntoViewIfNeeded();
+   await page.screenshot({path:join(process.env.QA02_SCREENSHOTS,"re01-"+width+".png"),animations:"disabled",fullPage:true});
+  }
+ }
+ // The real workspace remains untouched, including offline use of the scenario.
+ await page.context().setOffline(true);
+ await expect(property.getByTestId("property-wealth")).toBeVisible();
+ await field("Years to compare").fill("5.5");
+ await expect(property.getByRole("heading",{name:"Your comparison after 5 years 6 months"})).toBeVisible();
+ await navigate(page,"Overview");
+ await expect(page.getByTestId("net-worth")).toHaveText("Not recorded");
+ await page.context().setOffline(false);
+ await page.reload();
+ await expect(page.getByTestId("net-worth")).toHaveText("Not recorded");
+ await navigate(page,"Asset intelligence");
+ await expect(property.getByTestId("property-wealth")).toHaveText("₹1,20,35,057.93");
 });

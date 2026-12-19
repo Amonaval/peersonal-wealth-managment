@@ -8,13 +8,19 @@ test.use({ timezoneId: "Asia/Kolkata", viewport: { width: 1440, height: 960 } })
 test("family Explore scenarios use saved property, loan and planning data without changing wealth", async ({ page }, info) => {
   await openFamily(page);
   await navigate(page, "Asset intelligence");
-  await choose(page, "Copy recorded property (optional)", "Rao family home");
-  await choose(page, "Copy loan balance and rate (optional)", "Rao home loan");
-  for (const mode of ["Buy a home vs rent", "Keep an existing rental vs sell", "Buy rental property vs invest"]) {
-    await choose(page, "Scenario", mode);
-    await expect(page.getByRole("heading", { name: "Financial lens", exact: true })).toBeVisible();
-    await expect(page.getByRole("img", { name: "Property decision terminal wealth", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /Keep my property or sell and invest/ }).click();
+  await page.getByRole("button", { name: "Use my recorded property or loan" }).click();
+  await choose(page, "Recorded property", "Rao family home");
+  await choose(page, "Recorded home loan", "Rao home loan");
+  await page.getByRole("button", { name: "Copy selected values" }).click();
+  await expect(page.getByRole("status").filter({hasText:/Property value dated/})).toContainText("Loan balance dated");
+  await page.getByRole("button", { name: "Hide recorded values" }).click();
+  for(const question of [/Buy a home or keep renting/,/Keep my property or sell and invest/,/Buy for rent or invest elsewhere/]){
+    await page.getByRole("button",{name:question}).click();
+    await expect(page.getByRole("heading",{name:"Your comparison after 10 years",exact:true})).toBeVisible();
+    await expect(page.getByRole("img",{name:"Property wealth comparison over time",exact:true})).toBeVisible();
   }
+  await page.getByRole("button",{name:"See full cost breakdown & family preferences"}).click();
   await choose(page, "Home stability / suitability", "Neutral");
   const propertyDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export scenario", exact: true }).click();

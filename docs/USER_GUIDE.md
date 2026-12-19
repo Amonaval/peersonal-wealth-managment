@@ -184,7 +184,36 @@ Create an account with owner, register an instrument, select both and record eve
 Choose instrument and enter observed price per unit with date/source. Select analysis date for position values, gains and household XIRR. Record closing statement units for reconciliation on their own date. Link a matching manual asset to a selected account/instrument only if it represents exactly those holdings; remove overlap manually. Dashboard substitutes ledger valuation, never adds the position a second time. Unlink to restore manual valuations. For synthetic walkthrough see docs/examples/portfolio-validation.md.
 
 ## M04 — Asset intelligence
-Open Asset intelligence from the sidebar. Choose Real estate, Prepayment, Gold & silver or Fixed income. Start with synthetic defaults; select a recorded property/loan to copy values into the property model. Review dates, debt tenure, costs, basis, rent, appreciation, taxes and alternative return; selections are not automatic loan links. Read the separate financial, risk/liquidity and lifestyle lenses. Use Export scenario to save assumptions and outputs as JSON. Scenario state is temporary, does not alter your actual wealth, and is not included in the database backup. For deterministic examples see docs/examples/m04-validation.md.
+Open **Explore → Home, loans & deposits (Asset intelligence) → Real estate**. Choose one of the three everyday
+property questions. Enter the price, down payment (or outstanding home loan),
+comparable rent and years to compare. The example is illustrative. Loan amount
+is purchase price minus down payment; choose Pay the full price in cash to hide
+loan rate/term. The property sliders reach ₹20Cr; exact rupee entry also works
+above that range. Fractional years round to the nearest month.
+Open **Change loan & monthly costs** and **Change growth, selling costs & taxes**
+to review all assumptions. When records exist, **Use my recorded property or loan
+→ Copy selected values** copies available dated values once, not a loan
+association. Confirm acquisition basis, rate and remaining term yourself.
+Compare matched budgets, monthly costs, estimated net wealth, remaining loan
+and net sale proceeds. The sensitivity rows show how changing property price
+growth affects the comparison, not a recommendation. **See full cost breakdown
+& family preferences** opens details; **Export scenario** saves assumptions
+and results as JSON. Scenario state is temporary and never changes actual
+wealth or goes into financial backups. See the [RE01 mission](missions/RE01_PROPERTY_DECISION_EXPERIENCE.md).
+
+Verify: ₹1Cr home, ₹20L down, ₹80L loan at 8% for 20 years, ₹7L purchase costs,
+₹30k rent and ₹5k owner costs; compare 10 years, property rise 6%, rent and
+owner-cost rise 5%, net investment return 8%, exit fee 2%, sale tax excluded.
+EMI ₹66,915.21; buyer net wealth ₹1,20,35,057.93 vs renter ₹1,22,67,199.66
+(₹2,32,141.73 difference). Try 4% and 8% property growth; the direction can
+flip. Change the property slider to ₹20Cr, enter a value above it, choose
+cash purchase, then restore example assumptions. Test other modes and return
+Home; actual data is unchanged. Rent deposits, under-construction payment
+schedules, variable rates, inflation-adjusted values, major future costs
+and owner-use tax relief are not modeled.
+
+Prepayment, Gold & silver and Fixed income keep their existing workflows.
+For deterministic engine examples see [M04 validation](examples/m04-validation.md).
 
 ## M05 — Financial planning and preferences
 Settings → Scenario value controls: Both (default), Sliders or Numbers. The preference persists on this device and is shared by M04/M05 scenarios; slider-only mode has an exact-entry option. Financial planning → Cash flow: choose reporting month and Actual transactions or Monthly budget, add/edit/archive rows; monthly plans are not posted as transactions. Use consistent net/gross salary treatment. Tax estimator: enter a verified schedule with the year/source; defaults are fictional. Protection: record policies, review expiry, manually enter applicable coverage and earmarked assets. Copy household debt/planned outgo if helpful. Complete JSON and Excel backups include the planning registers. The Excel report tabs display actual cash flow. Tax and needs scenarios are temporary; coverage never increases net worth.

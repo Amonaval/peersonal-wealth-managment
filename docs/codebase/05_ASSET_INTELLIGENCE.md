@@ -2,7 +2,12 @@
 
 [Asset intelligence screen](../../apps/web/src/screens/AssetIntelligence.tsx)
 passes explicit scenario inputs to [the M04 engine](../../packages/engine/src/asset-intelligence.ts).
-Prefill copies current property and liability observations. Scenario changes
+RE01 presents three everyday questions in the same property comparison, uses
+price minus down payment as proposed loan (separate outstanding existing loan),
+converts years to nearest whole month for the canonical engine, and reveals
+financing and growth/tax assumptions on demand. Property/down-payment/outstanding
+loan sliders cover ₹0–20Cr, exact entry remains available. Optional explicit
+prefill copies available dated property and liability observations once. Scenario changes
 stay in memory and can be exported. Actual records remain independent.
 
 - analyseProperty compares rental purchase, buy vs rent and keep vs sell.

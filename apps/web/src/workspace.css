@@ -94,3 +94,51 @@
   .cash-record-date, .cash-record-actions { grid-column: 1/-1; }
   .cash-record-actions { margin-top: 4px; }
 }
+
+/* Property question and comparison: same theme tokens, one responsive journey. */
+.property-question {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+}
+.property-question[aria-pressed="true"] {
+  background: var(--mantine-primary-color-light);
+  border-color: var(--mantine-primary-color-filled);
+}
+.property-question:focus-visible { outline: 2px solid var(--mantine-primary-color-filled); outline-offset: 2px; }
+.property-question svg { flex-shrink: 0; color: var(--mantine-primary-color-filled); }
+.property-layout {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-areas: "basic" "result" "assumptions" "insights";
+  gap: var(--mantine-spacing-md);
+  align-items: start;
+}
+.property-basic { grid-area: basic; min-width: 0; }
+.property-result { grid-area: result; min-width: 0; }
+.property-assumptions { grid-area: assumptions; min-width: 0; }
+.property-insights { grid-area: insights; min-width: 0; }
+.property-subtle { background: var(--mantine-color-default-hover); }
+.property-conclusion { background: var(--mantine-primary-color-light); color: var(--mantine-color-text); }
+.property-value { min-width: 0; }
+.property-amount { font-size: clamp(1rem, 2vw, 1.5rem); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.property-sensitivity { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; height: 8px; gap: 2px; }
+.property-sensitivity-left, .property-sensitivity-right { display: flex; background: var(--mantine-color-default-hover); border-radius: 4px; overflow: hidden; }
+.property-sensitivity-left { justify-content: flex-end; }
+.property-sensitivity-left span { background: var(--mantine-color-blue-6); }
+.property-sensitivity-right span { background: var(--mantine-color-teal-6); }
+.property-journey .mantine-Paper-root { min-width: 0; }
+.property-journey .mantine-Button-label { white-space: normal; }
+.property-journey .mantine-Button-root { height: auto; min-height: 36px; }
+@media (min-width: 1200px) {
+ .property-layout { grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); grid-template-areas: "basic result" "assumptions insights"; }
+}
+
+/* Preserve readable, exact Indian currency figures at the narrowest widths. */
+@media (max-width: 375px) {
+ .property-wealth-pair { grid-template-columns: minmax(0,1fr); }
+}
