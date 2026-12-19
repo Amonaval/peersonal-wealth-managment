@@ -132,8 +132,14 @@ Verify in a separate clean browser profile:
 
 ## SJ06 — Correct or remove monthly records
 
-Open **My Money → Income & spending**. Select **Monthly budget** for recurring
-planned amounts, or **Actual transactions** for recorded payments/receipts.
+Open **My Money → Income & spending**. A fresh visit opens Monthly budget if
+there are saved budget records but no current-month actual transactions; otherwise
+it opens Actual transactions. Switching views or reporting month is retained
+while navigating around the workspace. Home opens the exact view and current
+month its action refers to; Monthly Wealth Book detailed flows open actuals for
+the selected month. Select **Monthly budget** for recurring planned amounts, or
+**Actual transactions** for recorded payments/receipts. A page reload starts a
+fresh context based on saved records; no financial data changes.
 The register is above the charts. On mobile, each record shows amount, details
 and visible Edit/Archive actions without needing to swipe the table sideways.
 
@@ -153,8 +159,12 @@ and visible Edit/Archive actions without needing to swipe the table sideways.
   Do not invent payments for a loan that has none.
 
 Verify using the SJ03 synthetic ₹3L bank / ₹5L FD / ₹1L loan. Add Expense
-₹40,000, edit to ₹35,000, reload and select Monthly budget; the changed amount
-persists. Cancel Archive then confirm Archive entry, show archived and restore.
+₹40,000, edit to ₹35,000, reload and open Income & spending directly; Monthly
+budget opens and the changed amount persists. From Home open Review monthly
+budget, return Home and reopen Income & spending through My Money: the same
+records and amounts appear. Switch to Actual transactions and a different
+reporting month; navigate away and back through My Money to confirm both are
+retained. Home's budget action still opens the current month's budget. Cancel Archive then confirm Archive entry, show archived and restore.
 Edit back to ₹40,000 and add ₹10,000 Debt payment; Home shows 6.0 months of
 recorded planned outgo coverage. Archive the payment; the missing-payment
 prompt returns when other coverage gates pass. For a separate synthetic plan

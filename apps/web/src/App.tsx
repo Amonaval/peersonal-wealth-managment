@@ -9,6 +9,8 @@ import type { AssetClassDef } from "@wealth/domain";
 import { MoneyPrivacy } from "@wealth/ui";
 import { Overview } from "./screens/Overview";
 import type { AssetScenario } from "./screens/AssetIntelligence";
+import type { CashFlowView } from "./screens/FinancialPlanning";
+import { today } from "./wealth";
 import { AppUpdate } from "./components/AppUpdate";
 import { resetExample } from "./db";
 import { exampleMonth, isPlayground, personalUrl, personalWelcomeUrl, playgroundUrl, playgroundStartsAtHome } from "./playground";
@@ -50,6 +52,7 @@ const destinations = [
 type Primary = typeof primary[number]["key"];
 type Destination = typeof destinations[number]["key"];
 type Tab = Primary | Destination | "playground" | "welcome";
+type NavigationTarget = Tab | "monthly_budget" | "actual_transactions";
 const headings = {money:"My Money",explore:"Explore your possibilities",more:"More"} as const;
 const introductions = {
   money:"Keep your financial picture up to date, in one place.",
@@ -81,7 +84,7 @@ function PersonalWorkspace() {
 function Workspace({canStart,classes=[],onStart,onStartPersonal,initialTab="overview"}:{canStart:boolean;classes?:AssetClassDef[];onStart?:()=>void;onStartPersonal?:()=>void;initialTab?:"overview"|"explore"|"welcome"}){
   const [tab,setTab]=useState<Tab>(isPlayground?(playgroundStartsAtHome?"overview":"playground"):initialTab);
   const [scenario,setScenario]=useState<AssetScenario>("property");
-  const [cashFlowMode,setCashFlowMode]=useState<"actual"|"monthly_plan">("actual");
+  const [cashFlowView,setCashFlowView]=useState<CashFlowView>({month:today().slice(0,7)});
   const [privateMode,setPrivateMode]=useState(initialTab==="welcome");
   const [menuOpened,setMenuOpened]=useState(false);
   const [expandedGroup,setExpandedGroup]=useState<Exclude<Primary,"overview">|null>(initialTab==="explore"?"explore":"money");
@@ -107,6 +110,7 @@ function Workspace({canStart,classes=[],onStart,onStartPersonal,initialTab="over
       await resetExample();
       setActivity(undefined);
       setComplete(false);
+      setCashFlowView({month:today().slice(0,7)});
       setTab("playground");
       setResetOpen(false);
     } catch {
@@ -120,10 +124,11 @@ function Workspace({canStart,classes=[],onStart,onStartPersonal,initialTab="over
   const destination=destinations.find(n=>n.key===tab);
   const active=destination?.parent??tab;
   const blocked=(target:Tab)=>(isPlayground&&(target==="backup"||target==="welcome"))||privateMode&&destinations.some(n=>n.key===target)&&!["history","guide","settings"].includes(target);
-  function go(t:Tab,initialScenario:AssetScenario="property"){
+  function go(target:NavigationTarget,context:{scenario?:AssetScenario;month?:string}={}){
+    const t:Tab=target==="monthly_budget"||target==="actual_transactions"?"financial_planning":target;
     if(blocked(t)||tab==="monthly_book"&&t!==tab&&confirmLeaveBook.current?.()===false)return false;
-    if(t==="asset_intelligence")setScenario(initialScenario);
-    if(t==="financial_planning")setCashFlowMode("actual");
+    if(t==="asset_intelligence")setScenario(context.scenario??"property");
+    if(target==="monthly_budget"||target==="actual_transactions")setCashFlowView({mode:target==="monthly_budget"?"monthly_plan":"actual",month:context.month??today().slice(0,7)});
     if(t!==tab){setActivity(undefined);setComplete(false);}
     const group=destinations.find(d=>d.key===t)?.parent??t;
     if(group==="money"||group==="explore"||group==="more")setExpandedGroup(group);
@@ -168,8 +173,8 @@ function Workspace({canStart,classes=[],onStart,onStartPersonal,initialTab="over
       {parent==="explore"&&<Stack gap="sm">
         <Text fw={600} size="sm">Start with a question</Text>
         <SimpleGrid cols={{base:1,sm:2}} spacing="md">
-          <Paper withBorder radius="lg" p="md"><Stack gap="xs"><Wallet size={23} className="destination-icon" aria-hidden="true"/><Title order={3} size="h5">How much will my FD grow?</Title><Text c="dimmed" size="sm">See how interest, time and assumed taxes affect your savings.</Text><Button variant="light" disabled={blocked("asset_intelligence")} rightSection={<ChevronRight size={16}/>} onClick={()=>go("asset_intelligence","fixed")}>Explore my deposit</Button></Stack></Paper>
-          <Paper withBorder radius="lg" p="md"><Stack gap="xs"><Building2 size={23} className="destination-icon" aria-hidden="true"/><Title order={3} size="h5">Repay my loan or invest?</Title><Text c="dimmed" size="sm">Compare using the same extra money to reduce a loan or invest.</Text><Button variant="light" disabled={blocked("asset_intelligence")} rightSection={<ChevronRight size={16}/>} onClick={()=>go("asset_intelligence","prepay")}>Compare my options</Button></Stack></Paper>
+          <Paper withBorder radius="lg" p="md"><Stack gap="xs"><Wallet size={23} className="destination-icon" aria-hidden="true"/><Title order={3} size="h5">How much will my FD grow?</Title><Text c="dimmed" size="sm">See how interest, time and assumed taxes affect your savings.</Text><Button variant="light" disabled={blocked("asset_intelligence")} rightSection={<ChevronRight size={16}/>} onClick={()=>go("asset_intelligence",{scenario:"fixed"})}>Explore my deposit</Button></Stack></Paper>
+          <Paper withBorder radius="lg" p="md"><Stack gap="xs"><Building2 size={23} className="destination-icon" aria-hidden="true"/><Title order={3} size="h5">Repay my loan or invest?</Title><Text c="dimmed" size="sm">Compare using the same extra money to reduce a loan or invest.</Text><Button variant="light" disabled={blocked("asset_intelligence")} rightSection={<ChevronRight size={16}/>} onClick={()=>go("asset_intelligence",{scenario:"prepay"})}>Compare my options</Button></Stack></Paper>
         </SimpleGrid>
         <Text fw={600} size="sm" mt="sm">More ways to explore</Text>
       </Stack>}
@@ -225,13 +230,13 @@ function Workspace({canStart,classes=[],onStart,onStartPersonal,initialTab="over
           <Suspense fallback={<Text role="status">Opening screen…</Text>}>
             {tab==="playground"&&<Playground onStart={startActivity} onExplore={()=>go("overview")}/>}
             {tab==="welcome"&&<FirstValue classes={classes} embedded existing={!canStart} masked={privateMode} onStartPersonal={onStartPersonal} onExit={()=>go("overview")} onExplore={()=>go("explore")} onToggleMask={()=>setPrivateMode(v=>!v)} onReset={!privateMode&&!canStart?()=>go("backup"):undefined}/>}
-            {tab==="overview"&&<Overview onNavigate={target=>{if(target==="monthly_budget"){if(go("financial_planning"))setCashFlowMode("monthly_plan");}else go(target);}} onStart={canStart&&!privateMode?onStart:undefined}
+            {tab==="overview"&&<Overview onNavigate={go} onStart={canStart&&!privateMode?onStart:undefined}
               onOwnershipChange={activity==="ownership"?(id)=>setComplete(Boolean(id)):undefined}/>}
             {tab==="money"&&hub("money")}{tab==="explore"&&hub("explore")}{tab==="more"&&hub("more")}
             {tab==="registry"&&<Registry onImport={isPlayground?undefined:()=>go("backup")}/> }{tab==="investments"&&<Investments/>}{tab==="portfolio"&&<Portfolio/>}
-            {tab==="monthly_book"&&<MonthlyBook confirmLeave={confirmLeaveBook} onRecords={()=>go("registry")} onFlows={()=>go("financial_planning")}
+            {tab==="monthly_book"&&<MonthlyBook confirmLeave={confirmLeaveBook} onRecords={()=>go("registry")} onFlows={month=>go("actual_transactions",{month})}
               onSave={activity==="monthly"?edits=>{if(edits.some(edit=>edit.month===exampleMonth&&edit.key==="category:cash"))setComplete(true);}:undefined}/>}{tab==="history"&&<History/>}{tab==="asset_intelligence"&&<AssetIntelligence key={scenario} initialScenario={scenario}/>}
-            {tab==="financial_planning"&&<FinancialPlanning initialCashFlowMode={cashFlowMode}/>}{tab==="retirement"&&<Retirement/>}
+            {tab==="financial_planning"&&<FinancialPlanning cashFlowView={cashFlowView} onCashFlowViewChange={setCashFlowView}/>}{tab==="retirement"&&<Retirement/>}
             {tab==="settings"&&<Settings/>}{tab==="ownership"&&<Ownerships/>}{tab==="backup"&&<Backup/>}
             {tab==="guide"&&<section className="card"><h2>Getting started</h2>
               {isPlayground?<Button mb="md" variant="light" onClick={()=>go("playground")}>Playground</Button>

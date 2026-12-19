@@ -73,7 +73,7 @@ and [ESLint](eslint.config.js) enforce strict types and selected pure imports.
 ## Runtime entry points
 
 - [main.tsx](apps/web/src/main.tsx) initializes the local database and mounts Mantine.
-- [App.tsx](apps/web/src/App.tsx) gates first run and reversible Welcome (top brand button, sample return); owns Home / My Money / Explore / More, contextual destinations (including the existing cash-flow screen in monthly-budget mode), lazy screens, appearance and masking.
+- [App.tsx](apps/web/src/App.tsx) gates first run and reversible Welcome (top brand button, sample return); owns Home / My Money / Explore / More, contextual destinations (cash-flow Budget/Actual intents normalize to the same screen with one workspace-owned view/month context; generic entries retain selection), lazy screens, appearance and masking.
 - [Overview.tsx](apps/web/src/screens/Overview.tsx) assembles the consumer home from counted wealth, recorded cash flow and real snapshots; [homeInsights.ts](apps/web/src/homeInsights.ts) derives one next action with no persisted workflow state. Masked home unmounts financial content.
 - [FirstValue.tsx](apps/web/src/screens/FirstValue.tsx) is the focused onboarding screen and read-only state-aware Welcome; [firstRun.ts](apps/web/src/firstRun.ts) checks workspace emptiness and saves confirmed starting balances and optional monthly budget totals atomically.
 - [AppUpdate.tsx](apps/web/src/components/AppUpdate.tsx) offers to apply a waiting worker.

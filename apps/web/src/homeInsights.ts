@@ -2,7 +2,7 @@ import type { Paise } from "@wealth/domain";
 import type { cashFlowMonth } from "@wealth/engine";
 
 type Month=ReturnType<typeof cashFlowMonth>;
-type Next={target:"registry"|"monthly_budget"|"financial_planning"|"update_balances"|"explore";label:string;description:string};
+type Next={target:"registry"|"monthly_budget"|"financial_planning"|"actual_transactions"|"update_balances"|"explore";label:string;description:string};
 type Input={profile:boolean;incomplete:boolean;stale:boolean;cashStale:boolean;staleLinked?:boolean;cash:Paise|null;debt:Paise;plan:Month|null;planError:boolean;monthly:Month|null;monthlyError:boolean;flowsLoaded:boolean};
 
 /** Read-only presentation over canonical wealth lines and existing monthly aggregates.
@@ -33,7 +33,7 @@ export function homeInsights(i:Input) {
   else if(i.cash===null)next={target:"registry",label:"Review records",description:"Record or review cash and bank savings marked liquid to understand spending coverage."};
   else if(!i.flowsLoaded)next={target:"financial_planning",label:"View income & spending",description:"Opening your monthly records…"};
   else if(coverage===null)next={target:"monthly_budget",label:"Review monthly budget",description:i.planError?"Check the entries in your monthly budget.":i.debt>0&&has(i.plan,"expense")&&!has(i.plan,"debt_payment")?"Add planned loan payments as Debt payment in Monthly budget, if applicable.":"Add recurring spending to estimate how long your cash could last."};
-  else if(i.monthlyError)next={target:"financial_planning",label:"Review income & spending",description:"Review the recorded transactions that could not be calculated."};
+  else if(i.monthlyError)next={target:"actual_transactions",label:"Review income & spending",description:"Review the recorded transactions that could not be calculated."};
   else next={target:"explore",label:"Explore a decision",description:"Explore a deposit, home or retirement question with editable assumptions."};
   return {coverage,coverageReason,operating,next};
 }

@@ -20,7 +20,7 @@ const value=(n:Paise|null|undefined)=>n==null?<Text size="xs" c="dimmed">—</Te
 const cellId=(month:string,key:string)=>month+"|"+key;
 const sum=(values:number[])=>paise(Number(values.reduce((a,b)=>a+BigInt(b),0n)));
 function priorMonth(month:string){const d=new Date(month+"-01T00:00:00Z");d.setUTCMonth(d.getUTCMonth()-1);return d.toISOString().slice(0,7);}
-export function MonthlyBook({confirmLeave,onRecords,onFlows,onSave}:{confirmLeave:MutableRefObject<(() => boolean)|null>;onRecords:()=>void;onFlows:()=>void;onSave?:(edits:readonly CellEdit[])=>void}){
+export function MonthlyBook({confirmLeave,onRecords,onFlows,onSave}:{confirmLeave:MutableRefObject<(() => boolean)|null>;onRecords:()=>void;onFlows:(month:string)=>void;onSave?:(edits:readonly CellEdit[])=>void}){
  const [generation,setGeneration]=useState(0);
  const [committed,setCommitted]=useState<MonthlyData|null>(null);
  const live=useLiveQuery(async()=>({generation,data:await readMonthlyBook()}),[generation]);
@@ -219,7 +219,7 @@ export function MonthlyBook({confirmLeave,onRecords,onFlows,onSave}:{confirmLeav
  {(drafts.length>0||activeCell||canUndo)&&<Group justify="space-between" className="sheet-save"><Text size="sm" fw={600}>{drafts.length} unsaved cells{activeCell?" · editing":""}</Text><Group gap="xs"><Button variant="subtle" onClick={undo} disabled={!canUndo||busy||review||activeCell}>Undo last draft change</Button><Button variant="subtle" onClick={discard} disabled={busy}>Discard</Button><Button data-sheet-flush onClick={()=>{if(grid.current?.flush()!==false)setReview(true);}} disabled={busy||(!drafts.length&&!activeCell)}>Review & save</Button></Group></Group>}
  </Stack></Paper>
  <SheetTrends rows={originalRows} fields={fields.map(key=>({key,label:label(key)}))} onMonth={jumpMonth}/>
- {!selected&&<Group align="end"><TextInput type="month" label="Add a past month" max={priorMonth(currentMonth)} value={entryMonth} onChange={e=>setEntryMonth(e.currentTarget.value)}/><Button variant="default" disabled={!validPastMonth(entryMonth)} onClick={()=>{setAddedMonths(x=>[...new Set([...x,entryMonth])]);setCopyFrom(months.find(m=>m<entryMonth)??null);setCopyTo(entryMonth);setCopyOverwrite(false);setExcludedCopyKeys([]);setCopyOpen(months.some(m=>m<entryMonth));setEntryMonth("");}}>Add month</Button><Button variant="light" loading={busy} disabled={!!drafts.length||activeCell||!liveScope.accounts.length||history.some(s=>s.date===today())} onClick={()=>void capture()}>{history.some(s=>s.date===today())?"Today's snapshot saved":"Capture today's balances"}</Button><Button variant="subtle" onClick={onFlows}>Detailed income & expenses</Button></Group>}
+ {!selected&&<Group align="end"><TextInput type="month" label="Add a past month" max={priorMonth(currentMonth)} value={entryMonth} onChange={e=>setEntryMonth(e.currentTarget.value)}/><Button variant="default" disabled={!validPastMonth(entryMonth)} onClick={()=>{setAddedMonths(x=>[...new Set([...x,entryMonth])]);setCopyFrom(months.find(m=>m<entryMonth)??null);setCopyTo(entryMonth);setCopyOverwrite(false);setExcludedCopyKeys([]);setCopyOpen(months.some(m=>m<entryMonth));setEntryMonth("");}}>Add month</Button><Button variant="light" loading={busy} disabled={!!drafts.length||activeCell||!liveScope.accounts.length||history.some(s=>s.date===today())} onClick={()=>void capture()}>{history.some(s=>s.date===today())?"Today's snapshot saved":"Capture today's balances"}</Button><Button variant="subtle" onClick={()=>onFlows(currentMonth)}>Detailed income & expenses</Button></Group>}
  {copyOpen&&<Modal opened onClose={()=>setCopyOpen(false)} title="Reuse monthly balances"><Stack>
  <Text size="sm" c="dimmed">Copy known balances from any visible month. Only editable asset and loan cells in this view are eligible. Existing drafts are protected; income, expenses and calculated totals are excluded. Copying creates drafts, not transactions.</Text>
  <Select label="Copy from" data={months.map(m=>({value:m,label:m}))} value={copyFrom} onChange={v=>{setCopyFrom(v);if(v===copyTo)setCopyTo(null);setExcludedCopyKeys([]);}}/>
@@ -240,7 +240,7 @@ export function MonthlyBook({confirmLeave,onRecords,onFlows,onSave}:{confirmLeav
  {editing&&<MonthEditor {...editing} onClose={()=>setEditing(null)} onSaved={count=>{setEditing(null);setMessage(count+" records updated.");}} onFlows={onFlows} onDirtyChange={setFormDirty} onBusyChange={setFormBusy}/>}
  </Stack>;
 }
-function MonthEditor({baseline,month,date,onClose,onSaved,onFlows,onDirtyChange,onBusyChange}:{baseline:MonthlyData;month:string;date:string;onClose:()=>void;onSaved:(n:number)=>void;onFlows:()=>void;onDirtyChange:(dirty:boolean)=>void;onBusyChange:(busy:boolean)=>void}){
+function MonthEditor({baseline,month,date,onClose,onSaved,onFlows,onDirtyChange,onBusyChange}:{baseline:MonthlyData;month:string;date:string;onClose:()=>void;onSaved:(n:number)=>void;onFlows:(month:string)=>void;onDirtyChange:(dirty:boolean)=>void;onBusyChange:(busy:boolean)=>void}){
  const [draft,setDraft]=useState<Record<string,string>>({}),[flow,setFlow]=useState<Partial<Record<MonthlyKind,string>>>({}),[review,setReview]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const saving=useRef(false);
  const current=month===date.slice(0,7),rows=current?baseline.balances:[],flows=monthFlows(baseline.flows,month,date);
@@ -267,7 +267,7 @@ function MonthEditor({baseline,month,date,onClose,onSaved,onFlows,onDirtyChange,
   {!review&&<Button variant="light" disabled={expenseParts.length>=20} onClick={()=>setExpenseParts(old=>[...old,{category:"",raw:""}])}>Add expense category</Button>}
   {review&&expenseParts.length>0&&<Text size="sm">Save these category records instead of the existing monthly total.</Text>}</>}
   </Stack></details>
-  <Button variant="subtle" disabled={busy} onClick={onFlows}>Open detailed income & expenses</Button>
+  <Button variant="subtle" disabled={busy} onClick={()=>onFlows(month)}>Open detailed income & expenses</Button>
   {review?<><Button loading={busy} onClick={()=>void save()}>Confirm and save</Button><Button variant="subtle" disabled={busy} onClick={()=>setReview(false)}>Edit amounts</Button></>:<Button disabled={!dirty} onClick={preview}>Review changes</Button>}
   <Button variant="subtle" disabled={busy} onClick={close}>Cancel</Button>
  </Stack></Modal>;

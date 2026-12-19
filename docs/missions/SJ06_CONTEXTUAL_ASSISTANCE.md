@@ -10,6 +10,8 @@ Status: **Implemented and locally verified — owner review pending** (2026-12-1
 
 - G3–G4: One responsive register, moved above charts; existing edit/archive/restore authority unchanged, explicit archive confirmation and status feedback, recurring end-date explanation and precise Home Debt payment guidance. Normal synthetic cases exercised at 360/390/1440px, edit/reload/cancel/archive/restore, end date across months, and loan coverage. Final frozen install, typecheck, lint, docs check, 179 unit/integration and 54/54 production Chromium passed. Initial run had a wrong test selector and two unrelated timeouts while builds overlapped; corrected selector, isolated fresh build, all passed. No new data or financial engine contracts. Physical device and owner-specific repayment state remain unverified.
 
+- G5 correction (owner review): Home budget opened saved items, generic menu showed none because navigation forcibly selected Actual and the screen owned another mode state. Single workspace-owned view/month; generic route preserves selection, fresh entry derives meaningful default from saved data, explicit Home/Monthly Wealth Book intents select relevant view/month. No persisted workflow state or backup change. Regression tests exercise both entry paths, deliberate switches, reload and actual/budget separation.
+
 ## Record management audit — source observations, not a blanket implementation mandate
 
 | Area | Observed path/control or gap |

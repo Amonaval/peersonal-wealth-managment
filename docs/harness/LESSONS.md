@@ -13,6 +13,7 @@ once, link the owning rule, and retire duplicates.
 | Founder: technical sophistication obscures actual usefulness | [Product harness](PRODUCT_HARNESS.md): first answer, one task, explainable result; observe novices |
 | Swadhan source review: monthly amounts entered in quick setup are preview-only | End-to-end continuity acceptance: explicit save/skip, direct next action, reload, no double count |
 | Swadhan prior review: generic budget route, dense planner/long mobile Home | Task-first routing, minimal visible content, progressive depth; test independently before redesign |
+| SJ06 founder observed Home budget showed records, but menu forced Actual and hid them; prior test encoded the discrepancy | A destination owns one view context. Test every normal entry (menu, Home, related tools), return, explicit selection and reload with saved records; do not treat a path-specific workaround as closure. |
 | Swadhan WOW01: 44/45 browser cases, drawer timeout, later merged main CI green | Reproduce real interaction; preserve assertions and rerun, never hide failures. See [review](../reviews/CONSUMER_MILESTONE_REVIEW.md) |
 | Founder: documentation repetitions obscure the latest decision | Single owner per fact, history labelled, active roadmap holds next action; don't add documents by default |
 | Common delivery risk: green checks confused with product-market fit | Separate engineering evidence from unaided comprehension, usefulness and repeat use |

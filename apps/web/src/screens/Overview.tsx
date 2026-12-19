@@ -13,7 +13,7 @@ import { AllocationExplorer } from "../components/AllocationExplorer";
 import { QuickBalancesButton } from "../components/QuickBalances";
 import { WealthProvenance } from "../components/WealthProvenance";
 
-type Target = "registry"|"backup"|"history"|"portfolio"|"financial_planning"|"monthly_budget"|"explore"|"monthly_book";
+type Target = "registry"|"backup"|"history"|"portfolio"|"financial_planning"|"actual_transactions"|"monthly_budget"|"explore"|"monthly_book";
 type Props = {onNavigate:(tab:Target)=>void;onStart?:()=>void;onOwnershipChange?:(profileId:string)=>void};
 
 export function Overview(props:Props) {
@@ -145,9 +145,9 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
         {stat("Spending, tax & loan payments",monthlyOutgo)}
         {stat(monthly.mode==="actual"?"Recorded cash movement":"Planned cash movement",movementKnown?monthly.cashSurplus:null,!movementKnown?"Record income and outgo to compare them.":startingPlan?"Only entered amounts; missing tax or other outgo may affect this estimate.":"Includes recorded investing and withdrawals; missing entries may affect this amount.")}
       </SimpleGrid>
-      <Button variant="subtle" mt="sm" onClick={()=>onNavigate(monthly.mode==="monthly_plan"?"monthly_budget":"financial_planning")}>View income and spending</Button>
+      <Button variant="subtle" mt="sm" onClick={()=>onNavigate(monthly.mode==="monthly_plan"?"monthly_budget":"actual_transactions")}>View income and spending</Button>
     </Paper>}
-    {monthlyError&&<Alert color="orange">Monthly amounts could not be calculated. <Button variant="subtle" onClick={()=>onNavigate(planError?"monthly_budget":"financial_planning")}>Review entries</Button></Alert>}
+    {monthlyError&&<Alert color="orange">Monthly amounts could not be calculated. <Button variant="subtle" onClick={()=>onNavigate(planError?"monthly_budget":"actual_transactions")}>Review entries</Button></Alert>}
     {n.allocation.length>0&&<AllocationExplorer key={selected} data={data} result={n}/>}
     {anyKnown&&<Paper withBorder p="lg" radius="lg">
       <Title order={3} size="h4">Your wealth journey</Title>

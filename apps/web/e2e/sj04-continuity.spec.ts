@@ -27,9 +27,11 @@ test("SJ04 reviews and retains a split recurring plan, prevents overlap, and rou
  await page.reload();
  await expect(page.getByTestId("insight-coverage")).toHaveText("1.4 months");
  await navigate(page,"Financial planning");
+ await expect(page.getByRole("textbox",{name:"View",exact:true})).toHaveValue("Monthly budget");
+ await expect(page.getByRole("cell",{name:"Take-home income",exact:true})).toHaveCount(1);
+ await choose(page,"View","Actual transactions");
  await expect(page.getByRole("cell",{name:"Take-home income",exact:true})).toHaveCount(0);
  await choose(page,"View","Monthly budget");
- await expect(page.getByRole("cell",{name:"Take-home income",exact:true})).toHaveCount(1);
  const expense=page.getByRole("row").filter({has:page.getByRole("cell",{name:"Living expenses (excluding EMIs)",exact:true})});
  await expect(expense).toContainText("₹30,000");
  await page.getByRole("button",{name:"Add budget item"}).click();

@@ -1,5 +1,6 @@
 import { navigate } from "./navigation";
 import { expect,test } from "@playwright/test";
+import { choose } from "./family-fixture";
 test("scenario control preference persists and cash flow records stay out of net worth",async({page})=>{
  await page.goto("/");
  await page.getByRole("button",{name:"Skip for now",exact:true}).click();
@@ -27,4 +28,10 @@ test("scenario control preference persists and cash flow records stay out of net
  await expect(page.getByTestId("net-worth")).toHaveText(before??"");
  await expect(page.getByRole("heading",{name:"Money this month"})).toBeVisible();
  await expect(page.getByText("Recorded cash movement",{exact:true})).toBeVisible();
+ await navigate(page,"Financial planning");
+ await choose(page,"View","Monthly budget");
+ await navigate(page,"Overview");
+ await page.getByRole("button",{name:"View income and spending"}).click();
+ await expect(page.getByRole("textbox",{name:"View",exact:true})).toHaveValue("Actual transactions");
+ await expect(page.getByRole("cell",{name:"Synthetic salary",exact:true})).toBeVisible();
 });

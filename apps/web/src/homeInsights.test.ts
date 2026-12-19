@@ -46,7 +46,7 @@ describe("Home insight presentation gates",()=>{
     expect(homeInsights({...base,profile:true,stale:true}).next.target).toBe("registry");
     expect(homeInsights({...base,cash:null}).next.target).toBe("registry");
     expect(homeInsights({...base,planError:true}).next.target).toBe("monthly_budget");
-    expect(homeInsights({...base,monthlyError:true}).next.target).toBe("financial_planning");
+    expect(homeInsights({...base,monthlyError:true}).next.target).toBe("actual_transactions");
     expect(homeInsights({...base,flowsLoaded:false}).next.target).toBe("financial_planning");
   });
 });

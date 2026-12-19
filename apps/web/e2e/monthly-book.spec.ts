@@ -92,4 +92,9 @@ test("monthly review adds an asset in place and reconciles category expenses",as
  await expect(dialog.getByText("Food",{exact:true})).toBeVisible();
  await expect(dialog.getByText("Travel",{exact:true})).toBeVisible();
  await expect(dialog.getByText("Cancelled synthetic loan",{exact:true})).toHaveCount(0);
+ const month=(await dialog.getByRole("heading",{name:/^Update \d{4}-\d{2}$/}).textContent())?.replace("Update ","");
+ await dialog.getByRole("button",{name:"Open detailed income & expenses"}).click();
+ await expect(page.getByRole("textbox",{name:"View",exact:true})).toHaveValue("Actual transactions");
+ await expect(page.getByLabel("Reporting month")).toHaveValue(month!);
+ await expect(page.getByRole("row").filter({hasText:"Food"})).toBeVisible();
 });
