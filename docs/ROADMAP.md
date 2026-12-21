@@ -1,10 +1,10 @@
 # Roadmap — active index
 
-**Mode: DISCOVERY.** SJ09 implemented, owner manual review deferred (2026-12-19).
+**Mode: REVIEW.** SJ10 implemented and automated verification recorded (2026-12-21); owner review pending.
 [DISC01 — current journeys](missions/DISC01_CURRENT_JOURNEYS.md): observation record complete with source, prior CI and actual screenshot evidence; no fresh runtime or user study.
 [DISC02 — founder input and candidate ideas](missions/DISC02_USER_VALIDATION.md) recorded; independent validation remains open (n=0).
 [DISC03](missions/DISC03_MINIMAL_DESIGN.md) and [DISC04](missions/DISC04_MISSION_SELECTION.md) design recommendation recorded (founder-informed, not validated).
-Active: **[SJ10 — investment account/instrument maintenance discovery](missions/SJ10_INVESTMENT_METADATA_LIFECYCLE.md)**. [SJ09](missions/SJ09_PROFILE_LIFECYCLE.md) and RE01 implemented, manual reviews deferred by owner. Owner chose investment maintenance as the next priority; scope and safety review first, named G1–G2 approval before code. RE02 model-depth candidates and SJ08 remain conditional. SJ07 covered by SJ03/SJ06. Independent study remains open.
+Active: **[SJ10 — investment account/instrument maintenance](missions/SJ10_INVESTMENT_METADATA_LIFECYCLE.md)**. [SJ09](missions/SJ09_PROFILE_LIFECYCLE.md) and RE01 implemented, manual reviews deferred by owner. Owner approved the proposed G1–G2 investment-maintenance contract on December 21. RE02 model-depth candidates and SJ08 remain conditional. SJ07 covered by SJ03/SJ06. Independent study remains open.
 Read [product harness](harness/PRODUCT_HARNESS.md), [delivery harness](harness/DELIVERY_HARNESS.md)
 and only the selected mission brief. Read [status](PROJECT_STATUS.md) for baseline
 and checks. All other links are conditional, not a reading list or authorization.
@@ -34,7 +34,7 @@ skip any candidate whose outcome is already delivered.
 | [SJ07](missions/SJ07_NEXT_ACTION.md) | Covered by SJ03/SJ06; no standalone implementation unless new observed friction |
 | [SJ08](missions/SJ08_GUIDED_MONTHLY_REVIEW.md) | Effortless meaningful monthly review |
 | [SJ09](missions/SJ09_PROFILE_LIFECYCLE.md) | Safe profile correction and archive/restore; implemented, owner review deferred |
-| [SJ10](missions/SJ10_INVESTMENT_METADATA_LIFECYCLE.md) | Safe investment metadata correction and unused-record archive/restore; proposed, pending scope approval |
+| [SJ10](missions/SJ10_INVESTMENT_METADATA_LIFECYCLE.md) | Safe investment metadata correction and unused-record archive/restore; implemented, owner review pending |
 | [RE01](missions/RE01_PROPERTY_DECISION_EXPERIENCE.md) | Real-estate decision journey; implemented, owner review deferred |
 | [GROW02A](missions/GROW02A_QUESTION_LED_DECISIONS.md) | Question-led existing decision tools |
 

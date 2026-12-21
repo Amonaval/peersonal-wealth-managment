@@ -19,6 +19,32 @@ for a manual backup transfer exercise in separate browser profiles.
 6. Backup & export: download JSON or a complete Excel workbook regularly. Review the restore preview before replacing local records. Keep backup files private.
 7. Hide balances for casual screen viewing; this is not encryption or access control.
 
+## SJ10 — Correct or safely archive investments
+
+Open **My Money → Investments**. In Investment accounts or Instruments,
+select **Edit** next to the record. Account name/provider and instrument
+display name can be corrected without changing IDs, balances or history.
+For unused records, owner/account type and symbol/ISIN/instrument type can
+also be corrected. A registered ISIN is the instrument key if provided;
+the same key cannot be reused even when archived.
+
+If any transaction, price, statement or wealth link refers to the record,
+including historical/voided/archived references and transfer destinations,
+identity fields are locked and archive is refused. This also applies to
+closed or zero-unit positions. Do not use a name change to substitute a
+different investment. Existing transaction correction remains separate.
+
+Select **Archive → Confirm** for an unused record, or Cancel. Use **Show
+archived accounts/instruments → Restore** to reinstate the original ID.
+Archived records are excluded from active selections. Complete JSON/Excel
+backups preserve them. A stale edit or import review must be reopened.
+
+Verify in the synthetic Rao family: rename Arjun demat and Demo equity,
+confirm their position quantities, remaining cost and linked household
+net worth are unchanged, then try archive (blocked). Add an unused
+account and instrument, edit their identity, archive and reload; check
+both ledger and portfolio selectors, then restore. See [SJ10](missions/SJ10_INVESTMENT_METADATA_LIFECYCLE.md).
+
 ## SJ09 — Correct or safely archive a household profile
 
 Open **More → Family and ownership (Ownership)**. Choose **Edit** beside a

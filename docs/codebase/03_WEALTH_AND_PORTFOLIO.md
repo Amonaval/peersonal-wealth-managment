@@ -40,3 +40,15 @@ selects counted cash/bank lines marked liquid for planned-outgo coverage;
 no actual-to-budget substitution or household-to-profile mixing. Missing,
 stale and incomplete inputs can withhold the ratio. Home masking unmounts
 all insights; no data writes or new financial authority.
+
+
+## Investment metadata lifecycle (SJ10)
+[Investment metadata workflows](../../packages/data/src/investment-metadata.ts)
+reuse stable IDs and reviewed Repo transactions. A shared reference projection
+reads all event, price, statement and link rows (including archived records and
+transfer destinations); the editor and transaction use the same rule. Used
+account owner/type and instrument key/ISIN/type are locked; only display fields
+may change. Unused records may be archived/restored; unique keys remain
+reserved. Recheck selected records in event/import, price and statement write
+transactions; link workflow already reviews the full projection. No change to
+replay, wealth formulas, storage schema or backup envelope.

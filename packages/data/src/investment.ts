@@ -1,5 +1,6 @@
 import { Repo, newId, systemClock, type NewRecord, type Clock } from "./repo";
 import type { WealthDb } from "./db";
+import { accountFields } from "./investment-metadata";
 import { requireActiveProfile } from "./profiles";
 import type { InvestmentAccount, InvestmentEvent } from "@wealth/domain";
 
@@ -10,7 +11,7 @@ export function investmentRepos(db:WealthDb,clock:Clock=systemClock){
 export async function createInvestmentAccount(db: WealthDb, draft: NewRecord<InvestmentAccount>, clock: Clock = systemClock) {
   return db.transaction("rw", [db.profiles, db.investmentAccounts], async () => {
     await requireActiveProfile(db, draft.profileId);
-    return investmentRepos(db, clock).accounts.create(draft);
+    return investmentRepos(db, clock).accounts.create({...draft,...accountFields(draft)});
   });
 }
 export type EventDraft = NewRecord<InvestmentEvent>;

@@ -4,3 +4,4 @@ export * from "./repos";
 export * from "./storage";
 export * from "./investment";
 export * from "./profiles";
+export * from "./investment-metadata";
