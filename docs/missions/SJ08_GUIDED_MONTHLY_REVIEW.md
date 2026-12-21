@@ -1,20 +1,11 @@
 # SJ08 — Useful repeat review
 
-Status: Candidate after discovery; owner must select and approve G0–G2. Read [roadmap](../ROADMAP.md) and
-[delivery gates](../harness/DELIVERY_HARNESS.md) . This is a planning brief, not implementation
-authorization.
+Status: **G0–G4 completed with recorded verification limitations; G5 owner review pending (December 21, 2026)**. [Roadmap](../ROADMAP.md) · [delivery gates](../harness/DELIVERY_HARNESS.md).
 
-## User job
-Return, update only needed figures, and understand what changed. Reuse [D01](D01_MONTHLY_WEALTH_BOOK.md)
-, [D01E](D01E_UX05_MONTHLY_REVIEW.md) and [depth evidence](../CONSUMER_DEPTH_ROADMAP.md) .
-## Candidate slice
-Guide one normal monthly flow: review known/stale balances, edit changed ones, record actual monthly
-totals only if known, review explicit save and see comparable prior/current values. Use existing quick
-editor, drafts and confirmation; no silent carry-forward, immutable historical evidence preserved. Show
-change, recorded contributions or unknown residual only when evidenced; no return attribution from
-balance change.
-## Acceptance hypothesis
-Update two balances within 3m target incl. review, cancel leaves unchanged, save/reload/backup roundtrip
-verify. Prior record ₹1.2L vs comparable ₹1.3L = ₹10k change, not automatically investment gain;
-missing/noncomparable flagged. Track voluntary 30–45d follow-up separately from setup/usage. No new
-register, notifications, gamification, accounting model or mandatory review.
+- Job: returning household wants to change only known amounts and understand what changed in about three minutes. Founder approved the illustrated direct review and comparison; independent participant evidence n=0.
+- Source observation at 728d2fe: Home links to the existing sheet or quick balance editor; sheet has an Update this month modal with all assets, optional actual flows, atomic save, and a comparable-change row. User must locate the sheet and editor and review rows even when unchanged. This is source-observed friction, not observed participant time.
+- G1 choice: do nothing preserves existing manual path; reuse and streamline it (chosen); new dashboard/register would duplicate data and review. Home → Review my month opens the same Monthly Wealth Book editor; direct menu → Update this month remains equivalent. Show balance inputs first, searchable for longer lists, actual income/expenses on demand, existing dated-confirmation tools. Compact reviewed changes only; include old/new exact values, zero/unknown and category replacement. Cancel leaves unchanged; error preserves draft.
+- Result in existing book: previous consecutive reported month, current live recorded net worth, and comparable difference using the exact existing sheet projection; when no comparable coverage, say unavailable. Sheet drafts are explicitly labelled as unsaved preview so editing does not move the sheet. Optional explicit capture keeps a dated history for a future review; no automatic snapshot or carry-forward. No change attribution, investment-return claims, category projections, new record authority, schema, dependency, reminder, score or mandatory review.
+- G2 synthetic acceptance: ₹1.2L previous/current and two updates (+₹10k and +₹20k) → live ₹1.5L and ₹30k comparable change; unchanged loan and absent monthly flows not written. Cancel first attempt, save offline, capture explicitly, reload, restore backup and compare re-export. Missing prior, masked, individual, narrow viewport, invalid/detailed flows and existing sheet paths retained.
+- Same MonthlyBook/MonthEditor, existing preparation and saveMonthlyBook transaction, existing comparableChange projection, Mantine controls, navigation alias only; no engine/data/IO changes. Revert the three web changes to remove the presentation without data conversion. User approval: “Implement” after SJ08 recommendation and illustrated design; medium effort. No future mission implementation or release without approval.
+- Verify pinned install/type/lint/docs/unit/full production browser suite, targeted normal path and screenshots; [status](../PROJECT_STATUS.md) owns actual results, [guide](../USER_GUIDE.md#sj08--review-my-month) owns user steps. 30–45 day voluntary return and 3-minute human completion remain hypotheses.

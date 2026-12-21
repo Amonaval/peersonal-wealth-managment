@@ -15,6 +15,7 @@ test("monthly book updates balances and household totals without duplicate wealt
  await page.getByRole("button",{name:"Update this month"}).click();
  const dialog=page.getByRole("dialog");
  await dialog.getByLabel("New balance for Bank savings").fill("70000");
+ await dialog.getByRole("button",{name:"Income & expenses (optional)"}).click();
  await dialog.getByLabel("Income total (₹)").fill("100000");
  await dialog.getByLabel("Living expenses total (₹)").fill("60000");
  await dialog.getByRole("button",{name:"Add tax and loan payments (optional)"}).click();
@@ -44,6 +45,7 @@ test("monthly review adds an asset in place and reconciles category expenses",as
  await page.getByRole("button",{name:"Open monthly wealth book",exact:true}).click();
  await page.getByRole("button",{name:"Update this month"}).click();
  const dialog=page.getByRole("dialog",{name:/^Update \d{4}-\d{2}$/});
+ await dialog.getByRole("button",{name:"Income & expenses (optional)"}).click();
  await dialog.getByLabel("Living expenses total (₹)").fill("3000");
  await dialog.getByRole("button",{name:"Review changes"}).click();
  await dialog.getByRole("button",{name:"Confirm and save"}).click();
@@ -72,6 +74,7 @@ test("monthly review adds an asset in place and reconciles category expenses",as
  await page.getByRole("button",{name:"Update this month"}).click();
  await expect(dialog.getByLabel("New balance for Review deposit")).toBeVisible();
  await dialog.getByRole("checkbox",{name:"Confirm unchanged Review deposit"}).check();
+ await dialog.getByRole("button",{name:"Income & expenses (optional)"}).click();
  await dialog.getByText("Living expense categories (optional)",{exact:true}).click();
  await dialog.getByRole("button",{name:"Add expense category"}).click();
  await dialog.getByLabel("Expense category 1",{exact:true}).fill("Food");
@@ -87,6 +90,7 @@ test("monthly review adds an asset in place and reconciles category expenses",as
  await page.reload();await page.getByRole("button",{name:"Open monthly wealth book",exact:true}).click();
  await page.getByRole("button",{name:"Update this month"}).click();
  await expect(dialog.getByRole("checkbox",{name:"Confirm unchanged Review deposit"})).toHaveCount(0);
+ await dialog.getByRole("button",{name:"Income & expenses (optional)"}).click();
  await expect(dialog.getByLabel("Living expenses total (₹)")).toBeDisabled();
  await dialog.getByText("Living expense categories (optional)",{exact:true}).click();
  await expect(dialog.getByText("Food",{exact:true})).toBeVisible();

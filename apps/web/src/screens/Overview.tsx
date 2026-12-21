@@ -13,7 +13,7 @@ import { AllocationExplorer } from "../components/AllocationExplorer";
 import { QuickBalancesButton } from "../components/QuickBalances";
 import { WealthProvenance } from "../components/WealthProvenance";
 
-type Target = "registry"|"backup"|"history"|"portfolio"|"financial_planning"|"actual_transactions"|"monthly_budget"|"explore"|"monthly_book";
+type Target = "registry"|"backup"|"history"|"portfolio"|"financial_planning"|"actual_transactions"|"monthly_budget"|"explore"|"monthly_book"|"monthly_review";
 type Props = {onNavigate:(tab:Target)=>void;onStart?:()=>void;onOwnershipChange?:(profileId:string)=>void};
 
 export function Overview(props:Props) {
@@ -118,6 +118,7 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
         </Paper>
         <Group gap="xs" className="home-maintenance">
           {nextTarget!=="update_balances"&&!selected&&hasRecords&&<QuickBalancesButton variant="subtle"/>}
+          {!selected&&hasRecords&&<Button variant="light" onClick={()=>onNavigate("monthly_review")} leftSection={<CalendarRange size={16}/>}>Review my month</Button>}
           {anyKnown&&<Button variant="subtle" onClick={()=>onNavigate("monthly_book")}>Open monthly wealth book</Button>}
           {nextTarget!=="registry"&&nextTarget!=="update_balances"&&<Button variant="subtle" onClick={()=>onNavigate("registry")}>Review records</Button>}
         </Group>

@@ -19,6 +19,27 @@ for a manual backup transfer exercise in separate browser profiles.
 6. Backup & export: download JSON or a complete Excel workbook regularly. Review the restore preview before replacing local records. Keep backup files private.
 7. Hide balances for casual screen viewing; this is not encryption or access control.
 
+## SJ08 — Review my month
+
+From household Home, choose **Review my month** to open the current review directly,
+or **My Money → Monthly Wealth Book → Update this month**. Change only known
+balances; existing dated balances are shown, and you can search longer lists.
+Confirm an unchanged older amount only if you reviewed it today. Blank leaves a
+record unchanged; zero explicitly records zero.
+
+Choose **Income & expenses (optional)** if you know actual amounts.
+Do not enter budget estimates as actuals; detailed records stay protected.
+Choose **Review changes** to see only changed or explicitly confirmed balances
+and actuals, then **Confirm and save**, **Edit amounts** or **Cancel**.
+
+The existing book shows the previous consecutive month, current recorded net
+worth and a comparable change when coverage permits; unavailable is not zero.
+Change is not investment return. Choose **Capture today's balances** if you
+want a dated record; saving changes alone does not create a snapshot.
+Try in a synthetic workspace: compare ₹1.2L with ₹1.5L after two increases,
+cancel one draft first, reload after saving and confirm both values persist.
+See [SJ08](missions/SJ08_GUIDED_MONTHLY_REVIEW.md).
+
 ## SJ10 — Correct or safely archive investments
 
 Open **My Money → Investments**. In Investment accounts or Instruments,
