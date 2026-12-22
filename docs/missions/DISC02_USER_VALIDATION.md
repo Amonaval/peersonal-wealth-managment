@@ -1,8 +1,6 @@
 # DISC02 — Observe real needs
 
-Status: Discovery only. Read [roadmap](../ROADMAP.md) and
-[delivery gates](../harness/DELIVERY_HARNESS.md) . This is a planning brief, not implementation
-authorization.
+Status: **Discovery preparation complete; independent validation parked (n=0)** — December 22, 2026. [Roadmap](../ROADMAP.md) · [delivery gates](../harness/DELIVERY_HARNESS.md) · [ready-to-run study](../BETA_REVIEW.md#disc02--short-uncoached-study). No runtime implementation or participant validation is implied.
 
 ## Outcome
 Validate the initial audience and retention problem rather than ask users for a feature wishlist.
@@ -46,3 +44,40 @@ ONE primary problem for DISC03.
 Propose one coherent DISC03 comparison: existing entry vs reversible, trusted, state-aware entry (SJ01 candidate, with navigation and privacy as acceptance elements). This is the smallest bundle directly supported by current founder feedback; compare do-nothing, simple link/copy changes, and adaptive welcome before recommending any runtime contract. Monthly setup continuity (SJ04), direct task routing/Home (SJ03/SJ07), contextual help/questions (SJ06/GROW02A) stay separate candidates and should follow evidence rather than ID order.
 
 No additional founder questionnaire is needed for desk ideation. To proceed to the design checkpoint without an independent cohort, explicitly label it founder-informed design hypothesis, keep DISC02 independent evidence open and obtain owner approval of the scoped contract before coding. Real-user testing remains a release/discovery obligation; no invented completion times or acceptance rates. No architecture, runtime, dependencies, migrations or deployment changes.
+
+
+## December 22 strategic reconciliation — desk evidence, not user validation
+
+Baseline: GitHub `Amonaval/peersonal-wealth-managment`, `swadhan-guided-journey`, `b20c095000568f4910d38485b73a17fd9f0ef2cd`. The owner cannot arrange independent participants now and explicitly requested completing preparation while leaving validation pending. The earlier founder-mediated property usability report is one indirect observation, not an independent timed participant session. Founder review of RE01/SJ09/SJ10 is acceptance evidence, not market fit. SJ08 is implemented (59/59 browser suite, final wording-only correction 4/4 targeted); owner acceptance remains pending. No fresh runtime or human study executed for this discovery.
+
+**Observed in current source/records:** Home has recorded cash-and-bank spending coverage; Protection already has a reserve/coverage scenario; liquidity is liquid/semi-liquid/illiquid, not a day-level availability promise. The monthly book and guarded balance updates exist. CSV/XLSX investment event import and JSON/Excel/encrypted backups exist; a dedicated CAS adapter is not evidenced. Asset records do not have structured nominee or maturity fields; policy expiry exists but is not necessarily a premium due date. Reference-data governance says statutory seeds are unverified. Vercel config restricts script connections to same origin, not proof of zero requests or encryption of live browser storage. Prior full runs had timing/locator failures; SJ08's full run was green before its wording-only fix, not an independent release CI pass. Canonical source is GitHub; reconstructed scratch trees are not independent history.
+
+**Strategic hypothesis:** private household financial organization and preparedness may be more compelling than a generic tracker. Test “Know what your family owns, owes and can access — privately” against the current positioning, not as a marketing claim. Keep Understand → Maintain → Decide, four navigation groups, optional learning and no forced engagement. No assertion of uniqueness, demand, retention or revenue. Test everyday value before showing concepts.
+
+### Candidate map (conditional, not a sequence of approved work)
+
+| Idea | Existing home / smallest useful experiment | Boundary |
+| --- | --- | --- |
+| Runway and time-to-cash; temporary financial access disruption | [FIN03](FIN03_RESILIENCE_AND_PROTECTION.md): reuse cash coverage and reserve planner; user-confirm accessible amounts, essential costs and income interruption; illustrative access restrictions on one institution/channel | No automatic seven/thirty-day buckets, guarantees, predictions of collapse, or ranking asset safety; distinguish inaccessible from lost assets, earmarks, unknown and zero |
+| Money calendar / .ics | [ADV02](ADV02_RECOVERY_AND_CONTINUITY.md): privately preview confirmed maturity or policy dates and optional calendar export | Dates must be evidenced; expiry not premium due; statutory deadlines require sourced effective-date rules; calendar sync can disclose event contents, omit amounts/identifiers by default |
+| Family continuity pack and nominee gaps | ADV02: inventory from existing institutions, owners, obligations and policy records; review missing contact/nominee/claim information later | No credentials/PIN/OTP/private keys, full identifiers, claims of legal succession, silent sharing or new fields before scoped approval; distinguish missing nominee from confirmed none |
+| Verifiable privacy | ADV02 / existing backup and release checks: observable offline operation, no financial data sent in tested workflows, manual recovery and masked export | Network counter or CSP alone is not proof; no absolute privacy claim, no live storage encryption claim, no external telemetry |
+| Personal assumptions and raise/savings insights | [FIN01](FIN01_EARNINGS_AND_CASH_FLOW.md), [FIN06](FIN06_RETIREMENT_ENTRY.md): offer comparable actual expenses as explicit retirement scenario inputs | Spending change is not personal inflation; avoid comparing partial periods or net vs gross, require evidence of raises; never overwrite forecasts |
+| Local CAS import | [ADV01](ADV01_DATA_MOVEMENT_AND_IMPORTS.md): assess one CAMS/KFintech or depository statement family from 2–3 consented redacted fixtures; compare manual/Excel route | No statement/password collected in DISC02; parse locally, distinguish holdings from transaction history, validate date/identity/duplicates, no inferred acquisition cost or portfolio-wide completeness |
+| Bring-your-own-storage | ADV02: first compare manual encrypted export/recover, later desktop directory-picker feasibility | Folder export isn't multi-device sync; review cross-browser support, conflicting backups, atomic replacement, permissions and keys; no cloud mutation |
+| Financial-year close and CA pack | [TAX01](TAX01_REFERENCE_FOUNDATION.md), [TAX02](TAX02_SALARY_TAX.md): preview facts-only export and year-end task | No filing/compliance/tax-result claims until verified rules; no new personal data or automatic transmission to CA |
+| Monthly wealth story | ADV01 / existing monthly book: show only directly evidenced contributions, balance changes and loan changes; unknown residual | No invented market-return decomposition; D02 remains frozen |
+| Cost-to-hold | [FIN02](FIN02_RISK_DIVERSIFICATION.md), FIN03: review dated known interest, premiums and evidenced fund costs separately | A plan name is not evidence of expense ratio; distinguish protection costs, cash-flow totals and fees, no switching advice |
+| Screenshot-to-balances | ADV01: optional later on-device, human-confirmed extraction study from synthetic images | No real screenshots collected, no server OCR, no guessed values, no duplicate asset creation or new dependencies without approval |
+| Family-CFO / multiple workspaces | ADV02: separate relatives' households and recovery; test large-type accessible controls | No cross-household data leakage, profiles are ownership identities not access boundaries; selective reset remains separate design |
+| Pre-commitment note | FIN02: user-authored, optional notes for a decision | No monitoring, trigger based on assumed market prices, automated nudges or investment rules imposed by app |
+| Life timeline | [FIN04](FIN04_GOALS_AND_LIFE_EVENTS.md): compare one household's dated milestones to existing cash-flow/planning paths | No separate planning database or predicted future events; use confirmed assumptions |
+| Local question routing | [GROW02A](GROW02A_QUESTION_LED_DECISIONS.md): test ordinary-language labels and deterministic links to existing tools | No chatbot, LLM, new formula or externally transmitted query; copy records into assumptions only by explicit review |
+
+**Proposed priority, pending evidence:** FIN03 resilience first as a small concept test; ADV01 entry friction research in parallel only when sample statements are available; ADV02 continuity/calendar as separate hypotheses; then FIN02/TAX01 subject to user demand. Reliability and privacy are cross-cutting: record initial vs rerun results, prefer clean canonical-checkout reproducibility at a release boundary, do not relax tests to green. Tax reference work requires sourced, effective-dated facts. Do not load or implement deferred briefs now.
+
+### Completion boundary
+
+- Prepared: owner constraint, current baseline and observed source/record gaps, prioritized hypothesis map, [short study protocol, consent, concept comparisons and feedback sheet](../BETA_REVIEW.md#disc02--short-uncoached-study), decision rules and 30–45 day follow-up plan.
+- Pending: 5–10 actual consented participants, observed results and denominators, ranked repeated barriers, single evidence-backed DISC03 problem and founder selection. Invitations, responses, attempts, completion, timings, comprehension, willingness to pay and follow-up are all unmeasured, not zero performance. No recruitment or follow-up scheduled automatically.
+- When recruitment becomes possible, run the existing build privately with the prepared script; report anonymized observations, separate sample and personal activation, and select one candidate or do nothing. If the owner explicitly wants a design before users are available, require a separate named decision and label it a founder-informed hypothesis; do not close the independent validation gate. No runtime, dependency, architecture, migration, deployment, main merge or public beta authorized.

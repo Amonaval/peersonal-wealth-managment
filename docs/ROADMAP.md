@@ -1,10 +1,10 @@
 # Roadmap — active index
 
-**Mode: REVIEW.** SJ08 implemented and verified (2026-12-21); owner review pending.
+**Mode: DISCOVERY (parked at independent evidence boundary).** DISC02 preparation complete (2026-12-22); no implementation authorized.
 [DISC01 — current journeys](missions/DISC01_CURRENT_JOURNEYS.md): observation record complete with source, prior CI and actual screenshot evidence; no fresh runtime or user study.
-[DISC02 — founder input and candidate ideas](missions/DISC02_USER_VALIDATION.md) recorded; independent validation remains open (n=0).
+[DISC02 — study preparation and strategic hypothesis map](missions/DISC02_USER_VALIDATION.md) complete; independent validation explicitly pending (n=0; owner cannot recruit now).
 [DISC03](missions/DISC03_MINIMAL_DESIGN.md) and [DISC04](missions/DISC04_MISSION_SELECTION.md) design recommendation recorded (founder-informed, not validated).
-Active: **[SJ08 — guided monthly review](missions/SJ08_GUIDED_MONTHLY_REVIEW.md)**. Owner confirmed the RE01/SJ09/SJ10 batch works and approved the illustrated SJ08 bounded review. FIN03/FIN02 and subsequent tax candidates require discovery and owner approval. RE02 remains conditional. SJ07 covered by SJ03/SJ06. Independent study remains open.
+Active: **[DISC02 — independent user validation](missions/DISC02_USER_VALIDATION.md)**; use the [ready-to-run study](BETA_REVIEW.md#disc02--short-uncoached-study) when users are available. Owner confirmed RE01/SJ09/SJ10; SJ08 implemented and awaits owner review. Proposed discovery focus (not build approval): FIN03 accessible-money/resilience, ADV01 local import feasibility when redacted samples are available, ADV02 family continuity and calendar, then FIN02/TAX01 based on evidence. Privacy and repeatable gates are cross-cutting requirements. No new runtime mission without explicit approval; RE02 conditional, SJ07 covered.
 Read [product harness](harness/PRODUCT_HARNESS.md), [delivery harness](harness/DELIVERY_HARNESS.md)
 and only the selected mission brief. Read [status](PROJECT_STATUS.md) for baseline
 and checks. All other links are conditional, not a reading list or authorization.
@@ -13,7 +13,7 @@ and checks. All other links are conditional, not a reading list or authorization
 | Mission | Exit |
 | --- | --- |
 | [DISC01](missions/DISC01_CURRENT_JOURNEYS.md) | Observe current first visit, returning review and decision; record evidence |
-| [DISC02](missions/DISC02_USER_VALIDATION.md) | 5–10 consenting users where available; distinguish observation from hypothesis |
+| [DISC02](missions/DISC02_USER_VALIDATION.md) | Protocol and concept comparison prepared; 5–10 consenting users and actual observation still pending |
 | [DISC03](missions/DISC03_MINIMAL_DESIGN.md) | Compare current experience with one minimal design; no runtime changes |
 | [DISC04](missions/DISC04_MISSION_SELECTION.md) | Owner picks one justified candidate or changes nothing; G0–G2 review |
 [Beta protocol](BETA_REVIEW.md) · [BETA01 early feedback and eventual release](missions/BETA01_EARLY_FEEDBACK_AND_RELEASE.md)
