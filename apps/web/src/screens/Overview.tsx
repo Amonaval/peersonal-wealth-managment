@@ -13,7 +13,7 @@ import { AllocationExplorer } from "../components/AllocationExplorer";
 import { QuickBalancesButton } from "../components/QuickBalances";
 import { WealthProvenance } from "../components/WealthProvenance";
 
-type Target = "registry"|"backup"|"history"|"portfolio"|"financial_planning"|"actual_transactions"|"monthly_budget"|"explore"|"monthly_book"|"monthly_review";
+type Target = "registry"|"backup"|"history"|"portfolio"|"financial_planning"|"actual_transactions"|"monthly_budget"|"explore"|"monthly_book"|"monthly_review"|"resilience";
 type Props = {onNavigate:(tab:Target)=>void;onStart?:()=>void;onOwnershipChange?:(profileId:string)=>void};
 
 export function Overview(props:Props) {
@@ -102,7 +102,7 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
       <Stack gap="xs"><Title order={3} size="h4">Start with what you know</Title>
         <Text size="sm" c="dimmed">A bank balance, an FD or a loan is enough to begin. You can fill in the rest later.</Text>
         <Group><Button onClick={basicAction} rightSection={<ArrowRight size={16}/>}>{onStart?"Quick setup":"Add first balance"}</Button>
-          <Button variant="subtle" onClick={()=>onNavigate("backup")}>Import or restore</Button></Group>
+          <Button variant="subtle" onClick={()=>onNavigate("backup")}>Import or restore</Button><Button variant="subtle" onClick={()=>onNavigate("resilience")}>Explore my financial cushion</Button></Group>
       </Stack>
     </Paper>:<Paper component="section" aria-label="What your money means" withBorder p="md" radius="lg">
       <Stack gap="md">
@@ -131,6 +131,7 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
             {insights.coverage!==null?<><div className="home-stat-value" data-testid="insight-coverage">{insights.coverage>0&&insights.coverage<.1?"Less than 0.1 months":insights.coverage.toLocaleString("en-IN",{minimumFractionDigits:1,maximumFractionDigits:1})+" months"}</div>
               <Text size="sm">Liquid cash & bank: <Money value={coverageCash!}/> · Recorded planned monthly outgo: <Money value={plan!.outgo}/></Text>
               <Text size="xs" c="dimmed">Illustrative coverage at your {plan!.month} budget. Missing expenses, tax, loan payments and earmarked funds may reduce it. Excludes investments and other assets.</Text></>:<Text size="sm" c="dimmed" data-testid="insight-coverage-unavailable">{insights.coverageReason}</Text>}
+            {!selected&&<Button variant="subtle" size="compact-sm" onClick={()=>onNavigate("resilience")}>Explore my financial cushion</Button>}
           </div>
           {insights.operating&&<div className="home-insight"><Text fw={600} size="sm">{insights.operating.mode==="actual"?"Recorded income less outgo":"Planned income less outgo"}</Text>
             <div className="home-stat-value" data-testid="insight-operating"><Money value={insights.operating.value}/></div>

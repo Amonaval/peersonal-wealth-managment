@@ -1,10 +1,10 @@
 # Roadmap — active index
 
-**Mode: DISCOVERY (parked at independent evidence boundary).** DISC02 preparation complete (2026-12-22); no implementation authorized.
+**Mode: REVIEW — FIN03 implementation, browser verification and owner acceptance pending (December 23, 2026).** Independent DISC02 evidence remains parked. No other runtime mission authorized.
 [DISC01 — current journeys](missions/DISC01_CURRENT_JOURNEYS.md): observation record complete with source, prior CI and actual screenshot evidence; no fresh runtime or user study.
 [DISC02 — study preparation and strategic hypothesis map](missions/DISC02_USER_VALIDATION.md) complete; independent validation explicitly pending (n=0; owner cannot recruit now).
 [DISC03](missions/DISC03_MINIMAL_DESIGN.md) and [DISC04](missions/DISC04_MISSION_SELECTION.md) design recommendation recorded (founder-informed, not validated).
-Active: **[DISC02 — independent user validation](missions/DISC02_USER_VALIDATION.md)**; use the [ready-to-run study](BETA_REVIEW.md#disc02--short-uncoached-study) when users are available. Owner confirmed RE01/SJ09/SJ10; SJ08 implemented and awaits owner review. Proposed discovery focus (not build approval): FIN03 accessible-money/resilience, ADV01 local import feasibility when redacted samples are available, ADV02 family continuity and calendar, then FIN02/TAX01 based on evidence. Privacy and repeatable gates are cross-cutting requirements. No new runtime mission without explicit approval; RE02 conditional, SJ07 covered.
+Active: **[FIN03 — income interruption](missions/FIN03_RESILIENCE_AND_PROTECTION.md)**; owner-approved read-only Protection journey implemented; G4 browser/visual checks and G5 owner acceptance pending. [DISC02](missions/DISC02_USER_VALIDATION.md) awaits independent participants ([study](BETA_REVIEW.md#disc02--short-uncoached-study)). SJ08 owner review remains pending. ADV01 import feasibility, ADV02 family continuity/calendar and FIN02/TAX01 stay conditional; no automatic next build.
 Read [product harness](harness/PRODUCT_HARNESS.md), [delivery harness](harness/DELIVERY_HARNESS.md)
 and only the selected mission brief. Read [status](PROJECT_STATUS.md) for baseline
 and checks. All other links are conditional, not a reading list or authorization.
@@ -47,7 +47,7 @@ Understand → Maintain → Decide experience, not new primary navigation groups
 | --- | --- |
 | [FIN01](missions/FIN01_EARNINGS_AND_CASH_FLOW.md) | Earnings, cash flow, expenses and obligations |
 | [FIN02](missions/FIN02_RISK_DIVERSIFICATION.md) | Risk capacity/willingness, reward, concentration and diversification |
-| [FIN03](missions/FIN03_RESILIENCE_AND_PROTECTION.md) | Emergency reserve, health obligations and dependent/term protection |
+| [FIN03](missions/FIN03_RESILIENCE_AND_PROTECTION.md) | Income interruption and emergency reserve (approved slice); health/dependent redesign deferred |
 | [FIN04](missions/FIN04_GOALS_AND_LIFE_EVENTS.md) | Goals, household commitments and major life events |
 | [FIN05](missions/FIN05_CAREER_AND_OTHER_INCOME.md) | Career and additional income scenarios |
 | [FIN06](missions/FIN06_RETIREMENT_ENTRY.md) | Simple entry to existing phased retirement model |

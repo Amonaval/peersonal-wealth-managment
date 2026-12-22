@@ -55,8 +55,16 @@ test("family Explore scenarios use saved property, loan and planning data withou
   await tax.getByRole("button", { name: "Remove", exact: true }).last().click();
   await expect(tax.getByRole("heading", { name: "Estimated tax", exact: true })).toBeVisible();
   await page.getByRole("tab", { name: "Protection", exact: true }).click();
-  await page.getByRole("button", { name: "Copy household debt and planned essential outgo", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "How long can my household manage without income?" })).toBeVisible();
+  await page.getByRole("button", { name: "Use recorded cash & bank as starting amount", exact: true }).click();
+  await page.getByRole("button", { name: "Use recorded essential outgo as starting amount", exact: true }).click();
+  await expect(page.getByLabel("Money I can actually use (₹)",{exact:true})).toHaveValue("3,05,000");
+  await expect(page.getByLabel("Essential monthly spending (₹)",{exact:true})).toHaveValue("42,500");
+  await expect(page.getByTestId("reserve-coverage")).toHaveText("7.2 months");
+  await page.getByRole("button", { name: "Copy household debt", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Independent protection gaps" })).toBeVisible();
+  await navigate(page, "Financial planning");
+  await expect(page.getByRole("tab", {name:"Cash flow"})).toHaveAttribute("aria-selected","true");
 
   await navigate(page, "Home");
   await expect(page.getByTestId("net-worth")).toHaveText("₹1,21,07,131");

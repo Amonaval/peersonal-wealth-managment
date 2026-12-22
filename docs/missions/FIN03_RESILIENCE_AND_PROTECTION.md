@@ -1,26 +1,24 @@
-# FIN03 — Emergency, health and dependent protection
+# FIN03 — Financial resilience: income interruption
+Status: bounded implementation delivered for review, December 23, 2026; browser verification and owner acceptance pending. [Roadmap](../ROADMAP.md) · [delivery](../harness/DELIVERY_HARNESS.md).
 
-Status: Deferred opportunity; evidence and separate approval required. Read [roadmap](../ROADMAP.md) and
-[delivery gates](../harness/DELIVERY_HARNESS.md) . This is a planning brief, not implementation
-authorization.
+## G0–G2 approved contract
+- Job: understand how long the household can manage if income stops, and what an unexpected expense changes. DISC02 is founder-informed; independent evidence remains n=0, not a validation pass.
+- Current path: Home shows cash/bank coverage of planned outgo; My Money → Income & spending → Protection mixes reserve with life/health assumptions. Source inspection confirms canonical valued lines carry liquidity and dates, and the engine has reserve math.
+- Options: do nothing retains useful but disconnected answers; new module duplicates planning; reuse Protection with a focused first card and direct Home entry (chosen). One read-only outcome, no new data entry workflow.
+- Show recorded cash/bank marked liquid separately from other liquid-marked assets, never guarantee availability. Distinguish unknown/zero, partial and older balances; explicitly copy known cash or type amount after excluding earmarked or unavailable funds. User confirms actual usable amount.
+- Show current-month recorded essential spending plus planned debt payments when available; copy explicitly only as a starting estimate, including a warning to account for other required payments/tax. Never use partial actual month as budget.
+- Mobile flow: usable reserves + monthly essential outgo → answer; optional remaining monthly income, unexpected one-off expense and user-selected whole months (0–60). No assumed returns, tax rules, deadlines, probability, universal target or advice. Missing inputs show guidance, zero outgo/no ongoing draw has no finite coverage ratio. Clear draft returns to blank; no records change.
+- Example: ₹1.8 L usable and ₹40k outgo, zero income/extra expense = 4.5 months. ₹20k extra expense, ₹10k remaining monthly income = 5.3 months; six months would require ₹2 L, shortfall ₹20k. Explicit zero reserve vs unknown remains distinct.
+- Preserve existing policy register and independent life/health scenarios, remove duplicate reserve assumptions/result from advanced protection UI. Out of scope: new health/term redesign, dates/calendar, household workspaces, import, new storage, service, deps or migration.
+- Reuse canonical overview and cashFlowMonth, Mantine, Money and existing protection reserve calculation; extract pure shared reserve math and stress extension in planning engine. Explicit app navigation intent uses same financial-planning tab, not new primary page. Masking returns to masked Home; no network and read-only transient inputs, no backup contract change. Rollback atomic commit.
+- Verify pure engine zero/unknown/overflow/stress and UI normal path, copy/clear, masking, no mutation, narrow viewport. Run typecheck, lint, docs check, all units and production Playwright; report real results and stop for owner review, no merge/deploy.
+- Owner explicitly approved bounded slice; further health/dependent protection redesign requires separate scope. Independent study remains pending.
 
-## Trigger
-Users ask how finances withstand a loss of income/expense shock or whether dependents/health commitments
-are covered.
-## Future scenarios
-Accessible reserve vs user-confirmed essential outgo incl. obligations (₹1.8L / ₹40k = 4.5 months under
-assumptions; user chooses period, no universal prescription). Job loss/one-income or major expense stress
-with editable duration, no default forecast. Health: existing cover/renewal/premium, employer vs
-independent scope, dependents/parents, user-specified uncovered amount and medical reserves; no diagnosis
-data. Term: dependents, dependency duration, obligations, education/family expenditure, other expected
-income, relevant earmarked assets and nonoverlapping existing cover; illustrative gap, not a personalized
-recommendation.
-## Slice candidates
-One question per slice (reserve, coverage inventory, dependent gap); reuse
-[M05](M05_FINANCIAL_PLANNING.md) and WOW01 scope checks. Never deduct same reserves twice, confuse sum
-insured with actual payout, promise cover or sell insurance. Explicit user assumptions and missing
-inputs; authoritative sources if policy/statutory facts.
-## Acceptance
-Known vs unknown, zero cover explicitly confirmed, multiple family scopes, reserve stress results
-explainable, scenarios read-only. Health/term product advice and sensitive personal information out of
-scope by default.
+## Deferred opportunities (not approved)
+Health cover renewal/premium, employer vs independent scope, dependents/parents and user-specified uncovered amounts; no diagnosis data. Term dependency duration, obligations, education/family expenditure, other expected income and nonoverlapping applicable cover. No double use of reserves, payout guarantees or insurance product recommendations. Existing register/scenarios remain available. Any statutory/policy facts require authoritative sources.
+
+## Implementation and verification
+- Home direct intent and existing Protection tab share workspace-owned navigation; one read-only resilience component. Explicit draft amounts only; copy cash and essential outgo from existing dated records, no writes. Planned tax shown separately; existing life/health and policy records preserved.
+- Engine test covers 4.5 months, scenario gap, immediate expense shortfall, zero, no ongoing draw, negative/overflow and invalid horizon. Added mobile normal-flow Playwright case and extended synthetic-family copy and direct navigation checks.
+- Verification: Node v24.24.0/pnpm 11.25.0 with existing installed lockfile dependencies (pinned Node 26/pnpm 12.21.0 unavailable; no fresh frozen install). Typecheck, lint, docs check (108 files), synthetic family integrity and production build passed (existing bundle/annotation warnings). Unit/integration first run 190/192 with two encrypted-backup timeouts during parallel gates; serial full 192/192 passed. Playwright discovered 60 cases; production preview suite attempted with one worker and max-failures=1, first case failed at browser launch (missing Chromium executable), 59 not run. Browser install blocked by CDN HTTP 403; no browser assertions or fresh screenshots executed. No independent validation or release claims; browser/visual checks and owner review remain pending.
+- Medium bounded implementation; no dependency/architecture or backup contract changes, no main merge, deployment or CI dispatch. Next: owner check FIN03 and outstanding SJ08, then separate ADV01 or ADV02 discovery/approval if warranted.

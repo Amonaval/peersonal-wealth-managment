@@ -35,3 +35,36 @@ test("scenario control preference persists and cash flow records stay out of net
  await expect(page.getByRole("textbox",{name:"View",exact:true})).toHaveValue("Actual transactions");
  await expect(page.getByRole("cell",{name:"Synthetic salary",exact:true})).toBeVisible();
 });
+
+test("financial cushion opens from Home, models shocks, clears without storing, and hides on mask",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("/");
+ await page.getByRole("button",{name:"Skip for now",exact:true}).click();
+ const before=await page.getByTestId("net-worth").textContent();
+ await page.getByRole("button",{name:"Explore my financial cushion"}).click();
+ await expect(page.getByRole("heading",{name:"How long can my household manage without income?"})).toBeVisible();
+ await expect(page.getByRole("button",{name:"Use recorded cash & bank as starting amount"})).toBeDisabled();
+ const reserve=page.getByLabel("Money I can actually use (₹)",{exact:true});
+ const outgo=page.getByLabel("Essential monthly spending (₹)",{exact:true});
+ await expect(reserve).toHaveValue("");
+ await reserve.fill("180000");await outgo.fill("40000");
+ await expect(page.getByTestId("reserve-coverage")).toHaveText("4.5 months");
+ await page.getByRole("button",{name:"What if some income continues or an extra expense occurs?"}).click();
+ await page.getByLabel("Remaining monthly income (₹)",{exact:true}).fill("10000");
+ await page.getByLabel("One-off unexpected expense (₹)",{exact:true}).fill("20000");
+ await page.getByLabel("Months to test (optional)",{exact:true}).fill("6");
+ await expect(page.getByTestId("reserve-coverage")).toHaveText("5.3 months");
+ await expect(page.getByTestId("reserve-shortfall")).toHaveText("₹20,000");
+ await page.getByRole("button",{name:"Clear scenario",exact:true}).click();
+ await expect(reserve).toHaveValue("");
+ await expect(page.getByTestId("reserve-coverage")).toHaveCount(0);
+ await reserve.fill("0");await outgo.fill("40000");
+ await expect(page.getByTestId("reserve-coverage")).toHaveText("0.0 months");
+ await page.getByRole("button",{name:"Hide balances",exact:true}).click();
+ await expect(page.getByTestId("reserve-coverage")).toHaveCount(0);
+ await page.getByRole("button",{name:"Show balances",exact:true}).click();
+ await expect(page.getByTestId("net-worth")).toHaveText(before??"");
+ await page.reload();
+ await page.getByRole("button",{name:"Explore my financial cushion"}).click();
+ await expect(page.getByLabel("Money I can actually use (₹)",{exact:true})).toHaveValue("");
+});

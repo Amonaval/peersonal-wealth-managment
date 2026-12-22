@@ -51,6 +51,8 @@ Cash flow: amounts stored in nonnegative integer paise with explicit direction/k
 
 Tax: taxable ordinary income = max(0, gross income - entered deductions). For each increasing band, taxable slice = max(0, min(taxable, upper bound) - lower bound). Final band unlimited. Base tax = sum rounded band taxes. Assumed surcharge = base × entered rate; cess = (base + surcharge) × entered rate; balance = total - prepaid. No statutory validation, rebates, marginal relief, special rates or deduction eligibility. Default bands fictional, year/source user label only.
 
+Reserve scenario (FIN03): monthly draw = max(0, confirmed essential outgo − assumed remaining income); available after extra expense = max(0, confirmed usable reserve − one-off expense); immediate gap = max(0, extra expense − usable reserve). Coverage = available after expense / monthly draw when draw > 0, otherwise unavailable (no ongoing draw). User-chosen whole 0–60 month horizon: target = extra expense + monthly draw × months; gap = max(0, target − usable reserve). No future gains, borrowing or inflation. Recorded liquidity is not access confirmation; blanks are unknown. Existing protectionNeeds reserve uses the same math with zero remaining income and expense.
+
 Protection: undiscounted life support target = max(0, annual family support × years + debt + one-off obligations - earmarked assets). Gap = max(0, target - applicable existing cover). Health gap = max(0, entered target - applicable cover). Reserve target = essential monthly outgo × months; gap = max(0, target - earmarked liquid reserve); coverage = reserve / monthly outgo when positive. Do not count same assets for multiple needs; no inflation, mortality or benefit eligibility assumptions.
 
 ## M06 — Retirement calculation catalogue

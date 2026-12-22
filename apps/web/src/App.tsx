@@ -9,7 +9,7 @@ import type { AssetClassDef } from "@wealth/domain";
 import { MoneyPrivacy } from "@wealth/ui";
 import { Overview } from "./screens/Overview";
 import type { AssetScenario } from "./screens/AssetIntelligence";
-import type { CashFlowView } from "./screens/FinancialPlanning";
+import type { CashFlowView,PlanningTab } from "./screens/FinancialPlanning";
 import { today } from "./wealth";
 import { AppUpdate } from "./components/AppUpdate";
 import { resetExample } from "./db";
@@ -52,7 +52,7 @@ const destinations = [
 type Primary = typeof primary[number]["key"];
 type Destination = typeof destinations[number]["key"];
 type Tab = Primary | Destination | "playground" | "welcome";
-type NavigationTarget = Tab | "monthly_budget" | "actual_transactions" | "monthly_review";
+type NavigationTarget = Tab | "monthly_budget" | "actual_transactions" | "monthly_review" | "resilience";
 const headings = {money:"My Money",explore:"Explore your possibilities",more:"More"} as const;
 const introductions = {
   money:"Keep your financial picture up to date, in one place.",
@@ -85,6 +85,7 @@ function Workspace({canStart,classes=[],onStart,onStartPersonal,initialTab="over
   const [tab,setTab]=useState<Tab>(isPlayground?(playgroundStartsAtHome?"overview":"playground"):initialTab);
   const [reviewOnEntry,setReviewOnEntry]=useState(false);
   const [scenario,setScenario]=useState<AssetScenario>("property");
+  const [planningTab,setPlanningTab]=useState<PlanningTab>("cashflow");
   const [cashFlowView,setCashFlowView]=useState<CashFlowView>({month:today().slice(0,7)});
   const [privateMode,setPrivateMode]=useState(initialTab==="welcome");
   const [menuOpened,setMenuOpened]=useState(false);
@@ -126,9 +127,10 @@ function Workspace({canStart,classes=[],onStart,onStartPersonal,initialTab="over
   const active=destination?.parent??tab;
   const blocked=(target:Tab)=>(isPlayground&&(target==="backup"||target==="welcome"))||privateMode&&destinations.some(n=>n.key===target)&&!["history","guide","settings"].includes(target);
   function go(target:NavigationTarget,context:{scenario?:AssetScenario;month?:string}={}){
-    const t:Tab=target==="monthly_budget"||target==="actual_transactions"?"financial_planning":target==="monthly_review"?"monthly_book":target;
+    const t:Tab=target==="monthly_budget"||target==="actual_transactions"||target==="resilience"?"financial_planning":target==="monthly_review"?"monthly_book":target;
     if(blocked(t)||tab==="monthly_book"&&t!==tab&&confirmLeaveBook.current?.()===false)return false;
     setReviewOnEntry(target==="monthly_review");
+    if(t==="financial_planning")setPlanningTab(target==="resilience"?"protection":"cashflow");
     if(t==="asset_intelligence")setScenario(context.scenario??"property");
     if(target==="monthly_budget"||target==="actual_transactions")setCashFlowView({mode:target==="monthly_budget"?"monthly_plan":"actual",month:context.month??today().slice(0,7)});
     if(t!==tab){setActivity(undefined);setComplete(false);}
@@ -238,7 +240,7 @@ function Workspace({canStart,classes=[],onStart,onStartPersonal,initialTab="over
             {tab==="registry"&&<Registry onImport={isPlayground?undefined:()=>go("backup")}/> }{tab==="investments"&&<Investments/>}{tab==="portfolio"&&<Portfolio/>}
             {tab==="monthly_book"&&<MonthlyBook initialReview={reviewOnEntry} confirmLeave={confirmLeaveBook} onRecords={()=>go("registry")} onFlows={month=>go("actual_transactions",{month})}
               onSave={activity==="monthly"?edits=>{if(edits.some(edit=>edit.month===exampleMonth&&edit.key==="category:cash"))setComplete(true);}:undefined}/>}{tab==="history"&&<History/>}{tab==="asset_intelligence"&&<AssetIntelligence key={scenario} initialScenario={scenario}/>}
-            {tab==="financial_planning"&&<FinancialPlanning cashFlowView={cashFlowView} onCashFlowViewChange={setCashFlowView}/>}{tab==="retirement"&&<Retirement/>}
+            {tab==="financial_planning"&&<FinancialPlanning planningTab={planningTab} onPlanningTabChange={setPlanningTab} cashFlowView={cashFlowView} onCashFlowViewChange={setCashFlowView}/>}{tab==="retirement"&&<Retirement/>}
             {tab==="settings"&&<Settings/>}{tab==="ownership"&&<Ownerships/>}{tab==="backup"&&<Backup/>}
             {tab==="guide"&&<section className="card"><h2>Getting started</h2>
               {isPlayground?<Button mb="md" variant="light" onClick={()=>go("playground")}>Playground</Button>

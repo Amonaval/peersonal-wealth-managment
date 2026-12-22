@@ -66,10 +66,20 @@ export function estimateIncomeTax(i:{income:Paise;deductions:Paise;bands:TaxBand
  const surcharge=roundPaise(base*i.surchargePct/100),cess=roundPaise((base+surcharge)*i.cessPct/100),total=add(base,surcharge,cess);
  return {taxable,rows,base,surcharge,cess,total,balance:add(total,-i.prepaid),effectiveRate:i.income>0?total/i.income:null};
 }
+/** Read-only cash reserve stress: do not count investment returns or assume access. */
+export function reserveScenario(i:{liquidReserve:Paise;essentialMonthly:Paise;remainingIncome:Paise;extraExpense:Paise;months:number}){
+ [i.liquidReserve,i.essentialMonthly,i.remainingIncome,i.extraExpense].forEach(amount);
+ if(!Number.isInteger(i.months)||i.months<0||i.months>60)throw new Error("Enter a whole number of months between 0 and 60.");
+ const monthlyDraw=paise(Math.max(0,i.essentialMonthly-i.remainingIncome));
+ const availableAfterExpense=paise(Math.max(0,i.liquidReserve-i.extraExpense));
+ const immediateGap=paise(Math.max(0,i.extraExpense-i.liquidReserve));
+ const reserveTarget=add(i.extraExpense,paise(monthlyDraw*i.months));
+ return {monthlyDraw,availableAfterExpense,immediateGap,reserveTarget,reserveGap:paise(Math.max(0,reserveTarget-i.liquidReserve)),reserveCoverage:monthlyDraw>0?availableAfterExpense/monthlyDraw:null};
+}
 export function protectionNeeds(i:{annualFamilyNeed:Paise;years:number;debt:Paise;oneOffGoals:Paise;earmarkedAssets:Paise;existingLifeCover:Paise;healthTarget:Paise;existingHealthCover:Paise;liquidReserve:Paise;essentialMonthly:Paise;reserveMonths:number}){
  [i.annualFamilyNeed,i.debt,i.oneOffGoals,i.earmarkedAssets,i.existingLifeCover,i.healthTarget,i.existingHealthCover,i.liquidReserve,i.essentialMonthly].forEach(amount);
  if(!Number.isInteger(i.years)||i.years<0||i.years>60||!Number.isInteger(i.reserveMonths)||i.reserveMonths<0||i.reserveMonths>60)throw new Error("Invalid planning horizon.");
  const lifeNeed=paise(Math.max(0,add(i.annualFamilyNeed*i.years,i.debt,i.oneOffGoals,-i.earmarkedAssets)));
- const reserveTarget=paise(i.essentialMonthly*i.reserveMonths);
- return {lifeNeed,lifeGap:paise(Math.max(0,lifeNeed-i.existingLifeCover)),healthGap:paise(Math.max(0,i.healthTarget-i.existingHealthCover)),reserveTarget,reserveGap:paise(Math.max(0,reserveTarget-i.liquidReserve)),reserveCoverage:i.essentialMonthly>0?i.liquidReserve/i.essentialMonthly:null};
+ const {reserveTarget,reserveGap,reserveCoverage}=reserveScenario({liquidReserve:i.liquidReserve,essentialMonthly:i.essentialMonthly,remainingIncome:paise(0),extraExpense:paise(0),months:i.reserveMonths});
+ return {lifeNeed,lifeGap:paise(Math.max(0,lifeNeed-i.existingLifeCover)),healthGap:paise(Math.max(0,i.healthTarget-i.existingHealthCover)),reserveTarget,reserveGap,reserveCoverage};
 }

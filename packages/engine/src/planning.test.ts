@@ -1,6 +1,6 @@
 import { expect,it } from "vitest";
 import { fromRupees as r,type CashFlowRecord } from "@wealth/domain";
-import { cashFlowMonth,cashFlowHistory,estimateIncomeTax,protectionNeeds,validateCashFlow,validateMonthlyPlanOverlap,QUICK_SETUP_PLAN_SOURCE } from "./planning";
+import { cashFlowMonth,cashFlowHistory,estimateIncomeTax,protectionNeeds,reserveScenario,validateCashFlow,validateMonthlyPlanOverlap,QUICK_SETUP_PLAN_SOURCE } from "./planning";
 const meta={id:"x",version:1,createdAt:"2026-01-01",updatedAt:"2026-01-01"};
 const row=(kind:CashFlowRecord["kind"],amount:number,extra:Partial<CashFlowRecord>={}):CashFlowRecord=>({...meta,id:kind,name:kind,category:"test",kind,amount:r(amount),date:"2026-01-15",mode:"actual",essential:kind==="expense",source:"test",...extra});
 it("separates consumption, debt, taxes, investment, redemption and transfers",()=>{
@@ -49,4 +49,17 @@ it("preserves explicit zero and rejects overlapping starting budget totals",()=>
  expect(()=>validateMonthlyPlanOverlap([{...total,deletedAt:"2026-01-15"},detail])).not.toThrow();
  expect(cashFlowMonth([total],"2026-01","actual").rows).toHaveLength(0);
  expect(cashFlowMonth([total],"2026-01","monthly_plan").rows).toHaveLength(1);
+});
+
+it("models interrupted income and one-off costs without negative reserves or a false finite runway",()=>{
+ const base={liquidReserve:r(180000),essentialMonthly:r(40000),remainingIncome:r(0),extraExpense:r(0),months:6};
+ expect(reserveScenario(base)).toMatchObject({reserveCoverage:4.5,reserveTarget:r(240000),reserveGap:r(60000)});
+ expect(reserveScenario({...base,remainingIncome:r(10000),extraExpense:r(20000)})).toMatchObject({monthlyDraw:r(30000),availableAfterExpense:r(160000),reserveTarget:r(200000),reserveGap:r(20000)});
+ expect(reserveScenario({...base,remainingIncome:r(40000),extraExpense:r(200000)})).toMatchObject({reserveCoverage:null,availableAfterExpense:0,immediateGap:r(20000),reserveGap:r(20000)});
+ expect(reserveScenario({...base,liquidReserve:r(0)}).reserveCoverage).toBe(0);
+ expect(reserveScenario({...base,essentialMonthly:r(0)}).reserveCoverage).toBeNull();
+ expect(()=>reserveScenario({...base,remainingIncome:r(-1)})).toThrow();
+ expect(()=>reserveScenario({...base,months:1.5})).toThrow();
+ expect(()=>reserveScenario({...base,months:61})).toThrow();
+ expect(()=>reserveScenario({...base,essentialMonthly:r(9000000000000),months:60})).toThrow();
 });

@@ -12,6 +12,7 @@ routes actual, budget and policy records through
   tax and cess on tax plus surcharge, then subtracts prepaid tax.
 - validatePolicy/protectionNeeds support policy dates and independent life,
   health and reserve gaps. Premium and cover post no automatic financial records.
+- FIN03 Resilience (Protection tab; Home direct intent) reads canonical valued lines and cashFlowMonth. Explicit copy or manual input feeds the pure reserveScenario; protectionNeeds shares its reserve math. No persisted scenario or data mutations.
 - FIRE can copy explicit planned amounts. Budget completeness and gross/net
   assumptions still require user review.
 
