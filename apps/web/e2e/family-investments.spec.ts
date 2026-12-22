@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { openFamily, verifyChangedWorkspaceInExcel } from "./family-fixture";
-import { navigate } from "./navigation";
+import { navigate, optedInTools } from "./navigation";
 
 test.use({ timezoneId: "Asia/Kolkata", viewport: { width: 1440, height: 960 } });
+
+test.beforeEach(async({page})=>{await optedInTools(page);});
 
 test("family ledger verifies every event kind, CSV retries, price reconciliation and reversible links", async ({ page, browser }, info) => {
   await openFamily(page);

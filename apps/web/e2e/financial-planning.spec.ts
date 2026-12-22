@@ -1,6 +1,8 @@
-import { navigate } from "./navigation";
+import { navigate, optedInTools } from "./navigation";
 import { expect,test } from "@playwright/test";
 import { choose } from "./family-fixture";
+test.beforeEach(async({page})=>{await optedInTools(page);});
+
 test("scenario control preference persists and cash flow records stay out of net worth",async({page})=>{
  await page.goto("/");
  await page.getByRole("button",{name:"Skip for now",exact:true}).click();

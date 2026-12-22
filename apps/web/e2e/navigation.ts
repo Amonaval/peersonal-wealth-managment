@@ -27,3 +27,12 @@ export async function navigate(page:Page,name:string) {
 export async function openGroup(page:Page,name:"Home"|"My Money"|"Explore"|"More") {
   await page.getByRole("navigation",{name:"Primary navigation"}).getByRole("button",{name,exact:true}).click();
 }
+
+/** Legacy analytical journeys run for a user who previously opted in; the
+ * dedicated settings test exercises the real opt-in and opt-out actions. */
+export async function optedInTools(page:Page){
+ await page.addInitScript(()=>{
+   const key="wealthos.advanced-tools"+(new URLSearchParams(location.search).get("playground")==="1"?".playground":"");
+   if(localStorage.getItem(key)===null)localStorage.setItem(key,JSON.stringify({master:true}));
+ });
+}

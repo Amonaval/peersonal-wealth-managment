@@ -10,6 +10,7 @@ once, link the owning rule, and retire duplicates.
 | Founder: requirements unclear; agent builds its own interpretation | G0–G2 in [delivery](DELIVERY_HARNESS.md); no material open question when coding starts |
 | Founder: depth becomes scope creep, time and effort multiply | One outcome, alternatives and non-goals, no unapproved dependencies; split at a user-visible boundary |
 | Founder: good work fragmented by parallel apps/new flows (EquitySaar history) | Keep one product entry and canonical source, select/reuse existing routes; test established flows |
+| FIN03 founder rejection: generic manual runway maths added clutter without differentiated value | Simple record-management default; optional existing analytical tools via local Settings hierarchy. Stop adding calculators; prioritize entry friction, privacy, useful recurring work and observed outcomes. |
 | Founder: technical sophistication obscures actual usefulness | [Product harness](PRODUCT_HARNESS.md): first answer, one task, explainable result; observe novices |
 | Swadhan source review: monthly amounts entered in quick setup are preview-only | End-to-end continuity acceptance: explicit save/skip, direct next action, reload, no double count |
 | Swadhan prior review: generic budget route, dense planner/long mobile Home | Task-first routing, minimal visible content, progressive depth; test independently before redesign |

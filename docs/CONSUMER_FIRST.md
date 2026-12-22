@@ -24,7 +24,7 @@ product. See [product harness](harness/PRODUCT_HARNESS.md) for persona details.
 - Less visible functionality, faster useful results, fewer inputs and better UX
   take priority over feature count. Reuse existing engines and workflows.
 - No more than four primary navigation destinations: Home, My Money, Explore,
-  More (labels subject to usability tests). Advanced tools remain discoverable.
+  More (labels subject to usability tests). Advanced analytical tools are hidden by default and discoverable only by opting in through Settings.
 - Minimize interaction count as well as visual complexity. Group existing child
   destinations in a directly selectable desktop sidebar and mobile All pages
   menu. Keep four primary groups, not four mandatory intermediate pages.
@@ -41,9 +41,7 @@ product. See [product harness](harness/PRODUCT_HARNESS.md) for persona details.
   investment recommendations. No unsupported statutory or market assumptions.
 - Show the result before asking for extra configuration; precise numeric input
   is always available. Progressive disclosure, not parallel calculators.
-- Default to the smallest complete journey. Advanced options appear within
-  the relevant task; no global expert mode, duplicate modules or hidden
-  essential assumptions. Remove unnecessary features when evidence supports it.
+- Default to the smallest complete journey. Optional analytical tools have master, section and individual preferences in Settings; within enabled tools use contextual disclosure. No duplicate modules or hidden essential assumptions. Remove unnecessary features when evidence supports it.
 - Optional spotlight guidance after first value: short, skippable, replayable
   via Guide, accessible by keyboard/touch, never recurring nag or mandatory tour.
 - Sheet-first maintenance: inline edit with visible touch/keyboard alternatives,

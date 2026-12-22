@@ -1,5 +1,7 @@
-import { navigate, openGroup } from "./navigation";
+import { navigate, openGroup, optedInTools } from "./navigation";
 import { expect,test } from "@playwright/test";
+test.beforeEach(async({page})=>{await optedInTools(page);});
+
 test("retirement scenarios run, compare and remain read-only",async({page})=>{
  await page.goto("/");
  await page.getByRole("button",{name:"Skip for now",exact:true}).click();

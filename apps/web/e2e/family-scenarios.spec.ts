@@ -1,9 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { choose, openFamily } from "./family-fixture";
-import { navigate } from "./navigation";
+import { navigate, optedInTools } from "./navigation";
 
 test.use({ timezoneId: "Asia/Kolkata", viewport: { width: 1440, height: 960 } });
+
+test.beforeEach(async({page})=>{await optedInTools(page);});
 
 test("family Explore scenarios use saved property, loan and planning data without changing wealth", async ({ page }, info) => {
   await openFamily(page);

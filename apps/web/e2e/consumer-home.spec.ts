@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { navigate, openGroup } from "./navigation";
+import { navigate, openGroup, optedInTools } from "./navigation";
 import { choose,openFamily } from "./family-fixture";
+
+test.beforeEach(async({page})=>{await optedInTools(page);});
 
 test("modest household sees one coherent picture and four destinations",async({page})=>{
   await page.setViewportSize({width:390,height:844});

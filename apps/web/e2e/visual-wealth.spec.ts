@@ -8,7 +8,7 @@ test("direct desktop menu and hierarchical chart exploration reconcile",async({p
   await page.goto("/");
   await page.getByRole("button",{name:"Skip for now"}).click();
   const nav=page.getByRole("navigation",{name:"Primary navigation"});
-  await expect(nav.locator("[data-primary]")).toHaveCount(4);
+  await expect(nav.locator("[data-primary]")).toHaveCount(3);
   await nav.getByTestId("direct-registry").click();
   await expect(page.getByRole("heading",{name:"Assets & liabilities",exact:true})).toBeVisible();
   await expect(nav.getByTestId("direct-registry")).toHaveAttribute("aria-current","page");

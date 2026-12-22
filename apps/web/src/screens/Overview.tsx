@@ -1,3 +1,4 @@
+import { useToolVisibility } from "../components/ScenarioControls";
 import { useContext, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Accordion, Alert, Button, Divider, Group, Paper, Select, SimpleGrid, Stack, Text, Title } from "@mantine/core";
@@ -23,6 +24,7 @@ export function Overview(props:Props) {
 }
 
 function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
+  const {enabled,explore:advanced}=useToolVisibility();
   const data=useLiveQuery(wealthData);
   const flows=useLiveQuery(()=>db.cashFlowRecords.toArray());
   const [profileId,setProfileId]=useState("");
@@ -73,7 +75,8 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
     staleLinked:c.stale.some(id=>data.portfolio.links.some(l=>l.assetId===id&&!l.deletedAt)),
     cash:coverageCash, debt:n.totalLiabilities, plan, planError, monthly, monthlyError, flowsLoaded:flows!==undefined,
   });
-  const next=insights.next;
+  const nextBase=!advanced&&insights.next.target==="explore"?selected?{target:"registry" as const,label:"Review records",description:"Household budgets are not assigned to this owner."}:{target:"monthly_review" as const,label:"Review my month",description:"Keep your balances and monthly records up to date."}:insights.next;
+  const next=!enabled("resilience")&&nextBase.target==="monthly_budget"&&nextBase.description.includes("how long your cash")?{...nextBase,description:"Review regular spending and monthly commitments."}:nextBase.target==="explore"?{...nextBase,description:"Open your enabled financial tools without changing records."}:nextBase;
   const nextTarget=next.target;
   const basicAction=onStart??(()=>onNavigate("registry"));
   const stat=(label:string,value:typeof n.netWorth|null,hint?:string)=><div className="home-stat">
@@ -89,7 +92,7 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
       <Text size="sm" c="dimmed" fw={600}>Recorded net worth</Text>
       <div className="home-value" data-testid="net-worth">{anyKnown?<Money value={n.netWorth}/>:"Not recorded"}</div>
       <Text size="sm" c="dimmed">What you own minus what you owe. Only entered, eligible balances are counted.</Text>
-      {anyKnown&&<WealthProvenance data={data} result={n} profileId={selected} opened={calculation} onOpenChange={setCalculation} onReview={()=>onNavigate("portfolio")} onRegistry={()=>onNavigate("registry")}/>}
+      {anyKnown&&<WealthProvenance data={data} result={n} profileId={selected} opened={calculation} onOpenChange={setCalculation} onReview={enabled("portfolio")?()=>onNavigate("portfolio"):undefined} onRegistry={()=>onNavigate("registry")}/>}
       <Divider my="md"/>
       <SimpleGrid cols={3} spacing={{base:"xs",sm:"md"}}>
         {stat("What you own",assetsKnown?n.totalAssets:null)}
@@ -102,7 +105,7 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
       <Stack gap="xs"><Title order={3} size="h4">Start with what you know</Title>
         <Text size="sm" c="dimmed">A bank balance, an FD or a loan is enough to begin. You can fill in the rest later.</Text>
         <Group><Button onClick={basicAction} rightSection={<ArrowRight size={16}/>}>{onStart?"Quick setup":"Add first balance"}</Button>
-          <Button variant="subtle" onClick={()=>onNavigate("backup")}>Import or restore</Button><Button variant="subtle" onClick={()=>onNavigate("resilience")}>Explore my financial cushion</Button></Group>
+          <Button variant="subtle" onClick={()=>onNavigate("backup")}>Import or restore</Button>{enabled("resilience")&&<Button variant="subtle" onClick={()=>onNavigate("resilience")}>Explore my financial cushion</Button>}</Group>
       </Stack>
     </Paper>:<Paper component="section" aria-label="What your money means" withBorder p="md" radius="lg">
       <Stack gap="md">
@@ -118,7 +121,7 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
         </Paper>
         <Group gap="xs" className="home-maintenance">
           {nextTarget!=="update_balances"&&!selected&&hasRecords&&<QuickBalancesButton variant="subtle"/>}
-          {!selected&&hasRecords&&<Button variant="light" onClick={()=>onNavigate("monthly_review")} leftSection={<CalendarRange size={16}/>}>Review my month</Button>}
+          {nextTarget!=="monthly_review"&&!selected&&hasRecords&&<Button variant="light" onClick={()=>onNavigate("monthly_review")} leftSection={<CalendarRange size={16}/>}>Review my month</Button>}
           {anyKnown&&<Button variant="subtle" onClick={()=>onNavigate("monthly_book")}>Open monthly wealth book</Button>}
           {nextTarget!=="registry"&&nextTarget!=="update_balances"&&<Button variant="subtle" onClick={()=>onNavigate("registry")}>Review records</Button>}
         </Group>
@@ -127,12 +130,12 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
             <div className="home-stat-value" data-testid="insight-liquid">{liquidLines.length?<Money value={n.byLiquidity.liquid}/>:"Not recorded"}</div>
             <Text size="xs" c="dimmed">Recorded liquid assets only. Access may be restricted or earmarked; this is not guaranteed spendable cash.</Text>
           </div>
-          <div className="home-insight"><Group gap={8} wrap="nowrap"><CalendarRange size={20} aria-hidden="true"/><Text fw={600} size="sm">Cash & bank spending coverage</Text></Group>
+          {enabled("resilience")&&<div className="home-insight"><Group gap={8} wrap="nowrap"><CalendarRange size={20} aria-hidden="true"/><Text fw={600} size="sm">Cash & bank spending coverage</Text></Group>
             {insights.coverage!==null?<><div className="home-stat-value" data-testid="insight-coverage">{insights.coverage>0&&insights.coverage<.1?"Less than 0.1 months":insights.coverage.toLocaleString("en-IN",{minimumFractionDigits:1,maximumFractionDigits:1})+" months"}</div>
               <Text size="sm">Liquid cash & bank: <Money value={coverageCash!}/> · Recorded planned monthly outgo: <Money value={plan!.outgo}/></Text>
               <Text size="xs" c="dimmed">Illustrative coverage at your {plan!.month} budget. Missing expenses, tax, loan payments and earmarked funds may reduce it. Excludes investments and other assets.</Text></>:<Text size="sm" c="dimmed" data-testid="insight-coverage-unavailable">{insights.coverageReason}</Text>}
             {!selected&&<Button variant="subtle" size="compact-sm" onClick={()=>onNavigate("resilience")}>Explore my financial cushion</Button>}
-          </div>
+          </div>}
           {insights.operating&&<div className="home-insight"><Text fw={600} size="sm">{insights.operating.mode==="actual"?"Recorded income less outgo":"Planned income less outgo"}</Text>
             <div className="home-stat-value" data-testid="insight-operating"><Money value={insights.operating.value}/></div>
             <Text size="xs" c="dimmed">{insights.operating.mode==="actual"?"Recorded entries this month to date; not a full-month forecast.":"Monthly budget assumptions, not actual cash movement."} Before investments and withdrawals; only recorded amounts.</Text>
@@ -171,6 +174,6 @@ function VisibleHome({onNavigate,onStart,onOwnershipChange}:Props) {
         </Stack>
       </Accordion.Panel></Accordion.Item>
     </Accordion>}
-    <Paper withBorder p="md" radius="lg"><Group justify="space-between"><div><Text fw={650}>Curious about your financial future?</Text><Text c="dimmed" size="sm">Explore a home purchase, investing or retirement without changing your records.</Text></div><Button variant="light" rightSection={<ArrowRight size={16}/>} onClick={()=>onNavigate("explore")}>Explore possibilities</Button></Group></Paper>
+    {advanced&&<Paper withBorder p="md" radius="lg"><Group justify="space-between"><div><Text fw={650}>Curious about your financial future?</Text><Text c="dimmed" size="sm">Open your enabled financial tools without changing your records.</Text></div><Button variant="light" rightSection={<ArrowRight size={16}/>} onClick={()=>onNavigate("explore")}>Explore possibilities</Button></Group></Paper>}
   </Stack>;
 }

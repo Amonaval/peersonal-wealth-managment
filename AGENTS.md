@@ -34,8 +34,7 @@ minimal entry and taps, trust, useful context and effortless maintenance.
 Do not pursue engagement through artificial urgency, streaks, notifications or
 financial anxiety. Judge enhancements by user outcomes and observed friction,
 not feature count or session length.
-Prefer contextual progressive disclosure over a global advanced mode. Keep
-common workflows complete without advanced controls; retain essential caveats.
+Owner correction (December 23): default to simple record management. Existing optional analytical tools are opt-in through Settings master/section/individual switches; retain contextual progressive disclosure within enabled tools. Common record maintenance and essential caveats must never depend on flags. Do not add even a hidden feature unless its value justifies implementation.
 Sheet editing must support keyboard and touch, review and safe historical
 correction. Optional tours follow first value, are skippable and replayable;
 no mandatory walkthrough or hover-only action.

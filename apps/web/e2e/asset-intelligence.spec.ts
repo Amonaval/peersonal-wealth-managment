@@ -1,8 +1,10 @@
 import { readFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { analyseProperty, type PropertyInput } from "../../../packages/engine/src/asset-intelligence";
-import { navigate, openGroup } from "./navigation";
+import { navigate, openGroup, optedInTools } from "./navigation";
 import { expect,test } from "@playwright/test";
+test.beforeEach(async({page})=>{await optedInTools(page);});
+
 test("asset intelligence opens scenario tabs without changing actual wealth",async({page})=>{
  await page.goto("/");
  await page.getByRole("button",{name:"Skip for now",exact:true}).click();

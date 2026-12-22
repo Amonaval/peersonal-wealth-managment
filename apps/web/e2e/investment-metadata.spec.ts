@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test";
 import type { InvestmentAccount, Instrument } from "@wealth/domain";
 import { backupAt, exportFile, familySample, importJson, openCleanWorkspace, openFamily, restoreExcel, expectExcelRecords } from "./family-fixture";
-import { navigate } from "./navigation";
+import { navigate, optedInTools } from "./navigation";
 
 test.use({timezoneId:"Asia/Kolkata",viewport:{width:390,height:844}});
+
+test.beforeEach(async({page})=>{await optedInTools(page);});
 
 test("SJ10 investment metadata maintenance protects ledger and linked wealth, archives unused IDs and restores backups",async({page,browser},info)=>{
  await openFamily(page);

@@ -19,7 +19,7 @@ export function WealthProvenance({ data, result, profileId, opened, onOpenChange
   profileId: string;
   opened: boolean;
   onOpenChange: (opened: boolean) => void;
-  onReview: () => void;
+  onReview?: () => void;
   onRegistry: () => void;
 }) {
   const [showExcluded, setShowExcluded] = useState(false);
@@ -87,7 +87,8 @@ export function WealthProvenance({ data, result, profileId, opened, onOpenChange
         </Paper>)}
         {!result.linkEvidence.length && !result.unlinkedPositions.length && !result.portfolioReviewUnavailable && <Text size="sm" c="dimmed">No active links or unlinked open positions.</Text>}
         {candidates.length > 0 && <Stack gap="xs"><Text fw={600}>Household records to review for possible overlap</Text><Text size="sm" c="dimmed">Same asset class only; this does not establish that two records represent the same holding. No value is deducted automatically.</Text>{candidates.map(({asset,mark})=><Paper key={asset.id} withBorder p="sm"><Text>{asset.name}</Text><Text size="sm">Possible overlap: <Money value={mark.value}/> · {mark.asOf} · {mark.source}</Text></Paper>)}</Stack>}
-        <Button variant="default" onClick={() => { onOpenChange(false); onReview(); }}>Review portfolio links</Button>
+        {onReview&&<Button variant="default" onClick={() => { onOpenChange(false); onReview(); }}>Review portfolio links</Button>}
+        {!onReview&&(result.portfolioIssues.length>0||result.unlinkedPositions.length>0)&&<Text size="sm" c="dimmed">To resolve ledger links, enable Portfolio intelligence in Settings.</Text>}
         <Text size="xs" c="dimmed">Cash-flow plans, investment cash flows and copied scenario assumptions are not additional balances. Historical debt, ownership and link versions cannot be reconstructed from this view.</Text>
       </Stack>
     </Drawer>}

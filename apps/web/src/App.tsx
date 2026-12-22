@@ -4,7 +4,7 @@ import { ActionIcon, Alert, AppShell, Button, Drawer, Group, Modal, NavLink, Pap
 import { ArrowLeft, ChevronRight, ChevronDown, Home, Wallet, Compass, Menu, ChartNoAxesCombined, ChartPie, History as HistoryIcon, Users, Database, BookOpen, Sun, Moon, ShieldCheck, Eye, EyeOff, Building2, Settings as SettingsIcon, CalendarRange, Flag } from "lucide-react";
 import { FirstValue } from "./screens/FirstValue";
 import { firstRunState, readWelcomeDismissed, writeWelcomeDismissed } from "./firstRun";
-import { ScenarioPreferences } from "./components/ScenarioControls";
+import { ScenarioPreferences,useToolVisibility } from "./components/ScenarioControls";
 import type { AssetClassDef } from "@wealth/domain";
 import { MoneyPrivacy } from "@wealth/ui";
 import { Overview } from "./screens/Overview";
@@ -38,7 +38,7 @@ const primary = [
 const destinations = [
   {key:"registry",parent:"money",label:"Assets & liabilities",title:"What I own and owe",description:"Bank balances, deposits, property and loans.",Icon:Wallet},
   {key:"investments",parent:"money",label:"Investments",title:"My investment records",description:"Accounts, holdings and transactions.",Icon:ChartNoAxesCombined},
-  {key:"financial_planning",parent:"money",label:"Financial planning",title:"Income, spending and budget",description:"Record money in and out; explore tax and protection estimates.",Icon:CalendarRange},
+  {key:"financial_planning",parent:"money",label:"Financial planning",title:"Income, spending and budget",description:"Record money in and out, budgets and insurance policies.",Icon:CalendarRange},
   {key:"monthly_book",parent:"money",label:"Monthly Wealth Book",title:"Review my month",description:"Update balances, income and expenses in one sheet.",Icon:CalendarRange},
   {key:"history",parent:"money",label:"Wealth history",title:"How my money changes",description:"Save dated balances and see progress.",Icon:HistoryIcon},
   {key:"asset_intelligence",parent:"explore",label:"Asset intelligence",title:"Should I buy, rent or invest in property?",description:"Compare home, loan, deposit and gold scenarios.",Icon:Building2},
@@ -46,7 +46,7 @@ const destinations = [
   {key:"portfolio",parent:"explore",label:"Portfolio intelligence",title:"Understand my investments in detail",description:"Review returns, prices and linked holdings.",Icon:ChartPie},
   {key:"ownership",parent:"more",label:"Ownership",title:"Family and ownership",description:"Manage whose money and property is recorded.",Icon:Users},
   {key:"backup",parent:"more",label:"Backup & export",title:"Keep a copy of my data",description:"Export, import or restore local financial records.",Icon:Database},
-  {key:"settings",parent:"more",label:"Settings",title:"Make Swadhan yours",description:"Choose how scenario inputs work.",Icon:SettingsIcon},
+  {key:"settings",parent:"more",label:"Settings",title:"Make Swadhan yours",description:"Manage optional tools and preferences.",Icon:SettingsIcon},
   {key:"guide",parent:"more",label:"Guide & What's new",title:"Help and updates",description:"Learn how the app works.",Icon:BookOpen},
 ] as const;
 type Primary = typeof primary[number]["key"];
@@ -61,7 +61,7 @@ const introductions = {
 } as const;
 
 export function App() {
-  return isPlayground ? <Workspace canStart={false}/> : <PersonalWorkspace/>;
+  return <ScenarioPreferences>{isPlayground ? <Workspace canStart={false}/> : <PersonalWorkspace/>}</ScenarioPreferences>;
 }
 
 function PersonalWorkspace() {
@@ -97,7 +97,10 @@ function Workspace({canStart,classes=[],onStart,onStartPersonal,initialTab="over
   const [resetting,setResetting]=useState(false);
   const [resetError,setResetError]=useState("");
   const resetInProgress=useRef(false);
-  const availableDestinations=isPlayground?destinations.filter(item=>item.key!=="backup"):destinations;
+  const {enabled,assetScenarios,explore:advanced}=useToolVisibility();
+  const visibleDestination=(key:Destination)=>key==="asset_intelligence"?assetScenarios.length>0:key==="retirement"?enabled("retirement"):key==="portfolio"?enabled("portfolio"):true;
+  const availablePrimary=primary.filter(item=>advanced||item.key!=="explore");
+  const availableDestinations=destinations.filter(item=>(!isPlayground||item.key!=="backup")&&visibleDestination(item.key));
   function startActivity(next:Activity){
     if(!go(next==="ownership"?"overview":"monthly_book"))return;
     setActivity(next);
@@ -125,13 +128,13 @@ function Workspace({canStart,classes=[],onStart,onStartPersonal,initialTab="over
   const {colorScheme,toggleColorScheme}=useMantineColorScheme();
   const destination=destinations.find(n=>n.key===tab);
   const active=destination?.parent??tab;
-  const blocked=(target:Tab)=>(isPlayground&&(target==="backup"||target==="welcome"))||privateMode&&destinations.some(n=>n.key===target)&&!["history","guide","settings"].includes(target);
+  const blocked=(target:Tab)=>((target==="explore"&&!advanced)||destinations.some(n=>n.key===target&&!visibleDestination(n.key)))||(isPlayground&&(target==="backup"||target==="welcome"))||privateMode&&destinations.some(n=>n.key===target)&&!["history","guide","settings"].includes(target);
   function go(target:NavigationTarget,context:{scenario?:AssetScenario;month?:string}={}){
     const t:Tab=target==="monthly_budget"||target==="actual_transactions"||target==="resilience"?"financial_planning":target==="monthly_review"?"monthly_book":target;
-    if(blocked(t)||tab==="monthly_book"&&t!==tab&&confirmLeaveBook.current?.()===false)return false;
+    if((target==="resilience"&&!enabled("resilience"))||blocked(t)||tab==="monthly_book"&&t!==tab&&confirmLeaveBook.current?.()===false)return false;
     setReviewOnEntry(target==="monthly_review");
     if(t==="financial_planning")setPlanningTab(target==="resilience"?"protection":"cashflow");
-    if(t==="asset_intelligence")setScenario(context.scenario??"property");
+    if(t==="asset_intelligence")setScenario(context.scenario&&assetScenarios.includes(context.scenario)?context.scenario:assetScenarios[0]??"property");
     if(target==="monthly_budget"||target==="actual_transactions")setCashFlowView({mode:target==="monthly_budget"?"monthly_plan":"actual",month:context.month??today().slice(0,7)});
     if(t!==tab){setActivity(undefined);setComplete(false);}
     const group=destinations.find(d=>d.key===t)?.parent??t;
@@ -145,7 +148,7 @@ function Workspace({canStart,classes=[],onStart,onStartPersonal,initialTab="over
       aria-current={tab===n.key?"page":undefined} data-primary="true" onClick={()=>go(n.key)} className="workspace-link primary-link"/>;
   }
   function directItem(n:typeof destinations[number]){
-    const label=n.key==="financial_planning"?"Income & spending":n.key==="asset_intelligence"?"Home, loans & deposits":n.key==="retirement"?"Retirement":n.label;
+    const label=n.key==="financial_planning"?"Income & spending":n.key==="asset_intelligence"?assetScenarios.length===4?"Home, loans & deposits":"Asset comparisons":n.key==="retirement"?"Retirement":n.label;
     return <NavLink key={n.key} component="button" type="button" label={label}
       aria-label={"Open "+label+(label!==n.label?" ("+n.label+")":"")}
       data-testid={"direct-"+n.key} leftSection={<n.Icon size={16} strokeWidth={1.7}/>}
@@ -153,7 +156,7 @@ function Workspace({canStart,classes=[],onStart,onStartPersonal,initialTab="over
       disabled={blocked(n.key)} aria-disabled={blocked(n.key)||undefined} onClick={()=>go(n.key)} className="workspace-link child-link"/>;
   }
   function groupedMenu(prefix:string){
-    return <Stack gap={6}>{primary.map(n=>{
+    return <Stack gap={6}>{availablePrimary.map(n=>{
       const expanded=expandedGroup===n.key;
       const panelId=prefix+"-"+n.key;
       return <div key={n.key}>
@@ -174,11 +177,11 @@ function Workspace({canStart,classes=[],onStart,onStartPersonal,initialTab="over
   function hub(parent:Exclude<Primary,"overview">){
     return <Stack gap="lg" className="hub-page">
       <div><Title order={2}>{headings[parent]}</Title><Text c="dimmed" mt={4}>{introductions[parent]}</Text></div>
-      {parent==="explore"&&<Stack gap="sm">
+      {parent==="explore"&&(enabled("fixed")||enabled("prepay"))&&<Stack gap="sm">
         <Text fw={600} size="sm">Start with a question</Text>
         <SimpleGrid cols={{base:1,sm:2}} spacing="md">
-          <Paper withBorder radius="lg" p="md"><Stack gap="xs"><Wallet size={23} className="destination-icon" aria-hidden="true"/><Title order={3} size="h5">How much will my FD grow?</Title><Text c="dimmed" size="sm">See how interest, time and assumed taxes affect your savings.</Text><Button variant="light" disabled={blocked("asset_intelligence")} rightSection={<ChevronRight size={16}/>} onClick={()=>go("asset_intelligence",{scenario:"fixed"})}>Explore my deposit</Button></Stack></Paper>
-          <Paper withBorder radius="lg" p="md"><Stack gap="xs"><Building2 size={23} className="destination-icon" aria-hidden="true"/><Title order={3} size="h5">Repay my loan or invest?</Title><Text c="dimmed" size="sm">Compare using the same extra money to reduce a loan or invest.</Text><Button variant="light" disabled={blocked("asset_intelligence")} rightSection={<ChevronRight size={16}/>} onClick={()=>go("asset_intelligence",{scenario:"prepay"})}>Compare my options</Button></Stack></Paper>
+          {enabled("fixed")&&<Paper withBorder radius="lg" p="md"><Stack gap="xs"><Wallet size={23} className="destination-icon" aria-hidden="true"/><Title order={3} size="h5">How much will my FD grow?</Title><Text c="dimmed" size="sm">See how interest, time and assumed taxes affect your savings.</Text><Button variant="light" disabled={blocked("asset_intelligence")} rightSection={<ChevronRight size={16}/>} onClick={()=>go("asset_intelligence",{scenario:"fixed"})}>Explore my deposit</Button></Stack></Paper>}
+          {enabled("prepay")&&<Paper withBorder radius="lg" p="md"><Stack gap="xs"><Building2 size={23} className="destination-icon" aria-hidden="true"/><Title order={3} size="h5">Repay my loan or invest?</Title><Text c="dimmed" size="sm">Compare using the same extra money to reduce a loan or invest.</Text><Button variant="light" disabled={blocked("asset_intelligence")} rightSection={<ChevronRight size={16}/>} onClick={()=>go("asset_intelligence",{scenario:"prepay"})}>Compare my options</Button></Stack></Paper>}
         </SimpleGrid>
         <Text fw={600} size="sm" mt="sm">More ways to explore</Text>
       </Stack>}
@@ -186,7 +189,7 @@ function Workspace({canStart,classes=[],onStart,onStartPersonal,initialTab="over
         {availableDestinations.filter(n=>n.parent===parent).map(n=><Paper key={n.key} withBorder radius="lg" p="md" className="destination-card">
           <Group align="start" wrap="nowrap"><n.Icon size={22} className="destination-icon" aria-hidden="true"/>
             <Stack gap={6} style={{flex:1,minWidth:0}}>
-              <Text fw={650}>{n.title}</Text><Text size="sm" c="dimmed">{n.description}</Text>
+              <Text fw={650}>{n.key==="asset_intelligence"&&!enabled("property")?"Compare financial decisions":n.title}</Text><Text size="sm" c="dimmed">{n.key==="asset_intelligence"?"Use your enabled read-only comparison tools.":n.description}</Text>
               <Button variant="subtle" size="sm" justify="space-between" rightSection={<ChevronRight size={16}/>}
                 disabled={blocked(n.key)} onClick={()=>go(n.key)}>{n.label}</Button>
             </Stack>
@@ -196,8 +199,7 @@ function Workspace({canStart,classes=[],onStart,onStartPersonal,initialTab="over
       {privateMode&&<Text size="sm" c="dimmed">Show balances to use tools that access financial records.</Text>}
     </Stack>;
   }
-  return <ScenarioPreferences>
-    <AppShell header={{height:64}} navbar={{width:216,breakpoint:"sm",collapsed:{mobile:true}}} padding={{base:"md",lg:"xl"}} transitionDuration={0}>
+  return <AppShell header={{height:64}} navbar={{width:216,breakpoint:"sm",collapsed:{mobile:true}}} padding={{base:"md",lg:"xl"}} transitionDuration={0}>
       <AppShell.Header className="workspace-header"><Group h="100%" px={{base:"md",sm:"lg"}} justify="space-between" wrap="nowrap">
         <Group gap="sm" wrap="nowrap"><ActionIcon hiddenFrom="sm" variant="subtle" size="lg" aria-label="Open all pages" aria-expanded={menuOpened} onClick={()=>setMenuOpened(true)}><Menu size={22}/></ActionIcon>{isPlayground?<Group gap="xs" wrap="nowrap"><img src="/icon.svg" width={36} height={36} alt="" aria-hidden="true"/><Title order={1} size="h3" className="brand-word" aria-label="Swadhan">swadhan<span>.</span></Title></Group>:<Title order={1} size="h3" aria-label="Swadhan"><UnstyledButton className="welcome-brand-button" aria-label="Open Swadhan welcome" onClick={()=>go("welcome")}><Group component="span" gap="xs" wrap="nowrap"><img src="/icon.svg" width={36} height={36} alt="" aria-hidden="true"/><span className="welcome-brand-label"><span className="brand-word">swadhan<span>.</span></span><span className="welcome-brand-caption">Welcome</span></span></Group></UnstyledButton></Title>}
           <Text visibleFrom="md" size="sm" c="dimmed" ml="md">{primary.find(n=>n.key===active)?.label}{destination?" / "+destination.label:""}</Text>
@@ -236,11 +238,11 @@ function Workspace({canStart,classes=[],onStart,onStartPersonal,initialTab="over
             {tab==="welcome"&&<FirstValue classes={classes} embedded existing={!canStart} masked={privateMode} onStartPersonal={onStartPersonal} onExit={()=>go("overview")} onExplore={()=>go("explore")} onToggleMask={()=>setPrivateMode(v=>!v)} onReset={!privateMode&&!canStart?()=>go("backup"):undefined}/>}
             {tab==="overview"&&<Overview onNavigate={go} onStart={canStart&&!privateMode?onStart:undefined}
               onOwnershipChange={activity==="ownership"?(id)=>setComplete(Boolean(id)):undefined}/>}
-            {tab==="money"&&hub("money")}{tab==="explore"&&hub("explore")}{tab==="more"&&hub("more")}
-            {tab==="registry"&&<Registry onImport={isPlayground?undefined:()=>go("backup")}/> }{tab==="investments"&&<Investments/>}{tab==="portfolio"&&<Portfolio/>}
+            {tab==="money"&&hub("money")}{advanced&&tab==="explore"&&hub("explore")}{tab==="more"&&hub("more")}
+            {tab==="registry"&&<Registry onImport={isPlayground?undefined:()=>go("backup")}/> }{tab==="investments"&&<Investments/>}{enabled("portfolio")&&tab==="portfolio"&&<Portfolio/>}
             {tab==="monthly_book"&&<MonthlyBook initialReview={reviewOnEntry} confirmLeave={confirmLeaveBook} onRecords={()=>go("registry")} onFlows={month=>go("actual_transactions",{month})}
-              onSave={activity==="monthly"?edits=>{if(edits.some(edit=>edit.month===exampleMonth&&edit.key==="category:cash"))setComplete(true);}:undefined}/>}{tab==="history"&&<History/>}{tab==="asset_intelligence"&&<AssetIntelligence key={scenario} initialScenario={scenario}/>}
-            {tab==="financial_planning"&&<FinancialPlanning planningTab={planningTab} onPlanningTabChange={setPlanningTab} cashFlowView={cashFlowView} onCashFlowViewChange={setCashFlowView}/>}{tab==="retirement"&&<Retirement/>}
+              onSave={activity==="monthly"?edits=>{if(edits.some(edit=>edit.month===exampleMonth&&edit.key==="category:cash"))setComplete(true);}:undefined}/>}{tab==="history"&&<History/>}{assetScenarios.length>0&&tab==="asset_intelligence"&&<AssetIntelligence key={scenario} initialScenario={scenario} allowedScenarios={assetScenarios}/>}
+            {tab==="financial_planning"&&<FinancialPlanning planningTab={planningTab} onPlanningTabChange={setPlanningTab} cashFlowView={cashFlowView} onCashFlowViewChange={setCashFlowView}/>}{enabled("retirement")&&tab==="retirement"&&<Retirement/>}
             {tab==="settings"&&<Settings/>}{tab==="ownership"&&<Ownerships/>}{tab==="backup"&&<Backup/>}
             {tab==="guide"&&<section className="card"><h2>Getting started</h2>
               {isPlayground?<Button mb="md" variant="light" onClick={()=>go("playground")}>Playground</Button>
@@ -266,9 +268,8 @@ function Workspace({canStart,classes=[],onStart,onStartPersonal,initialTab="over
         </Stack>
       </Modal>}
       <Drawer opened={menuOpened} onClose={()=>setMenuOpened(false)} title="All pages" position="left" size="min(330px, 90vw)" padding="md"><nav aria-label="All pages navigation">{groupedMenu("drawer")}</nav></Drawer>
-      <nav className="mobile-primary" aria-label="Primary navigation">
-        {primary.map(n=><button key={n.key} type="button" data-primary="true" aria-current={active===n.key?"page":undefined} onClick={()=>go(n.key)}><n.Icon size={21} aria-hidden="true"/><span>{n.label}</span></button>)}
+      <nav className="mobile-primary" style={{gridTemplateColumns:"repeat("+availablePrimary.length+",minmax(0,1fr))"}} aria-label="Primary navigation">
+        {availablePrimary.map(n=><button key={n.key} type="button" data-primary="true" aria-current={active===n.key?"page":undefined} onClick={()=>go(n.key)}><n.Icon size={21} aria-hidden="true"/><span>{n.label}</span></button>)}
       </nav>
-    </AppShell>
-  </ScenarioPreferences>;
+    </AppShell>;
 }

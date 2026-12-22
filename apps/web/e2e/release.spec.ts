@@ -4,9 +4,11 @@ import { createServer, get } from "node:http";
 import type { AddressInfo } from "node:net";
 import { readFile } from "node:fs/promises";
 import { exportFile, familySamplePath, importJson } from "./family-fixture";
-import { navigate } from "./navigation";
+import { navigate, optedInTools } from "./navigation";
 
 const hosting=JSON.parse(await readFile("vercel.json","utf8")) as {headers:{source:string;headers:{key:string;value:string}[]}[]};
+
+test.beforeEach(async({page})=>{await optedInTools(page);});
 
 test("production preview security policy and local financial journey",async({page,context})=>{
   const foreign:string[]=[];

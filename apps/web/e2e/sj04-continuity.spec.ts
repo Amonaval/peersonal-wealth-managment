@@ -1,6 +1,8 @@
 import { expect,test } from "@playwright/test";
-import { navigate } from "./navigation";
+import { navigate, optedInTools } from "./navigation";
 import { backupAt,choose,exportFile,importJson,openCleanWorkspace,openFamily,familyTime } from "./family-fixture";
+
+test.beforeEach(async({page})=>{await optedInTools(page);});
 
 test("SJ04 reviews and retains a split recurring plan, prevents overlap, and round-trips a backup",async({page,browser},info)=>{
  await page.clock.install({time:familyTime});

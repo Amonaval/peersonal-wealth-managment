@@ -1,3 +1,4 @@
+import { useToolVisibility } from "../components/ScenarioControls";
 import { useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Alert, Box, Button, Card, Group, Stack, Text, TextInput, Title, UnstyledButton, Checkbox } from "@mantine/core";
@@ -56,6 +57,7 @@ function RecordedWelcomePreview() {
 }
 
 export function FirstValue({classes,onExit,onExplore,initialMode="welcome",embedded=false,existing=false,masked=false,onStartPersonal,onToggleMask,onReset}:{classes:AssetClassDef[];onExit:()=>void;onExplore:()=>void;initialMode?:"welcome"|"personal";embedded?:boolean;existing?:boolean;masked?:boolean;onStartPersonal?:()=>void;onToggleMask?:()=>void;onReset?:()=>void}) {
+  const {explore:advanced}=useToolVisibility();
   const [mode,setMode]=useState<"welcome"|"personal">(initialMode);
   const [amounts,setAmounts]=useState<Amounts>({});
   const [more,setMore]=useState(false);
@@ -135,7 +137,7 @@ export function FirstValue({classes,onExit,onExplore,initialMode="welcome",embed
           <Stack gap="xs" className="welcome-actions">
             <Button size="md" fullWidth rightSection={<ArrowRight size={18}/>} onClick={existing?onExit:start}>{existing?"Continue my workspace":"Understand my money"}</Button>
             <Button component="a" href={playgroundOverviewUrl} variant="light" size="md" fullWidth>Try a sample household</Button>
-            <Button variant="default" fullWidth onClick={onExplore}>Explore a money question</Button>
+            {advanced&&<Button variant="default" fullWidth onClick={onExplore}>Explore a money question</Button>}
             {!existing&&<Button variant="subtle" fullWidth onClick={onExit}>Skip for now</Button>}
             {onReset&&<Button variant="subtle" color="gray" onClick={onReset}>Backup or reset workspace</Button>}
           </Stack>

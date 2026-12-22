@@ -1,7 +1,9 @@
-import { navigate, openGroup } from "./navigation";
+import { navigate, openGroup, optedInTools } from "./navigation";
 import { expect, test } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
+
+test.beforeEach(async({page})=>{await optedInTools(page);});
 
 test("populated workspace renders across sections, themes and a narrow viewport", async ({ page, context }) => {
   const exterior = new Set<string>();

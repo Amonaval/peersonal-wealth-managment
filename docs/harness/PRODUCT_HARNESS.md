@@ -66,6 +66,9 @@ actual time, taps, confusion, abandonment and voluntary return without collectin
 personal balances. Ask what would replace spreadsheets or existing habits. Do not
 optimize time spent, streaks, forced reminders, anxiety, click counts or page views.
 
+## Founder correction — simple first (December 23, 2026)
+Default to useful consolidated records, effortless updates and privacy. Generic manual calculators are not differentiating value. Existing analytical tools are hidden by default behind the Settings hierarchy (master, section, tool); opt-in does not change records or financial semantics. Do not treat hidden features as permission to add complexity. Prefer eliminating a repeated manual task, importing confirmed records or delivering a meaningful answer from data the user already holds. No new feature simply because the arithmetic can be calculated. Independent usefulness/retention remains unvalidated.
+
 ## Each screen earns its place
 - One main user question, clear answer/state, primary action, optional details.
 - Every field/content block must help the task, navigation, comprehension or trust.

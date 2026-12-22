@@ -1,5 +1,7 @@
 import { expect,test } from "@playwright/test";
-import { navigate } from "./navigation";
+import { navigate, optedInTools } from "./navigation";
+
+test.beforeEach(async({page})=>{await optedInTools(page);});
 
 test("accordion keeps one group open and chevrons do not navigate",async({page})=>{
   await page.setViewportSize({width:1440,height:960});

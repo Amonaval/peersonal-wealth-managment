@@ -1,5 +1,7 @@
-import { navigate } from "./navigation";
+import { navigate, optedInTools } from "./navigation";
 import { expect,test } from "@playwright/test";
+test.beforeEach(async({page})=>{await optedInTools(page);});
+
 test("manual price, reconciliation and explicit dashboard link",async({page})=>{
  await page.goto("/");
  await page.getByRole("button",{name:"Skip for now",exact:true}).click();

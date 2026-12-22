@@ -1,7 +1,9 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { navigate } from "./navigation";
+import { navigate, optedInTools } from "./navigation";
 import { expect, test } from "@playwright/test";
+
+test.beforeEach(async({page})=>{await optedInTools(page);});
 
 test("focused welcome and optional personal preview; skipping persists", async ({page})=>{
   await page.setViewportSize({width:390,height:844});

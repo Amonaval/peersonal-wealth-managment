@@ -1,5 +1,5 @@
 # FIN03 — Financial resilience: income interruption
-Status: bounded implementation delivered for review, December 23, 2026; browser verification and owner acceptance pending. [Roadmap](../ROADMAP.md) · [delivery](../harness/DELIVERY_HARNESS.md).
+Status: founder rejected default calculator clutter; retained as opt-in under [SIM01](SIM01_SIMPLE_DEFAULT.md). Browser verification still pending. [Roadmap](../ROADMAP.md) · [delivery](../harness/DELIVERY_HARNESS.md).
 
 ## G0–G2 approved contract
 - Job: understand how long the household can manage if income stops, and what an unexpected expense changes. DISC02 is founder-informed; independent evidence remains n=0, not a validation pass.

@@ -1,10 +1,10 @@
 # Roadmap — active index
 
-**Mode: REVIEW — FIN03 implementation, browser verification and owner acceptance pending (December 23, 2026).** Independent DISC02 evidence remains parked. No other runtime mission authorized.
+**Mode: REVIEW — SIM01 simple default (December 23, 2026).** Founder rejected cumulative calculator clutter; feature expansion paused. Independent DISC02 evidence remains parked.
 [DISC01 — current journeys](missions/DISC01_CURRENT_JOURNEYS.md): observation record complete with source, prior CI and actual screenshot evidence; no fresh runtime or user study.
 [DISC02 — study preparation and strategic hypothesis map](missions/DISC02_USER_VALIDATION.md) complete; independent validation explicitly pending (n=0; owner cannot recruit now).
 [DISC03](missions/DISC03_MINIMAL_DESIGN.md) and [DISC04](missions/DISC04_MISSION_SELECTION.md) design recommendation recorded (founder-informed, not validated).
-Active: **[FIN03 — income interruption](missions/FIN03_RESILIENCE_AND_PROTECTION.md)**; owner-approved read-only Protection journey implemented; G4 browser/visual checks and G5 owner acceptance pending. [DISC02](missions/DISC02_USER_VALIDATION.md) awaits independent participants ([study](BETA_REVIEW.md#disc02--short-uncoached-study)). SJ08 owner review remains pending. ADV01 import feasibility, ADV02 family continuity/calendar and FIN02/TAX01 stay conditional; no automatic next build.
+Active: **[SIM01 — simple first, advanced tools opt-in](missions/SIM01_SIMPLE_DEFAULT.md)**. FIN03 retained only as optional functionality; no additional scenario implementation. Next after owner review: first-data-entry friction, privacy proof, test stability and independent evidence. ADV01 statement import requires representative redacted samples; ADV02 and other ambitions remain conditional—not build approval.
 Read [product harness](harness/PRODUCT_HARNESS.md), [delivery harness](harness/DELIVERY_HARNESS.md)
 and only the selected mission brief. Read [status](PROJECT_STATUS.md) for baseline
 and checks. All other links are conditional, not a reading list or authorization.
